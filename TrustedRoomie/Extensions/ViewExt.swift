@@ -15,7 +15,10 @@ extension View {
             .bg()
     }
 
-    public func tabMoldifier(config: ScreenConfig, tab: TabEnum) -> some View {
+    @ViewBuilder
+    public func tabMoldifier(config: ScreenConfig, tab: TabEnum, router: NavigationRouter) -> some View {
+        
+        
         
         switch tab {
             
@@ -28,53 +31,88 @@ extension View {
             
            // modifier(TabTitleModifier(config: config, tab: tab))
         case .list:
-            self.toolbar
+            self.navigationBarTitleDisplayMode(.inline)
+                .toolbar
             {
                 ToolbarItem(placement: .principal) {
                     TopBarCenter(title: "Profile")
                 }
+                ToolbarItem(placement: .confirmationAction) {}
             }
         case .chat:
-            self.toolbar
+            self.navigationBarTitleDisplayMode(.inline)
+                .toolbar
             {
                 ToolbarItem(placement: .principal) {
                     TopBarCenter(title: "Mensajes")
                 }
+                ToolbarItem(placement: .confirmationAction) {}
             }
         case .notifications:
-            self.toolbar
+            self.navigationBarTitleDisplayMode(.inline)
+                .toolbar
+            {
+                ToolbarItem(placement: .principal) {
+                    TopBarCenter(title: "Notificaciones")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        
+                    } label: {
+                        Text("notifications.mark_all_read")
+                            .font(.dmSans(.semiBold, size: 12))
+                            .foregroundStyle(Color.roomie.pine)
+                            .multilineTextAlignment(.center)
+                    }
+                    .buttonStyle(.plain)
+                }.hideBackgroundIfAvailable()
+            }
+        case .profile:
+            self.navigationBarTitleDisplayMode(.inline)
+                .toolbar
             {
                 ToolbarItem(placement: .principal) {
                     TopBarCenter(title: "Profile")
                 }
-            }
-        case .profile:
-            self.toolbar
-            {
-                ToolbarItem(placement: .principal) {
-                    TopBarCenter(title: "Profile")
+                ToolbarItem(placement: .confirmationAction) {
+                    
+                    Button {
+                        router.navigate(to: SettingsRoute.Settings())
+                    } label: {
+
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 14, weight: .semibold))
+                            .frame(width: 40.0, height: 40.0)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         case .home:
-            self.toolbar
+            self.navigationBarTitleDisplayMode(.inline)
+                .toolbar
             {
                 ToolbarItem(placement: .principal) {
                     TopBarCenter(title: "Profile")
                 }
+                ToolbarItem(placement: .confirmationAction) {}
             }
         case .payments:
-            self.toolbar
+            self.navigationBarTitleDisplayMode(.inline)
+                .toolbar
             {
                 ToolbarItem(placement: .principal) {
                     TopBarCenter(title: "Profile")
                 }
+                ToolbarItem(placement: .confirmationAction) {}
             }
         case .roomies:
-            self.toolbar
+            self.navigationBarTitleDisplayMode(.inline)
+                .toolbar
             {
                 ToolbarItem(placement: .principal) {
                     TopBarCenter(title: "Profile")
                 }
+                ToolbarItem(placement: .confirmationAction) {}
             }
         }
         
@@ -118,5 +156,17 @@ extension View {
                 .stroke(style: StrokeStyle(lineWidth: lineWidth, dash: dash))
                 .foregroundStyle(color)
         )
+    }
+}
+
+
+extension ToolbarContent {
+    @ToolbarContentBuilder
+    func hideBackgroundIfAvailable() -> some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            self.sharedBackgroundVisibility(.hidden)
+        } else {
+            self
+        }
     }
 }

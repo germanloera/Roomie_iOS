@@ -75,7 +75,7 @@ public struct NotificationsTabContent: View {
                     }
                 }
                 .padding(.bottom, 20)
-                .padding(.top, 80)
+            
             }
             .scrollIndicators(.hidden)
         }

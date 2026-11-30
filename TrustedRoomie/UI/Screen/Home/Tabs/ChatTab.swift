@@ -42,9 +42,6 @@ public struct ChatTabContent: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Encabezado con título
-
-            // Lista de conversaciones
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     ForEach(0..<conversationCount, id: \.self) { index in
@@ -61,10 +58,12 @@ public struct ChatTabContent: View {
                     }
                 }
                 .padding(.bottom, 20)
-                .padding(.top, 60)
+                
             }
             .scrollIndicators(.hidden)
         }
+        .screenFrame()
+        .bg()
 
     }
 }

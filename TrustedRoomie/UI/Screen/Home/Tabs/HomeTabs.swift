@@ -8,6 +8,7 @@
 import SwiftUI
 
 public struct HomeTabs: View {
+    @Environment(NavigationRouter.self) private var router: NavigationRouter
 
     @State private var selection: Int = 0
     @State private var tab: TabEnum = .map
@@ -48,7 +49,7 @@ public struct HomeTabs: View {
                         case HomeTabsRegistered.explore.id:
                             ExploreTab()
                         case HomeTabsRegistered.chats.id:
-                            ChatTab() .screenFrame().bg()
+                            ChatTab() 
                         case HomeTabsRegistered.notifications.id:
                             NotificationsTab().screenFrame().bg()
                         case HomeTabsRegistered.profile.id:
@@ -59,7 +60,7 @@ public struct HomeTabs: View {
                     }
                 }
             }
-           .tabMoldifier(config: ScreenConfig(), tab: self.tab)
+           .tabMoldifier(config: ScreenConfig(), tab: self.tab, router: router)
             .onChange(of: selection){oldTab, newTab in
                 switch  newTab {
                 case HomeTabsRegistered.explore.id:
