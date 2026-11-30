@@ -161,25 +161,13 @@ public struct PersonalInfoScreen: View {
                 .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
-            .toolbarVisibility(.visible, for:.navigationBar)
-            .screenFrame()
-            .bg()
-            .toolbar {
-                
-                ToolbarItem(placement: .principal) {
-                    TopBarCenter(title: "Profile")
-                }
-                
-                ToolbarItem(placement: .confirmationAction) {
-                    SettingsSaveButton(){
-                        viewmodel.save(){
-                            i("Settings Saved")
-                            router?.back()
-                        }
+            .header(title: self.title.isEmpty ? "Profile" : self.title) {
+                SettingsSaveButton {
+                    viewmodel.save {
+                        i("Settings Saved")
+                        router?.back()
                     }
-                   
                 }
-                
             }
             
         }

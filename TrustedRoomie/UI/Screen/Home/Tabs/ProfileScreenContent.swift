@@ -39,7 +39,7 @@ public struct ProfileSessionStartedState: View {
                     ProfileReviewsSection()
                 }
                 .padding(.bottom, 20)
-                .padding(.top, 60)
+              
                 
             }
             .scrollIndicators(.hidden)
