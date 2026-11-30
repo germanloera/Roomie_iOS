@@ -12,27 +12,18 @@ import SwiftUI
 public struct UserCard: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var initials: String
-    public var name: String
-    public var nickname: String
-    public var role: String
+    public var user: User
     public var verifiedText: String
     public var ratingText: String
     public var avatarColor: Color
 
     public init(
-        initials: String = "MR",
-        name: String = "Mariana Ruiz",
-        nickname: String = "“Mar”",
-        role: String = "Titular del contrato",
+        user: User = User(),
         verifiedText: String = "Identidad verificada",
         ratingText: String = "5.0 promedio",
         avatarColor: Color = Color.roomie.warn
     ) {
-        self.initials = initials
-        self.name = name
-        self.nickname = nickname
-        self.role = role
+        self.user = user
         self.verifiedText = verifiedText
         self.ratingText = ratingText
         self.avatarColor = avatarColor
@@ -46,34 +37,34 @@ public struct UserCard: View {
                         .fill(avatarColor)
                         .frame(width: 72, height: 72)
 
-                    Text(initials)
+                    Text(user.name.initials())
                         .font(.dmSans(.semiBold, size: 27.36))
                         .lineSpacing(41.04 - 27.36)
                         .foregroundStyle(Color.roomie.messageText)
                 }
                 .frame(width: 72, height: 72)
 
-                Text(name)
+                Text(user.name)
                     .font(.fraunces(.semiBold, size: 24))
                     .lineSpacing(32 - 24)
                     .foregroundStyle(Color.roomie.ink)
                     .multilineTextAlignment(.center)
 
-                if !nickname.isEmpty {
-                    Text(nickname)
+                if !user.nickname.orEmpty.isEmpty {
+                    Text(user.nickname.orEmpty)
                         .font(.dmSans(.regular, size: 14))
                         .lineSpacing(20 - 14)
                         .foregroundStyle(Color.roomie.mute)
                         .multilineTextAlignment(.center)
                 }
 
-                if !role.isEmpty {
-                    Text(role)
+               
+                Text(user.role.rawValue)
                         .font(.dmSans(.regular, size: 14))
                         .lineSpacing(20 - 14)
                         .foregroundStyle(Color.roomie.mute)
                         .multilineTextAlignment(.center)
-                }
+                
 
                 HStack(spacing: 8) {
                     GreenChip(text: verifiedText, iconName: "shield_check")

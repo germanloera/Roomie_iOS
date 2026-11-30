@@ -25,7 +25,7 @@ public struct ProfileTab: View {
                 ProfileEmptyState()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             } else {
-                ProfileScreenContent(id: id)
+                ProfileSessionStartedState()
                 
             }
             

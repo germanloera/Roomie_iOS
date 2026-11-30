@@ -9,7 +9,7 @@ import SwiftUI
 
 /// Sección en el perfil de usuario para indicar si habita actualmente en la propiedad configurada.
 /// Equivalente en SwiftUI al composable `ProfileIsTenantInAddress` de Jetpack Compose (`ui.components.profile`).
-public struct ProfileIsTenantInAddress: View {
+public struct ProfileIsLeaseHolderInAddress: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
     public var title: String
@@ -107,7 +107,7 @@ public struct ProfileIsTenantInAddress: View {
             .ignoresSafeArea()
 
         VStack(spacing: 16) {
-            ProfileIsTenantInAddress()
+            ProfileIsLeaseHolderInAddress()
         }
         .padding()
     }

@@ -20,7 +20,7 @@ public struct ProfileScreen: View {
     }
 
     public var body: some View {
-        ProfileSessionStartedState(onSettingsTap: onSettingsTap)
+        ProfileSessionStartedState()
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         

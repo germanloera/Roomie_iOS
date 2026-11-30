@@ -1,17 +1,17 @@
-# Graph Report - TrustedRoomie  (2026-11-27)
+# Graph Report - TrustedRoomie  (2026-11-30)
 
 ## Corpus Check
-- 237 files · ~56,964 words
+- 242 files · ~57,637 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: .ttf 13, (none) 2, .plist 2)
 
 ## Summary
-- 1752 nodes · 3751 edges · 173 communities (89 shown, 84 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 371 edges (avg confidence: 0.85)
+- 1789 nodes · 3849 edges · 187 communities (94 shown, 93 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 391 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5b0a6710`
+- Built from commit: `f0a68a3a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,11 +22,12 @@
 - ProfileViewModel
 - RoomieTask
 - StarRatingBar
+- ButtonStyle
 - Font Assets & Definitions
 - HomeRoute
 - ListingReviewCard
 - Typography & Font Tokens
-- Input
+- InputFormat
 - BottomSheetRoute
 - CodingKeys
 - SwitchItem
@@ -46,7 +47,7 @@
 - GreenCTAButton
 - DropdownInput
 - ExploreList
-- .body
+- ProfileContactSection
 - RoomieSectionHeader
 - BeigeButton
 - RoundCheckBox
@@ -55,53 +56,52 @@
 - Color
 - MonthlyPaymentItem
 - NotifyPaymentBottomSheet
-- ScreenConfig
+- TitleModifier
 - SharedPaymentBottomSheet
 - DocumentPickerRepresentable
 - Equatable
-- BaseCard
+- PublishAddText
 - PlannerDestination
 - CancellableHolder
 - .body
 - LocalizedText
 - ViewModifier
 - PasswordRecoveryConfirmationScreen
-- NetworkError
+- ExplorerView
 - User
 - UserRole
 - LocationRepository
-- ProfileEmptyState
+- .body
 - StartupViewModel
 - HomeScaffold
 - BaseGreenCard
 - ProfileSessionStartedState
-- ScreenTopBar
+- Input
 - LocationError
 - PermissionStatus
 - PermissionType
-- PasswordRecoveryScreen
+- Foundation
 - LogoutBottomSheet
-- CaseIterable
+- UserType
 - DefaultButton
 - UpdateRentBottomSheet
 - PermissionManagerProtocol
-- PublishCurrentAddress
+- MyApp
 - Sendable
 - View
-- BaseListingCardSection
+- HideListingItem
 - NavigationRouter
 - ListingCardItem
 - LocationService
-- L10n
-- View
+- InputWithLabel
 - HomeNavigationBar
-- ListingInfoSection
+- PlannerEventTab
 - Listing
 - LocationModel
 - BasicText
 - BaseSimpleButton
 - .body
-- CardBackground
+- FilePickerRepository.swift
 - PublishAddPaymentSection
 - RateItem
 - NotifyLeaveBottomSheet
@@ -120,75 +120,87 @@
 - SettingsRedirectAlert
 - Identifiable
 - HomeTabsTenantLeaseholder
-- ProfileIsTenantInAddress
-- MapView
+- CodingKeys
 - PaymentRoomieItem
-- SupabaseState
+- SupabaseProvider
 - BaseScaffold
-- PublishButton
+- BaseViewModel.swift
 - ListingClosePlacesCard
-- ProfileScreen
+- RoomieTypography.swift
 - .navigate
 - ViewModifier
-- ChatTenantConversationCard
+- PermissionManager.swift
 - MapListingCard
-- PrivacyScreen
+- .navigate
 - ExploreMap
-- ManageListingScreen
-- SettingsScreen
-- ListingPhotoSection
-- ProfileCurrentAddress
+- BaseCard
+- PublishListingInfo
+- .body
 - ListingCreateEditScreen
-- .signUp
+- EventItem
+- TaskItem
+- CaseIterable
+- LocationRepositoryProtocol
+- TopBarButton
+- PaymentIncidentItem
+- AddEventItem
+- AddTaskItem
+- RoomieListItem
+- ListingLocationSection.swift
+- RateRoomie
 
 ## God Nodes (most connected - your core abstractions)
-1. `NavigationRouter` - 157 edges
+1. `NavigationRouter` - 169 edges
 2. `LocalizedText` - 70 edges
 3. `PermissionManager` - 35 edges
-4. `PermissionStatus` - 31 edges
-5. `BaseCard` - 31 edges
+4. `BaseCard` - 31 edges
+5. `PermissionStatus` - 31 edges
 6. `Input` - 27 edges
-7. `ProfileViewModel` - 26 edges
-8. `InputFormat` - 25 edges
-9. `SelectedFile` - 25 edges
+7. `InputFormat` - 25 edges
+8. `SelectedFile` - 25 edges
+9. `InputWithLabel` - 23 edges
 10. `PermissionType` - 23 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `.body` --calls--> `BaseCard`  [INFERRED]
-  TrustedRoomie/UI/Base/BaseListingCardSection.swift → TrustedRoomie/UI/Components/Common/BaseCard.swift
-- `.body` --calls--> `GreenCTAButton`  [INFERRED]
-  TrustedRoomie/UI/Components/BottomSheets/NotifyPaymentBottomSheet.swift → TrustedRoomie/UI/Base/GreenCTAButton.swift
+- `.body` --calls--> `BaseSimpleButton`  [INFERRED]
+  TrustedRoomie/UI/Components/BottomSheets/DeleteListingBottomSheet.swift → TrustedRoomie/UI/Components/Common/BaseSimpleButton.swift
 - `.body` --calls--> `BaseSimpleButton`  [INFERRED]
   TrustedRoomie/UI/Components/BottomSheets/LogoutBottomSheet.swift → TrustedRoomie/UI/Components/Common/BaseSimpleButton.swift
 - `.body` --calls--> `BaseSimpleButton`  [INFERRED]
   TrustedRoomie/UI/Components/BottomSheets/NotifyLeaveBottomSheet.swift → TrustedRoomie/UI/Components/Common/BaseSimpleButton.swift
-- `.body` --calls--> `Chip`  [INFERRED]
-  TrustedRoomie/UI/Components/Payments/Items/PaymentRoomieItem.swift → TrustedRoomie/UI/Components/Common/Chip.swift
+- `.body` --calls--> `Input`  [INFERRED]
+  TrustedRoomie/UI/Components/Common/InputWithLabel.swift → TrustedRoomie/UI/Components/Common/Input.swift
+- `.body` --calls--> `InputWithLabel`  [INFERRED]
+  TrustedRoomie/UI/Components/Listing/Publish/PublishListingInfo.swift → TrustedRoomie/UI/Components/Common/InputWithLabel.swift
 
 ## Import Cycles
 - None detected.
 
-## Communities (173 total, 84 thin omitted)
+## Communities (187 total, 93 thin omitted)
 
 ### Community 0 - "String"
 Cohesion: 0.29
 Nodes (6): ApartmentHistoryItem, .id, ApartmentItem, .body, ProfileHistory, .body
 
 ### Community 1 - "AuthRepository"
-Cohesion: 0.29
-Nodes (5): AuthRepository, LoginScreen, .body, .body, OnboardingViewModel
+Cohesion: 0.19
+Nodes (7): AuthRepository, LoginScreen, .body, .body, .body, HomeViewModel, OnboardingViewModel
 
 ### Community 3 - "ProfileViewModel"
-Cohesion: 0.11
-Nodes (8): EmergencyContact, ProfileUIState, ProfileViewModel, .emergencyContact, .errorMessage, .initials, .isLoading, .user
+Cohesion: 0.20
+Nodes (5): Orchard, .body, ProfileViewModel, e(), i()
 
 ### Community 4 - "RoomieTask"
-Cohesion: 0.17
-Nodes (4): RoomieTask, NetworkService, NetworkServiceProtocol, ContentViewModel
+Cohesion: 0.09
+Nodes (15): ContentView, .body, RoomieTask, NetworkError, decodingError, .errorDescription, httpError, invalidResponse (+7 more)
 
 ### Community 5 - "StarRatingBar"
-Cohesion: 0.29
-Nodes (3): StarRatingBar, .body, .displayText
+Cohesion: 0.17
+Nodes (5): StarRatingBar, .body, .displayText, ListingInfoSection, .body
+
+### Community 6 - "ButtonStyle"
+Cohesion: 0.21
+Nodes (3): .body, RoomiePineButtonStyle, RoomiePrimaryButtonStyle
 
 ### Community 7 - "Font Assets & Definitions"
 Cohesion: 0.10
@@ -199,60 +211,60 @@ Cohesion: 0.19
 Nodes (11): HomeRoute, Home, .id, LeaveRequest, ListingDetails, Messages, NotificationRoute, ProfilePublishPlace (+3 more)
 
 ### Community 9 - "ListingReviewCard"
-Cohesion: 0.21
-Nodes (6): ListingPlaceReviews, .body, ListingReviewCard, .highlightedText, ListingTenantReview, .body
+Cohesion: 0.13
+Nodes (9): ListingPlaceReviews, .body, ListingReviewCard, .body, .highlightedText, ListingTenantReview, .body, ProfileReviewsSection (+1 more)
 
 ### Community 10 - "Typography & Font Tokens"
-Cohesion: 0.11
-Nodes (18): Font, RoomieFontTokens, RoomieTextStyle, bodyLarge, bodyMedium, displayLarge, displayMedium, .font (+10 more)
+Cohesion: 0.12
+Nodes (14): RoomieTextStyle, bodyLarge, bodyMedium, displayLarge, displayMedium, .font, headlineLarge, headlineMedium (+6 more)
 
-### Community 14 - "Input"
-Cohesion: 0.06
-Nodes (24): InputFormat, currency, customMask, .keyboardType, none, number, phone, FormattedText (+16 more)
+### Community 14 - "InputFormat"
+Cohesion: 0.11
+Nodes (12): InputFormat, currency, customMask, .keyboardType, none, number, phone, FormattedText (+4 more)
 
 ### Community 15 - "BottomSheetRoute"
 Cohesion: 0.14
 Nodes (9): BottomSheetRoute, custom, deleteListing, .id, logout, notifyLeave, notifyPayment, sharedPayment (+1 more)
 
 ### Community 16 - "CodingKeys"
-Cohesion: 0.05
-Nodes (42): CodingKeys, createdAt, id, name, phone, relation, updatedAt, userId (+34 more)
+Cohesion: 0.06
+Nodes (34): CodingKeys, coverPhotoUrl, createdAt, currency, hue, id, mapX, mapY (+26 more)
 
 ### Community 17 - "SwitchItem"
-Cohesion: 0.18
-Nodes (5): SwitchItem, .body, .currentBinding, NotificationsScreen, .body
+Cohesion: 0.13
+Nodes (7): SwitchItem, .currentBinding, ProfileIsTenantInAddress, .body, .currentBinding, NotificationsScreen, .body
 
 ### Community 18 - "DeleteListingBottomSheet"
-Cohesion: 0.29
-Nodes (4): DeleteListingBottomSheet, .body, .currentBinding, DeleteListingBottomSheetContent
+Cohesion: 0.26
+Nodes (5): DeleteListingBottomSheet, .body, .currentBinding, DeleteListingBottomSheetContent, .body
 
 ### Community 19 - "BaseBottomSheet"
 Cohesion: 0.26
 Nodes (3): BaseBottomSheet, .body, View
 
 ### Community 20 - "ToggleChip"
-Cohesion: 0.10
-Nodes (11): ToggleChip, .backgroundColor, .body, .currentBinding, .selectedValue, .textColor, FlowLayout, LeaveRequest (+3 more)
+Cohesion: 0.06
+Nodes (14): CardBackground, ToolbarContent, View, ToggleChip, .backgroundColor, .body, .currentBinding, .selectedValue (+6 more)
 
 ### Community 21 - "PaymentPaymentsItem"
 Cohesion: 0.27
 Nodes (4): PaymentPaymentsItem, .body, .titleFont, RoomiePaymentEntry
 
 ### Community 22 - "SupabaseProvider"
-Cohesion: 0.08
-Nodes (9): AuthRepositoryImpl, .sessionPublisher, AuthResult, error, success, SupabaseProvider, .state, .statePublisher (+1 more)
+Cohesion: 0.13
+Nodes (5): AuthRepositoryImpl, .sessionPublisher, AuthResult, error, success
 
 ### Community 23 - "PublishAddSection"
 Cohesion: 0.24
 Nodes (3): PublishAddSection, .body, .currentItems
 
 ### Community 24 - "HomeTabItem"
-Cohesion: 0.16
-Nodes (15): HomeTabItem, HomeTabsRegistered, chats, explore, .id, .item, notifications, profile (+7 more)
+Cohesion: 0.17
+Nodes (14): HomeTabItem, HomeTabsRegistered, chats, explore, .id, .item, notifications, profile (+6 more)
 
 ### Community 25 - "BaseListingCardSection"
-Cohesion: 0.20
-Nodes (6): ListingAmenitiesCard, .body, ListingRuleItem, .body, ListingRulesCard, .body
+Cohesion: 0.08
+Nodes (15): BaseListingCardSection, .body, ListingAmenitiesCard, .body, ListingRuleItem, .body, ListingRulesCard, .body (+7 more)
 
 ### Community 26 - "Chip"
 Cohesion: 0.15
@@ -267,32 +279,28 @@ Cohesion: 0.11
 Nodes (11): ChatBalloonLeft, .balloonShape, .body, ChatBalloonRight, .balloonShape, .body, ChatMessageBox, .body (+3 more)
 
 ### Community 29 - "BottomCTAButton"
-Cohesion: 0.27
-Nodes (5): BottomCTAButton, .subtitleTextColor, .body, .body, .body
+Cohesion: 0.16
+Nodes (8): BottomCTAButton, .subtitleTextColor, .body, .body, .body, PublishButton, .body, .body
 
 ### Community 30 - "ChatTenantConversationCard"
-Cohesion: 0.43
-Nodes (3): ChatTab, .body, ChatTabContent
+Cohesion: 0.21
+Nodes (6): ChatTenantConversationCard, .body, ChatTab, .body, ChatTabContent, .body
 
 ### Community 31 - "GreenCTAButton"
 Cohesion: 0.24
 Nodes (6): GreenCTAButton, .body, GreenCTAButtonStyle, RedCTAButton, .body, .body
 
 ### Community 32 - "DropdownInput"
-Cohesion: 0.05
-Nodes (34): DropdownOption, DropdownInput, .body, .currentOption, .floatingMenu, .resolvedErrorMessage, .shouldShowError, DropdownPreviewContainer (+26 more)
+Cohesion: 0.09
+Nodes (18): DropdownOption, DropdownInput, .body, .currentOption, .floatingMenu, .resolvedErrorMessage, .shouldShowError, DropdownPreviewContainer (+10 more)
 
 ### Community 33 - "ExploreList"
 Cohesion: 0.28
-Nodes (4): ExploreList, ExploreTab, .body, ExploreTabViewModel
-
-### Community 34 - ".body"
-Cohesion: 0.25
-Nodes (4): ProfileContactSection, ProfileReviewsSection, .body, .body
+Nodes (4): MapView, ExploreTab, .body, ExploreTabViewModel
 
 ### Community 35 - "RoomieSectionHeader"
-Cohesion: 0.16
-Nodes (6): HomeTabHeader, .body, RoomieListItem, .body, RoomiesTab, .body
+Cohesion: 0.24
+Nodes (4): RoomieSectionHeader, .body, RoomiesTab, .body
 
 ### Community 36 - "BeigeButton"
 Cohesion: 0.28
@@ -303,16 +311,16 @@ Cohesion: 0.23
 Nodes (6): RoundCheckBox, .body, .currentBgColor, .currentBinding, .currentBorderColor, .isChecked
 
 ### Community 38 - "String"
-Cohesion: 0.17
-Nodes (3): EmptyExampleView, String, InputRestriction
+Cohesion: 0.11
+Nodes (8): EmptyExampleView, L10n, Listing, Permissions, Validation, String, InputRestriction, ListingGreenCard
 
 ### Community 39 - "SelectedFile"
 Cohesion: 0.05
 Nodes (14): FilePickerMode, .defaultDocumentTypes, documents, photos, SelectedFile, .formattedSize, .isImage, FilePickerRepository (+6 more)
 
 ### Community 40 - "Color"
-Cohesion: 0.18
-Nodes (7): SendInviteBottomBar, LeaveRequestBottomBar, Color, .roomie, RoomieColorTokens, RoomieTheme, .colors
+Cohesion: 0.15
+Nodes (10): SendInviteBottomBar, LeaveRequestBottomBar, .body, Color, .roomie, RoomieColorTokens, RoomiePalette, .ScreenBgBrush (+2 more)
 
 ### Community 41 - "MonthlyPaymentItem"
 Cohesion: 0.27
@@ -330,9 +338,9 @@ Nodes (5): SharedPaymentBottomSheet, .body, .currentBinding, SharedPaymentBottom
 Cohesion: 0.12
 Nodes (14): UserSession, anonymous, authenticated, error, guest, loading, UiEvent, navigate (+6 more)
 
-### Community 47 - "BaseCard"
-Cohesion: 0.05
-Nodes (22): BaseCard, .body, PublishAddMultipleText, .body, PublishAddText, .body, .currentBinding, PublishPhotoItems (+14 more)
+### Community 47 - "PublishAddText"
+Cohesion: 0.25
+Nodes (5): PublishAddMultipleText, .body, PublishAddText, .body, .currentBinding
 
 ### Community 48 - "PlannerDestination"
 Cohesion: 0.16
@@ -343,47 +351,51 @@ Cohesion: 0.24
 Nodes (4): HomeGreenHeaderCard, .body, HomeTab, .body
 
 ### Community 51 - "LocalizedText"
-Cohesion: 0.16
-Nodes (6): LocalizedText, .text, LeavingRequestNotification, .body, RoomieSectionHeader, .body
+Cohesion: 0.13
+Nodes (7): LocalizedText, .text, ScreenTopBar, LeavingRequestNotification, .body, ProfileEmptyState, .body
 
 ### Community 52 - "ViewModifier"
-Cohesion: 0.23
-Nodes (6): .body, RoomieCardModifier, RoomieGlassCardModifier, RoomiePineButtonStyle, RoomiePrimaryButtonStyle, View
+Cohesion: 0.43
+Nodes (3): RoomieCardModifier, RoomieGlassCardModifier, View
 
 ### Community 53 - "PasswordRecoveryConfirmationScreen"
-Cohesion: 0.22
-Nodes (5): PasswordRecoveryConfirmationScreen, .body, .message, SignInScreen, .body
+Cohesion: 0.16
+Nodes (6): View, PasswordRecoveryConfirmationScreen, .message, PasswordRecoveryScreen, .body, SignInScreen
 
-### Community 54 - "NetworkError"
+### Community 54 - "ExplorerView"
 Cohesion: 0.14
-Nodes (11): NetworkError, decodingError, .errorDescription, httpError, invalidResponse, invalidURL, unknown, SupabaseConfigError (+3 more)
+Nodes (14): ExplorerHeader, .body, PreviewWrapper, .body, ExplorerView, .id, list, map (+6 more)
 
 ### Community 56 - "User"
-Cohesion: 0.12
-Nodes (6): Supabase, User, SupabaseRepository, SupabaseRepositoryProtocol, UserUpdatePayload, HomeViewModel
+Cohesion: 0.13
+Nodes (5): EmergencyContact, User, SupabaseRepository, SupabaseRepositoryProtocol, UserUpdatePayload
 
 ### Community 57 - "UserRole"
-Cohesion: 0.22
-Nodes (6): UserRole, leaseholder, new, registered, tenant, HomeTabs
+Cohesion: 0.17
+Nodes (9): UserRole, leaseholder, new, registered, tenant, .body, HomeScreen, .body (+1 more)
 
 ### Community 58 - "LocationRepository"
-Cohesion: 0.20
+Cohesion: 0.31
 Nodes (3): LocationRepository, StartupPermissionsHandler, View
 
-### Community 59 - "ProfileEmptyState"
-Cohesion: 0.28
-Nodes (4): ProfileEmptyState, .body, ProfileTab, .body
+### Community 59 - ".body"
+Cohesion: 0.31
+Nodes (4): .tabItems, .body, ProfileTab, .body
 
 ### Community 62 - "BaseGreenCard"
 Cohesion: 0.40
 Nodes (3): BaseGreenCard, .body, .body
 
 ### Community 63 - "ProfileSessionStartedState"
-Cohesion: 0.39
-Nodes (3): ProfileHeader, .body, ProfileSessionStartedState
+Cohesion: 0.22
+Nodes (5): ProfileScreen, .body, ProfileHeader, .body, ProfileSessionStartedState
+
+### Community 64 - "Input"
+Cohesion: 0.18
+Nodes (9): Input, .currentRawText, .shouldShowError, InputWithIcon, .body, .currentTextBinding, MapTop, .body (+1 more)
 
 ### Community 65 - "LocationError"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (9): LocationError, emptyAddress, .errorDescription, geocodingFailed, permissionDenied, .requiresSettingsRedirect, servicesDisabled, timeout (+1 more)
 
 ### Community 66 - "PermissionStatus"
@@ -394,17 +406,17 @@ Nodes (10): PermissionStatus, authorized, .canRequestDirectly, denied, .displayN
 Cohesion: 0.18
 Nodes (9): PermissionType, .id, locationWhenInUse, notifications, photoLibrary, .rationaleDescription, .systemImage, .title (+1 more)
 
-### Community 68 - "PasswordRecoveryScreen"
-Cohesion: 0.33
-Nodes (3): View, PasswordRecoveryScreen, .body
+### Community 68 - "Foundation"
+Cohesion: 0.23
+Nodes (3): Combine, Foundation, Supabase
 
 ### Community 69 - "LogoutBottomSheet"
 Cohesion: 0.26
 Nodes (6): LogoutBottomSheet, .body, .currentBinding, LogoutBottomSheetContent, .body, .descriptionText
 
-### Community 70 - "CaseIterable"
-Cohesion: 0.20
-Nodes (9): UserType, leaseholder, registered, tenant, unregistered, RoomType, shared, single (+1 more)
+### Community 70 - "UserType"
+Cohesion: 0.33
+Nodes (5): UserType, leaseholder, registered, tenant, unregistered
 
 ### Community 71 - "DefaultButton"
 Cohesion: 0.27
@@ -414,136 +426,152 @@ Nodes (3): DefaultButton, .body, DefaultButtonStyle
 Cohesion: 0.29
 Nodes (5): UpdateRentBottomSheet, .body, .currentBinding, UpdateRentBottomSheetContent, .body
 
-### Community 74 - "PublishCurrentAddress"
-Cohesion: 0.20
-Nodes (7): PublishCurrentAddress, .body, .currentAddress1, .currentAddress2, .currentCity, .currentState, .currentZipCode
+### Community 74 - "MyApp"
+Cohesion: 0.18
+Nodes (5): MyApp, .body, AppNavHost, NavigationScreen, .body
 
 ### Community 75 - "Sendable"
-Cohesion: 0.17
-Nodes (7): FlagsmithClient, AppRemoteConfigConstants, FlagsmithService, FlagsmithServiceImpl, FlagsmithConfigProvider, SupabaseConfig, SupabaseConfigProvider
-
-### Community 76 - "View"
-Cohesion: 0.36
-Nodes (4): ContentView, .body, RoomieRadius, RoomieShapes
-
-### Community 77 - "BaseListingCardSection"
-Cohesion: 0.15
-Nodes (6): BaseListingCardSection, .body, HideListingItem, .body, PersonalInfoScreen, .body
+Cohesion: 0.13
+Nodes (11): FlagsmithClient, AppRemoteConfigConstants, FlagsmithService, FlagsmithServiceImpl, FlagsmithConfigProvider, SupabaseConfig, SupabaseConfigError, .errorDescription (+3 more)
 
 ### Community 78 - "NavigationRouter"
 Cohesion: 0.15
-Nodes (7): PaymentIncidentItem, .body, PaymentsIncidents, .body, PaymentsServicesTab, .body, .body
+Nodes (7): HomeTabHeader, .body, PaymentsIncidents, .body, PaymentsServicesTab, .body, .body
 
 ### Community 79 - "ListingCardItem"
-Cohesion: 0.30
-Nodes (4): ExploreListingCard, ListingCardItem, SendInvite, .body
+Cohesion: 0.23
+Nodes (4): ExploreListingCard, ListingCardItem, SendInvite, ManageListingScreen
 
-### Community 81 - "L10n"
-Cohesion: 0.16
-Nodes (6): L10n, Listing, Permissions, Validation, ChangePasswordScreen, .body
+### Community 81 - "InputWithLabel"
+Cohesion: 0.21
+Nodes (4): InputWithLabel, .body, ChangePasswordScreen, .body
 
 ### Community 83 - "HomeNavigationBar"
 Cohesion: 0.29
 Nodes (3): HomeNavigationBar, .body, .selectedIndex
 
+### Community 84 - "PlannerEventTab"
+Cohesion: 0.22
+Nodes (5): PlannerEventTab, .body, PlannerTasks, .body, .body
+
 ### Community 85 - "Listing"
-Cohesion: 0.27
+Cohesion: 0.19
 Nodes (5): Listing, ListingStatus, disponible, oculto, pendiente
 
 ### Community 86 - "LocationModel"
-Cohesion: 0.20
-Nodes (4): LocationModel, .coordinate, .formattedCoordinates, LocationRepositoryProtocol
+Cohesion: 0.25
+Nodes (3): LocationModel, .coordinate, .formattedCoordinates
 
 ### Community 87 - "BasicText"
-Cohesion: 0.15
-Nodes (8): BasicText, .body, ListingLocationSection, .body, LocationInfoMessage, .body, .highlightedText, .body
+Cohesion: 0.11
+Nodes (11): BasicText, .body, Place, RoomInfoPill, .body, .highlightedText, ListingLocationSection, .body (+3 more)
 
 ### Community 119 - "BaseSimpleButton"
-Cohesion: 0.24
-Nodes (4): .body, BaseSimpleButton, .body, BaseSimpleButtonStyle
+Cohesion: 0.27
+Nodes (3): BaseSimpleButton, .body, BaseSimpleButtonStyle
 
 ### Community 122 - "PublishAddPaymentSection"
 Cohesion: 0.22
 Nodes (4): PublishAddPaymentSection, .body, .currentItems, .body
 
-### Community 123 - "RateItem"
-Cohesion: 0.21
-Nodes (4): RateItem, .body, RateRoomie, .body
-
 ### Community 124 - "NotifyLeaveBottomSheet"
 Cohesion: 0.29
 Nodes (5): NotifyLeaveBottomSheet, .body, .currentBinding, NotifyLeaveBottomSheetContent, .body
 
-### Community 132 - "SwiftUI"
-Cohesion: 0.05
-Nodes (20): Combine, CoreLocation, Foundation, MapKit, Observation, Orchard, Photos, PhotosUI (+12 more)
+### Community 131 - "InlineNavigationTitleModifier"
+Cohesion: 0.17
+Nodes (4): InlineNavigationTitleModifier, Optional, .isBlank, .orEmpty
 
 ### Community 133 - ".body"
-Cohesion: 0.29
-Nodes (4): ListingGreenCard, ContactButton, ListingDetailScreen, .body
+Cohesion: 0.23
+Nodes (6): ListingPhotoSection, .body, ContactButton, .body, ListingDetailScreen, .body
 
 ### Community 134 - "NavigationRouter"
-Cohesion: 0.18
-Nodes (5): RoomInfoPill, .body, .highlightedText, NavigationRouter, .isBottomSheetPresented
+Cohesion: 0.19
+Nodes (15): TabEnum, chat, home, list, map, notifications, payments, profile (+7 more)
 
 ### Community 135 - "SettingsRoute"
-Cohesion: 0.29
-Nodes (8): SettingsRoute, ChangePasswordScreen, .id, NotificationsScreen, PersonalInfoScreen, PrivacyScreen, Settings, View
+Cohesion: 0.17
+Nodes (10): SettingsRoute, ChangePasswordScreen, .id, NotificationsScreen, PersonalInfoScreen, PrivacyScreen, Settings, View (+2 more)
 
 ### Community 140 - "SettingOptionItem"
 Cohesion: 0.42
 Nodes (4): SettingOptionItem, .body, SettingOptionItemContent, .body
 
 ### Community 143 - "Identifiable"
-Cohesion: 0.22
-Nodes (7): Place, OnboardingRoute, .id, Login, PasswordRecovery, PasswordRecoveryConfirmation, SignIn
+Cohesion: 0.29
+Nodes (6): OnboardingRoute, .id, Login, PasswordRecovery, PasswordRecoveryConfirmation, SignIn
 
 ### Community 144 - "HomeTabsTenantLeaseholder"
-Cohesion: 0.25
-Nodes (8): HomeTabsTenantLeaseholder, home, .id, .item, payments, planner, profile, roomies
+Cohesion: 0.29
+Nodes (7): HomeTabsTenantLeaseholder, home, .id, payments, planner, profile, roomies
 
-### Community 145 - "ProfileIsTenantInAddress"
-Cohesion: 0.36
-Nodes (3): ProfileIsTenantInAddress, .body, .currentBinding
-
-### Community 148 - "SupabaseState"
+### Community 145 - "CodingKeys"
 Cohesion: 0.25
-Nodes (5): SupabaseState, .description, error, initializing, ready
+Nodes (8): CodingKeys, createdAt, id, name, phone, relation, updatedAt, userId
+
+### Community 148 - "SupabaseProvider"
+Cohesion: 0.10
+Nodes (9): SupabaseProvider, .state, .statePublisher, .states, SupabaseState, .description, error, initializing (+1 more)
+
+### Community 149 - "BaseScaffold"
+Cohesion: 0.32
+Nodes (3): BaseScaffold, .body, .body
 
 ### Community 151 - "ListingClosePlacesCard"
 Cohesion: 0.33
 Nodes (4): ListingClosePlacesCard, .body, ListingPlaceItem, .body
 
+### Community 152 - "RoomieTypography.swift"
+Cohesion: 0.38
+Nodes (4): Font, RoomieFontTokens, RoomieTypographyModifier, View
+
 ### Community 153 - ".navigate"
-Cohesion: 0.33
+Cohesion: 0.40
 Nodes (3): ProfilePublishPlaceItem, .body, .body
 
-### Community 155 - "ChatTenantConversationCard"
-Cohesion: 0.40
-Nodes (3): ChatTenantConversationCard, .body, .body
+### Community 155 - "PermissionManager.swift"
+Cohesion: 0.33
+Nodes (3): CoreLocation, Photos, UserNotifications
 
 ### Community 156 - "MapListingCard"
+Cohesion: 0.24
+Nodes (4): ExploreList, .body, MapListingCard, .body
+
+### Community 157 - ".navigate"
+Cohesion: 0.18
+Nodes (4): ProfileCurrentAddress, .body, PrivacyScreen, .body
+
+### Community 159 - "BaseCard"
 Cohesion: 0.40
-Nodes (3): .body, MapListingCard, .body
+Nodes (3): BaseCard, .body, .body
+
+### Community 162 - ".body"
+Cohesion: 0.40
+Nodes (3): PublishPhotoItems, .body, .body
+
+### Community 173 - "CaseIterable"
+Cohesion: 0.40
+Nodes (4): RoomType, shared, single, suite
 
 ## Knowledge Gaps
-- **274 isolated node(s):** `.text`, `.body`, `unregistered`, `registered`, `tenant` (+269 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 485 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **84 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **282 isolated node(s):** `map`, `list`, `chat`, `notifications`, `profile` (+277 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 497 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **93 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `String` connect `String` to `String`, `AuthRepository`, `ProfileViewModel`, `RoomieTask`, `StarRatingBar`, `Font Assets & Definitions`, `HomeRoute`, `ListingReviewCard`, `Input`, `BottomSheetRoute`, `CodingKeys`, `SwitchItem`, `DeleteListingBottomSheet`, `ToggleChip`, `PaymentPaymentsItem`, `SupabaseProvider`, `PublishAddSection`, `HomeTabItem`, `BaseListingCardSection`, `Chip`, `NotificationItemCard`, `ChatMessageBox`, `BottomCTAButton`, `GreenCTAButton`, `DropdownInput`, `.body`, `RoomieSectionHeader`, `SelectedFile`, `Color`, `MonthlyPaymentItem`, `NotifyPaymentBottomSheet`, `ScreenConfig`, `SharedPaymentBottomSheet`, `Equatable`, `BaseCard`, `PlannerDestination`, `.body`, `LocalizedText`, `PasswordRecoveryConfirmationScreen`, `NetworkError`, `User`, `UserRole`, `ProfileEmptyState`, `StartupViewModel`, `HomeScaffold`, `ProfileSessionStartedState`, `ScreenTopBar`, `LocationError`, `PermissionStatus`, `PermissionType`, `PasswordRecoveryScreen`, `LogoutBottomSheet`, `CaseIterable`, `DefaultButton`, `UpdateRentBottomSheet`, `PublishCurrentAddress`, `Sendable`, `View`, `BaseListingCardSection`, `NavigationRouter`, `ListingCardItem`, `LocationService`, `L10n`, `ListingInfoSection`, `Listing`, `LocationModel`, `BasicText`, `BaseSimpleButton`, `PublishAddPaymentSection`, `RateItem`, `NotifyLeaveBottomSheet`, `PublishRules`, `InlineNavigationTitleModifier`, `.body`, `NavigationRouter`, `SettingsRoute`, `PublishAdd`, `PublishAmenities`, `PublishNearbyPlaces`, `.body`, `SettingOptionItem`, `SettingsRedirectAlert`, `Identifiable`, `ProfileIsTenantInAddress`, `PaymentRoomieItem`, `SupabaseState`, `BaseScaffold`, `PublishButton`, `ListingClosePlacesCard`, `.navigate`, `ChatTenantConversationCard`, `MapListingCard`, `ProfileCurrentAddress`, `.signUp`?**
-  _High betweenness centrality (0.547) - this node is a cross-community bridge._
+- **Why does `String` connect `String` to `String`, `AuthRepository`, `ProfileViewModel`, `RoomieTask`, `StarRatingBar`, `Font Assets & Definitions`, `HomeRoute`, `ListingReviewCard`, `InputFormat`, `BottomSheetRoute`, `CodingKeys`, `SwitchItem`, `DeleteListingBottomSheet`, `ToggleChip`, `PaymentPaymentsItem`, `SupabaseProvider`, `PublishAddSection`, `HomeTabItem`, `BaseListingCardSection`, `Chip`, `NotificationItemCard`, `ChatMessageBox`, `BottomCTAButton`, `ChatTenantConversationCard`, `GreenCTAButton`, `DropdownInput`, `ProfileContactSection`, `RoomieSectionHeader`, `SelectedFile`, `Color`, `MonthlyPaymentItem`, `NotifyPaymentBottomSheet`, `SharedPaymentBottomSheet`, `Equatable`, `PublishAddText`, `PlannerDestination`, `.body`, `LocalizedText`, `PasswordRecoveryConfirmationScreen`, `ExplorerView`, `User`, `UserRole`, `LocationRepository`, `StartupViewModel`, `HomeScaffold`, `ProfileSessionStartedState`, `Input`, `LocationError`, `PermissionStatus`, `PermissionType`, `LogoutBottomSheet`, `UserType`, `DefaultButton`, `UpdateRentBottomSheet`, `Sendable`, `View`, `HideListingItem`, `ListingCardItem`, `LocationService`, `InputWithLabel`, `Listing`, `LocationModel`, `BasicText`, `BaseSimpleButton`, `PublishAddPaymentSection`, `RateItem`, `NotifyLeaveBottomSheet`, `PublishRules`, `InlineNavigationTitleModifier`, `.body`, `NavigationRouter`, `SettingsRoute`, `PublishAdd`, `PublishAmenities`, `PublishNearbyPlaces`, `.body`, `SettingOptionItem`, `SettingsRedirectAlert`, `Identifiable`, `CodingKeys`, `PaymentRoomieItem`, `SupabaseProvider`, `BaseScaffold`, `ListingClosePlacesCard`, `.navigate`, `MapListingCard`, `.navigate`, `PublishListingInfo`, `.body`, `EventItem`, `TaskItem`, `.init`, `CaseIterable`, `LocationRepositoryProtocol`, `TopBarButton`, `PaymentIncidentItem`, `AddEventItem`, `AddTaskItem`, `RoomieListItem`, `RateRoomie`?**
+  _High betweenness centrality (0.519) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `NavigationRouter` (e.g. with `ContentView` and `AppNavHost`) actually correct?**
   _`NavigationRouter` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `.text`, `.body`, `unregistered` to the rest of the system?**
-  _274 weakly-connected nodes found - possible missing edges._
-- **Should `ProfileViewModel` be split into smaller, more focused modules?**
-  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
-- **Why does `SwiftUI` connect `SwiftUI` to `String`, `StarRatingBar`, `Font Assets & Definitions`, `HomeRoute`, `ListingReviewCard`, `Typography & Font Tokens`, `Input`, `SwitchItem`, `DeleteListingBottomSheet`, `BaseBottomSheet`, `ToggleChip`, `PaymentPaymentsItem`, `PublishAddSection`, `BaseListingCardSection`, `Chip`, `NotificationItemCard`, `ChatMessageBox`, `BottomCTAButton`, `ChatTenantConversationCard`, `GreenCTAButton`, `DropdownInput`, `ExploreList`, `.body`, `RoomieSectionHeader`, `BeigeButton`, `RoundCheckBox`, `String`, `Color`, `MonthlyPaymentItem`, `NotifyPaymentBottomSheet`, `ScreenConfig`, `SharedPaymentBottomSheet`, `BaseCard`, `PlannerDestination`, `.body`, `LocalizedText`, `ViewModifier`, `UserRole`, `LocationRepository`, `ProfileEmptyState`, `HomeScaffold`, `BaseGreenCard`, `ProfileSessionStartedState`, `ScreenTopBar`, `PasswordRecoveryScreen`, `LogoutBottomSheet`, `DefaultButton`, `UpdateRentBottomSheet`, `PublishCurrentAddress`, `View`, `BaseListingCardSection`, `NavigationRouter`, `ListingCardItem`, `L10n`, `View`, `HomeNavigationBar`, `ListingInfoSection`, `BasicText`, `BaseSimpleButton`, `.body`, `CardBackground`, `PublishAddPaymentSection`, `RateItem`, `NotifyLeaveBottomSheet`, `PublishRules`, `InlineNavigationTitleModifier`, `.body`, `NavigationRouter`, `SettingsRoute`, `PublishAdd`, `PublishAmenities`, `PublishNearbyPlaces`, `.body`, `SettingOptionItem`, `PermissionExplanationDialog`, `SettingsRedirectAlert`, `ProfileIsTenantInAddress`, `PaymentRoomieItem`, `BaseScaffold`, `PublishButton`, `ListingClosePlacesCard`, `ProfileScreen`, `.navigate`, `ViewModifier`, `ChatTenantConversationCard`, `MapListingCard`, `PrivacyScreen`, `ExploreMap`, `ManageListingScreen`, `SettingsScreen`, `ListingPhotoSection`, `ProfileCurrentAddress`, `ListingCreateEditScreen`?**
-  _High betweenness centrality (0.112) - this node is a cross-community bridge._
+- **What connects `map`, `list`, `chat` to the rest of the system?**
+  _282 weakly-connected nodes found - possible missing edges._
+- **Should `RoomieTask` be split into smaller, more focused modules?**
+  _Cohesion score 0.08571428571428572 - nodes in this community are weakly interconnected._
+- **Why does `SwiftUI` connect `SwiftUI` to `String`, `RoomieTask`, `StarRatingBar`, `Font Assets & Definitions`, `HomeRoute`, `ListingReviewCard`, `InputFormat`, `SwitchItem`, `DeleteListingBottomSheet`, `BaseBottomSheet`, `ToggleChip`, `PaymentPaymentsItem`, `PublishAddSection`, `BaseListingCardSection`, `Chip`, `NotificationItemCard`, `ChatMessageBox`, `BottomCTAButton`, `ChatTenantConversationCard`, `GreenCTAButton`, `DropdownInput`, `ProfileContactSection`, `RoomieSectionHeader`, `BeigeButton`, `RoundCheckBox`, `String`, `Color`, `MonthlyPaymentItem`, `NotifyPaymentBottomSheet`, `TitleModifier`, `SharedPaymentBottomSheet`, `PublishAddText`, `PlannerDestination`, `.body`, `LocalizedText`, `ViewModifier`, `PasswordRecoveryConfirmationScreen`, `ExplorerView`, `UserRole`, `LocationRepository`, `HomeScaffold`, `BaseGreenCard`, `ProfileSessionStartedState`, `Input`, `Foundation`, `LogoutBottomSheet`, `DefaultButton`, `UpdateRentBottomSheet`, `MyApp`, `View`, `HideListingItem`, `NavigationRouter`, `ListingCardItem`, `InputWithLabel`, `HomeNavigationBar`, `PlannerEventTab`, `BasicText`, `BaseSimpleButton`, `.body`, `FilePickerRepository.swift`, `PublishAddPaymentSection`, `RateItem`, `NotifyLeaveBottomSheet`, `PublishRules`, `InlineNavigationTitleModifier`, `.body`, `SettingsRoute`, `PublishAdd`, `PublishAmenities`, `PublishNearbyPlaces`, `.body`, `SettingOptionItem`, `PermissionExplanationDialog`, `SettingsRedirectAlert`, `PaymentRoomieItem`, `BaseScaffold`, `ListingClosePlacesCard`, `RoomieTypography.swift`, `.navigate`, `ViewModifier`, `PermissionManager.swift`, `MapListingCard`, `.navigate`, `ExploreMap`, `BaseCard`, `PublishListingInfo`, `.body`, `ListingCreateEditScreen`, `EventItem`, `TaskItem`, `TopBarButton`, `PaymentIncidentItem`, `AddEventItem`, `AddTaskItem`, `RoomieListItem`, `ListingLocationSection.swift`, `RateRoomie`?**
+  _High betweenness centrality (0.136) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `LocalizedText` (e.g. with `.body` and `.body`) actually correct?**
   _`LocalizedText` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Font Assets & Definitions` be split into smaller, more focused modules?**

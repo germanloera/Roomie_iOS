@@ -15,7 +15,7 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
     public var name: String
     public var nickname: String?
     public var phone: String?
-    public var role: UserRole
+    public var role: UserRole = .new
     public var verified: Bool
     public var contactVisible: Bool
     public var pushNotificationsEnabled: Bool
