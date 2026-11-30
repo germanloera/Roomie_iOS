@@ -16,7 +16,70 @@ extension View {
     }
 
     public func tabMoldifier(config: ScreenConfig, tab: TabEnum) -> some View {
-        modifier(TabTitleModifier(config: config, tab: tab))
+        
+        switch tab {
+            
+        case .map:
+            self.navigationBarTitleDisplayMode(.inline)
+                .toolbarVisibility(.hidden, for: .navigationBar)
+                .safeAreaInset(edge: .top)  {
+                    MapTop()
+                }
+            
+           // modifier(TabTitleModifier(config: config, tab: tab))
+        case .list:
+            self.toolbar
+            {
+                ToolbarItem(placement: .principal) {
+                    TopBarCenter(title: "Profile")
+                }
+            }
+        case .chat:
+            self.toolbar
+            {
+                ToolbarItem(placement: .principal) {
+                    TopBarCenter(title: "Mensajes")
+                }
+            }
+        case .notifications:
+            self.toolbar
+            {
+                ToolbarItem(placement: .principal) {
+                    TopBarCenter(title: "Profile")
+                }
+            }
+        case .profile:
+            self.toolbar
+            {
+                ToolbarItem(placement: .principal) {
+                    TopBarCenter(title: "Profile")
+                }
+            }
+        case .home:
+            self.toolbar
+            {
+                ToolbarItem(placement: .principal) {
+                    TopBarCenter(title: "Profile")
+                }
+            }
+        case .payments:
+            self.toolbar
+            {
+                ToolbarItem(placement: .principal) {
+                    TopBarCenter(title: "Profile")
+                }
+            }
+        case .roomies:
+            self.toolbar
+            {
+                ToolbarItem(placement: .principal) {
+                    TopBarCenter(title: "Profile")
+                }
+            }
+        }
+        
+        
+       
     }
 
     public func screenFrame() -> some View {

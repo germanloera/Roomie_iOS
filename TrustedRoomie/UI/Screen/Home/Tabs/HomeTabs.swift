@@ -59,8 +59,7 @@ public struct HomeTabs: View {
                     }
                 }
             }
-           
-            .tabMoldifier(config: ScreenConfig(), tab: self.tab)
+           .tabMoldifier(config: ScreenConfig(), tab: self.tab)
             .onChange(of: selection){oldTab, newTab in
                 switch  newTab {
                 case HomeTabsRegistered.explore.id:
