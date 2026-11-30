@@ -11,7 +11,7 @@ public struct ScreenConfig {
     public var title : String? = nil
     public var subtitle : String? = nil
     public var hideBackButton = false
-    public var rightContent :  AnyView? = nil
+    public var rightContent :  any View? = nil
     
     public init(
          title: String? = nil,
@@ -29,7 +29,7 @@ public struct ScreenConfig {
 
 
 struct TitleModifier: ViewModifier {
-    
+
     
     public var config : ScreenConfig = ScreenConfig()
     
@@ -43,32 +43,37 @@ struct TitleModifier: ViewModifier {
             .toolbar {
                 
                 ToolbarItem(placement: .principal) {
-                    HStack(alignment: .center, spacing: 12) {
-                        
-                        VStack(alignment: .center, spacing: 0) {
-                            if let _title = config.title {
-                                
-                                Text(_title)
-                                    .frauncesFont(.semiBold ,size: 24)
-                                    .foregroundStyle(Color.roomie.ink)
-                            }
-                            if let _sub = config.subtitle{
-                                Text(_sub)
-                                    .dmSansFont(size: 12)
-                                    .foregroundStyle(Color.roomie.mute)
-                            }
-                        }
-                        .padding(0)
-                        .frame( alignment: .topLeading)
-                        
-                        if let rightContent = config.rightContent{
-                            rightContent
-                        }
-
-                        
-                    }
+                   
                 }
+                
+                ToolbarItem(placement: .confirmationAction) {
+                   
+                }
+                
             }
     }
+    
+    
+    
+    func SettingsSaveButton() -> some View {
+        HStack(alignment: .center, spacing: 12) {
+           
+            Button{
+                
+            }label: {
+                
+                Text("Save")
+                    .dmSansFont(size: 14)
+                    .foregroundStyle(Color.roomie.ink)
+            }
+
+        }
+    }
+    
+    
+    
+    
+    
+    
 }
 

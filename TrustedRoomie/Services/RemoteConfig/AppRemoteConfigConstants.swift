@@ -14,5 +14,6 @@ public struct AppRemoteConfigConstants: Sendable {
     public static var flagsmithEnvironmentKey: String = "jQ5TSCSfsGymRE7qMsMrxu"
 
     /// URL base de la instancia de Flagsmith
-    public static var flagsmithBaseURL: String = "http://192.168.86.30:8002/api/v1/"
+    public static var flagsmithBaseURL: String = "https://flags.germanloera.dev/api/v1/"
+    /*"http://192.168.86.30:8002/api/v1/"*/
 }

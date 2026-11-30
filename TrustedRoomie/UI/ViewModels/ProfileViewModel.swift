@@ -12,7 +12,7 @@ import Combine
 
 /// Estado de UI para la pantalla de perfil.
 /// Equivalente en Swift a `ProfileUIState` (`ui.vm`).
-public struct ProfileUIState: Equatable, Sendable {
+/*public struct ProfileUIState: Equatable, Sendable {
     public var initials: String
     public var user: User
     public var emergencyContact: [EmergencyContact]
@@ -32,7 +32,7 @@ public struct ProfileUIState: Equatable, Sendable {
         self.isLoading = isLoading
         self.errorMessage = errorMessage
     }
-}
+}*/
 
 /// ViewModel para la gestión del perfil de usuario, información de contacto de emergencia
 /// y persistencia con SupabaseRepository y AuthRepository.
@@ -40,34 +40,11 @@ public struct ProfileUIState: Equatable, Sendable {
 @Observable
 @MainActor
 public final class ProfileViewModel {
-    public var uiState: ProfileUIState = ProfileUIState()
-
-    // MARK: - Propiedades de conveniencia directa para SwiftUI
-
-    public var user: User {
-        get { uiState.user }
-        set { uiState.user = newValue }
-    }
-
-    public var initials: String {
-        get { uiState.initials }
-        set { uiState.initials = newValue }
-    }
-
-    public var emergencyContact: [EmergencyContact] {
-        get { uiState.emergencyContact }
-        set { uiState.emergencyContact = newValue }
-    }
-
-    public var isLoading: Bool {
-        get { uiState.isLoading }
-        set { uiState.isLoading = newValue }
-    }
-
-    public var errorMessage: String? {
-        get { uiState.errorMessage }
-        set { uiState.errorMessage = newValue }
-    }
+  
+   public var user: User = User(id: "", email: "", name: "")
+    public var contact1 = EmergencyContact()
+    public var contact2 = EmergencyContact()
+    public var emergencyContact: [EmergencyContact] = []
 
     private let supabaseRepository: any SupabaseRepositoryProtocol
     private let authRepository: any AuthRepository
@@ -96,8 +73,11 @@ public final class ProfileViewModel {
             guard let self else { return }
             for await session in self.authRepository.session {
                 if Task.isCancelled { break }
-                if case .authenticated(_, _, let userData) = session {
-                    self.setUserDisplayName(userData)
+                if case .authenticated(_, _, _) = session {
+                   await refreshUser()
+                    
+                    //self.setUserDisplayName(userData)
+                    
                 }
             }
         }
@@ -105,67 +85,81 @@ public final class ProfileViewModel {
 
     /// Actualiza los datos del usuario y recalcula las iniciales.
     public func setUserDisplayName(_ user: User) {
-        uiState.user = user
-        uiState.initials = user.name.initials()
+        self.user = user
     }
 
     public func setName(_ name: String) {
-        uiState.initials = name.initials()
-        uiState.user.name = name
+        user.name = name
     }
 
     public func setNickname(_ nickname: String) {
-        uiState.user.nickname = nickname
+        user.nickname = nickname
     }
 
     public func setPhone(_ phone: String) {
-        uiState.user.phone = phone
+        user.phone = phone
     }
 
     public func setEmail(_ email: String) {
-        uiState.user.email = email
+        user.email = email
     }
 
     /// Refresca los datos del usuario actual y sus contactos de emergencia desde Supabase.
     public func refreshUser() async {
-        uiState.isLoading = true
-        uiState.errorMessage = nil
-        defer { uiState.isLoading = false }
+       // uiState.isLoading = true
+        //uiState.errorMessage = nil
+        //defer { uiState.isLoading = false }
 
         do {
             let updatedData = try await supabaseRepository.getCurrentUserData()
             let contacts = try await supabaseRepository.getEmergencyContacts(userId: updatedData.id)
-            uiState.user = updatedData
-            uiState.initials = updatedData.name.initials()
-            uiState.emergencyContact = contacts
+            self.user = updatedData
+            self.emergencyContact = contacts
+            contact1 = contacts.first ?? contact1
+            contact2 = contacts.last ?? contact2
+            
+            
+            
+            //uiState.initials = updatedData.name.initials()
+            //uiState.emergencyContact = contacts
         } catch {
-            uiState.errorMessage = error.localizedDescription
+            e("ProfileViewModel -> refreshUser ", error: error)
+        
         }
     }
 
     /// Guarda los datos personales del usuario y los contactos de emergencia en Supabase.
-    public func save(onSuccess: (() -> Void)? = nil) async {
-        uiState.isLoading = true
-        uiState.errorMessage = nil
-        defer { uiState.isLoading = false }
+    public func save(onSuccess: (() -> Void)? = nil)  {
+      // uiState.isLoading = true
+      //  uiState.errorMessage = nil
+       // defer { uiState.isLoading = false }
 
-        do {
-            try await supabaseRepository.updateUserData(uiState.user)
-            try await supabaseRepository.updateEmergencyContact(uiState.emergencyContact)
-            await refreshUser()
-            onSuccess?()
-        } catch {
-            uiState.errorMessage = error.localizedDescription
+        
+        Task{
+            
+            do {
+                try await supabaseRepository.updateUserData(user)
+                try await supabaseRepository.updateEmergencyContact(emergencyContact)
+                await refreshUser()
+                onSuccess?()
+            } catch {
+                e("ProfileViewModel -> Save ", error: error)
+            }
+            
         }
+        
+        
+        
+        
+        
     }
 
     /// Actualiza ambos contactos de emergencia asociándolos al `id` del usuario en sesión.
     public func updateEmergencyContacts(contact1: EmergencyContact, contact2: EmergencyContact) {
-        var c1 = contact1
-        c1.userId = uiState.user.id
-        var c2 = contact2
-        c2.userId = uiState.user.id
-        uiState.emergencyContact = [c1, c2]
+        
+        self.emergencyContact[0] = contact1
+        self.emergencyContact[1] = contact2
+    
     }
 
     /// Cierra la sesión activa a través de AuthRepository.

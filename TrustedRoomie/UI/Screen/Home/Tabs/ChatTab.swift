@@ -43,15 +43,6 @@ public struct ChatTabContent: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Encabezado con título
-            VStack(alignment: .leading, spacing: 0) {
-                Text("chats.title")
-                    .font(.fraunces(.regular, size: 24))
-                    .lineSpacing(30 - 24)
-                    .foregroundStyle(Color.roomie.ink)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
 
             // Lista de conversaciones
             ScrollView {
@@ -70,10 +61,11 @@ public struct ChatTabContent: View {
                     }
                 }
                 .padding(.bottom, 20)
+                .padding(.top, 60)
             }
             .scrollIndicators(.hidden)
         }
- 
+
     }
 }
 

@@ -5,8 +5,8 @@
 //  Created by German Loera on 11/10/26.
 //
 
+import MapKit  // Descomentar al integrar MapKit nativo de Apple
 import SwiftUI
-import MapKit // Descomentar al integrar MapKit nativo de Apple
 
 /// Vista interactiva de mapa para exploración de habitaciones.
 /// Equivalente en SwiftUI al composable `Map` de Jetpack Compose (`ui.components.explore`).
@@ -16,7 +16,7 @@ import MapKit // Descomentar al integrar MapKit nativo de Apple
 /// para ser activada en la siguiente fase de desarrollo de mapas iOS.
 public struct MapView: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    
+
     @State private var selectedPlaceID: UUID?
     @State private var showCard = false
 
@@ -24,8 +24,8 @@ public struct MapView: View {
     public var onCardTap: (() -> Void)?
 
     public init(
-       onListTap: (() -> Void)? = nil,
-       onCardTap: (() -> Void)? = nil
+        onListTap: (() -> Void)? = nil,
+        onCardTap: (() -> Void)? = nil
     ) {
         self.onListButtonTap = onListTap
         self.onCardTap = onCardTap
@@ -33,51 +33,44 @@ public struct MapView: View {
 
     public var body: some View {
         ZStack {
-                
-            let initialPosition = MapCameraPosition.region(MKCoordinateRegion(
-                center: CLLocationCoordinate2D(latitude: 18.511961, longitude: -88.3013719),
-                span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
-            ))
-            let place = Place(name: "Chetuslovakia", coordinate: CLLocationCoordinate2D(latitude: 18.5001, longitude: -88.2961))
-            
-            
+
+            let initialPosition = MapCameraPosition.region(
+                MKCoordinateRegion(
+                    center: CLLocationCoordinate2D(latitude: 18.511961, longitude: -88.3013719),
+                    span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
+                ))
+            let place = Place(
+                name: "Chetuslovakia",
+                coordinate: CLLocationCoordinate2D(latitude: 18.5001, longitude: -88.2961))
+
             Map(initialPosition: initialPosition, selection: $selectedPlaceID) {
                 Marker(place.name, coordinate: place.coordinate).tag(place.id)
             }
-                .mapStyle(.standard(elevation: .flat))
+            .mapStyle(.standard(elevation: .flat))
             .mapControls {
                 MapCompass()
                 MapScaleView()
             }
             .ignoresSafeArea()
             .onChange(of: selectedPlaceID) { oldValue, newValue in
-      
-              if newValue != nil {
-                  withAnimation(.easeIn(duration: 0.35)) {
-                      showCard = true
-                  }
-                } else if oldValue != nil{
+
+                if newValue != nil {
+                    withAnimation(.easeIn(duration: 0.35)) {
+                        showCard = true
+                    }
+                } else if oldValue != nil {
                     withAnimation(.easeOut(duration: 0.35)) {
                         showCard = false
                     }
                 }
             }
-           
-            
+
             // =========================================================================
             // Capa de Controles y Tarjeta superpuesta (ConstraintLayout en Compose)
             VStack(spacing: 0) {
-                // Top Search Bar
-                InputWithIcon(
-                    placeHolder: "explore.search_placeholder",
-                    iconName: "outline_search_24"
-                )
-                .padding(.horizontal, 10)
-                
 
                 // Chips de filtro y cambio a vista de lista
-                HStack
-                {
+                HStack {
                     GlassChip(text: "3 Results")
 
                     Spacer()
@@ -95,7 +88,7 @@ public struct MapView: View {
                     .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 10)
-                .padding(.top, 12)
+                .padding(.top, 60)
 
                 Spacer()
 
@@ -118,13 +111,12 @@ public struct MapView: View {
                     .padding(.bottom, 10)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .zIndex(1)
-                    
+
                 }
-                
-            } .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .toolbarVisibility(.hidden, for: .navigationBar)
     }
 }
 

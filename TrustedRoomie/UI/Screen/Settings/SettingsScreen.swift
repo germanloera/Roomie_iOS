@@ -16,25 +16,10 @@ public struct SettingsScreen: View {
 
     @State private var bottomSheetVisibility: Bool = false
     @State private var darkModeEnabled: Bool = false
-
-    public var onBackTap: (() -> Void)?
-    public var onPersonalInfoTap: (() -> Void)?
-    public var onNotificationsTap: (() -> Void)?
-    public var onPrivacyTap: (() -> Void)?
-    public var onLogoutTap: (() -> Void)?
-
-    public init(
-        onBackTap: (() -> Void)? = nil,
-        onPersonalInfoTap: (() -> Void)? = nil,
-        onNotificationsTap: (() -> Void)? = nil,
-        onPrivacyTap: (() -> Void)? = nil,
-        onLogoutTap: (() -> Void)? = nil
-    ) {
-        self.onBackTap = onBackTap
-        self.onPersonalInfoTap = onPersonalInfoTap
-        self.onNotificationsTap = onNotificationsTap
-        self.onPrivacyTap = onPrivacyTap
-        self.onLogoutTap = onLogoutTap
+    
+    private var title = ""
+    public init(title: String) {
+        self.title = title
     }
 
     public var body: some View {
@@ -48,11 +33,7 @@ public struct SettingsScreen: View {
                         iconName: "ic_profile",
                         iconBackground: .clear
                     ) {
-                        if let onPersonalInfoTap {
-                            onPersonalInfoTap()
-                        } else {
-                            router.navigate(to: SettingsRoute.PersonalInfoScreen())
-                        }
+                        router.navigate(to: SettingsRoute.PersonalInfoScreen())
                     }
                     
                     SettingOptionItem(
@@ -61,11 +42,7 @@ public struct SettingsScreen: View {
                         iconName: "settings_notification",
                         iconBackground: .clear
                     ) {
-                        if let onNotificationsTap {
-                            onNotificationsTap()
-                        } else {
-                            router.navigate(to: SettingsRoute.NotificationsScreen())
-                        }
+                        router.navigate(to: SettingsRoute.NotificationsScreen())
                     }
                     
                     SettingOptionItem(
@@ -73,11 +50,7 @@ public struct SettingsScreen: View {
                         iconName: "shield_check",
                         iconBackground: .clear
                     ) {
-                        if let onPrivacyTap {
-                            onPrivacyTap()
-                        } else {
-                            router.navigate(to: SettingsRoute.PrivacyScreen())
-                        }
+                        router.navigate(to: SettingsRoute.PrivacyScreen())
                     }
                     
                     SwitchItem(
@@ -128,7 +101,16 @@ public struct SettingsScreen: View {
                 .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
-        } 
+        }
+        .screenFrame()
+        .bg()
+        .toolbar {
+            
+            ToolbarItem(placement: .principal) {
+                TopBarCenter(title: self.title)
+            }
+            
+        }
         
     }
     
@@ -136,7 +118,7 @@ public struct SettingsScreen: View {
 
 #Preview {
     NavigationStack {
-        SettingsScreen()
+        SettingsScreen(title: "")
     }
     .BottomSheetGraph()
     .environment(NavigationRouter())

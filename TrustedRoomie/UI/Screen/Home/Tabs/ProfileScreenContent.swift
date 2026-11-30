@@ -27,10 +27,7 @@ public struct ProfileSessionStartedState: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-           // ProfileHeader(onSettingsTap: onSettingsTap)
-
-            HomeTabHeader(id: id)
-
+           // ProfileHeader(onSettingsTap: onSettingsTap
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     UserCard()
@@ -42,6 +39,8 @@ public struct ProfileSessionStartedState: View {
                     ProfileReviewsSection()
                 }
                 .padding(.bottom, 20)
+                .padding(.top, 60)
+                
             }
             .scrollIndicators(.hidden)
 

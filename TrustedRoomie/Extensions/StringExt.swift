@@ -9,6 +9,35 @@ import SwiftUI
 
 // MARK: - String Highlight Extension
 
+
+extension Optional where Wrapped == String {
+    /// Returns the unwrapped string, or an empty string if nil
+    var orEmpty: String{
+        get {
+            return self ?? ""
+        }
+        set {
+            self = newValue.isEmpty ? nil : newValue
+        }
+    }
+    
+    func orDefaul(_ value: String) -> String{
+       
+            return self ?? value
+   
+      
+    }
+    
+    
+    
+    
+    /// Checks if the string is either nil or completely blank
+    var isBlank: Bool {
+        return self?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true
+    }
+}
+
+
 public extension String {
     /// Resalta palabras clave dentro del texto devolviendo un `AttributedString` con colores y estilos tipográficos.
     /// Equivalente en SwiftUI a la función de extensión `String.highlight` de Jetpack Compose.

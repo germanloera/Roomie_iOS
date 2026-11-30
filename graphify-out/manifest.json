@@ -174,10 +174,10 @@
     "semantic_hash": "be1493994df40a81b544a3d46683eda5"
   },
   "TrustedRoomie/Extensions/StringExt.swift": {
-    "mtime": 1794368640.2810125,
-    "seen": 1794581108.19796,
-    "ast_hash": "e448c6f83ca319240599c3da0ad8f832",
-    "semantic_hash": "e448c6f83ca319240599c3da0ad8f832"
+    "mtime": 1795802611.4642816,
+    "seen": 1795838527.836722,
+    "ast_hash": "26510ac81cc380e3a21ab6986d1cfc92",
+    "semantic_hash": ""
   },
   "TrustedRoomie/Extensions/ViewExt.swift": {
     "mtime": 1795196465.7180846,
@@ -204,39 +204,39 @@
     "semantic_hash": "125db251e04b4b04d54e243f82c5a3eb"
   },
   "TrustedRoomie/TrustedRoomieApp.swift": {
-    "mtime": 1795724787.3912272,
-    "seen": 1795724803.6380532,
-    "ast_hash": "b10c4dcc8378dc2e50c9fb7b694afabd",
+    "mtime": 1795835168.1688638,
+    "seen": 1795838527.8367512,
+    "ast_hash": "f508e8dbd9433d92f1069144c8e31f33",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/Chip.swift": {
-    "mtime": 1795232273.853049,
-    "seen": 1795233291.4324028,
-    "ast_hash": "5835855bba9223aa45958dff5f0014a1",
+    "mtime": 1795796030.6661236,
+    "seen": 1795838527.8367639,
+    "ast_hash": "ebc58bef7f2aeca896d694ab5d0ea573",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/Input.swift": {
-    "mtime": 1795716193.5088997,
-    "seen": 1795716219.102785,
-    "ast_hash": "df14d76f30908693036c5f27d7db68a2",
+    "mtime": 1795796080.2791064,
+    "seen": 1795838527.836767,
+    "ast_hash": "3cd46e8b6932e15eb965af86ae090ecd",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/InputWithLabel.swift": {
-    "mtime": 1795716193.509367,
-    "seen": 1795716219.102786,
-    "ast_hash": "7a177feba6324598ef5a8fdfd90f26df",
+    "mtime": 1795796109.3764985,
+    "seen": 1795838527.836767,
+    "ast_hash": "88233212ac8b06856a5a5245d8cd02b2",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Explore/ExploreList.swift": {
-    "mtime": 1795148112.2957547,
-    "seen": 1795205702.235541,
-    "ast_hash": "c805403712a7621c77a00ff7e4cda606",
+    "mtime": 1795797363.5518136,
+    "seen": 1795838527.836771,
+    "ast_hash": "76418fe4fe0550e5326f566a2b28e34b",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Explore/Map.swift": {
-    "mtime": 1795110520.6109493,
-    "seen": 1795121504.4527528,
-    "ast_hash": "f96a4aa708b9b96330723199237f2d1d",
+    "mtime": 1795837934.2803535,
+    "seen": 1795838527.8367732,
+    "ast_hash": "d54850e9757d17f11293d16f43a0a97c",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Navigation/Graph/LoginGraph.swift": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/Models/HomeTabsEnum.swift": {
-    "mtime": 1795113740.8228185,
-    "seen": 1795121504.452733,
-    "ast_hash": "09a72714d8395d80b0f0b004488ccb1f",
+    "mtime": 1795811876.6953998,
+    "seen": 1795838527.836729,
+    "ast_hash": "83d73c8b429b0df988f100eb59bb2ebb",
     "semantic_hash": ""
   },
   "TrustedRoomie/Models/Map/MapPlace.swift": {
@@ -408,15 +408,15 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Base/BaseListingCardSection.swift": {
-    "mtime": 1795024688.2946951,
-    "seen": 1795121504.452737,
-    "ast_hash": "af4acca237227fe9931e8d01d5b693f5",
+    "mtime": 1795796845.5506325,
+    "seen": 1795838527.836752,
+    "ast_hash": "65198f7d245573366cfe8edb837de72a",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Base/BaseScaffold.swift": {
-    "mtime": 1795116962.8310208,
-    "seen": 1795121504.452737,
-    "ast_hash": "8f3d709e9d25ce2ec620678650d7412b",
+    "mtime": 1795797491.4833417,
+    "seen": 1795838527.836752,
+    "ast_hash": "b5b5e39d8108a8aee06b81c1d83609b4",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Base/BaseViewModel.swift": {
@@ -426,21 +426,21 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Base/BeigeButton.swift": {
-    "mtime": 1794584410.407806,
-    "seen": 1795121504.452738,
-    "ast_hash": "e8d156e35d0d8077ae2bcb007c3e793e",
+    "mtime": 1795795782.690237,
+    "seen": 1795838527.8367538,
+    "ast_hash": "4aff23d6a3596e892bdfa2c3e71a6033",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Base/DefaultButton.swift": {
-    "mtime": 1794596157.3766477,
-    "seen": 1795121504.452739,
-    "ast_hash": "ce2e80d705c187ad71ac70638f386836",
+    "mtime": 1795796021.2080295,
+    "seen": 1795838527.8367538,
+    "ast_hash": "9a530a367775f0511b748cf5f1f94a45",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Base/GreenCTAButton.swift": {
-    "mtime": 1795024647.5344632,
-    "seen": 1795121504.452739,
-    "ast_hash": "9ad42e47a222ce3d2f7d67febf9ed7b3",
+    "mtime": 1795796055.2517202,
+    "seen": 1795838527.836755,
+    "ast_hash": "47977af569e8331ea391034e2757718b",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Base/HomeScaffold.swift": {
@@ -450,39 +450,39 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/BottomSheets/DeleteListingBottomSheet.swift": {
-    "mtime": 1795024884.1514795,
-    "seen": 1795121504.4527402,
-    "ast_hash": "42417dfdd5100f45b0e623069d34cc6d",
+    "mtime": 1795796478.7883458,
+    "seen": 1795838527.836756,
+    "ast_hash": "37a107475c213709c0d3c4fff912b46c",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/BottomSheets/LogoutBottomSheet.swift": {
-    "mtime": 1794590092.2844105,
-    "seen": 1795121504.4527411,
-    "ast_hash": "8a3112d5ff75bad86735f951f373a11b",
+    "mtime": 1795796485.2231703,
+    "seen": 1795838527.836757,
+    "ast_hash": "ed6810d9f4d04d171d09767812af8eb3",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/BottomSheets/NotifyLeaveBottomSheet.swift": {
-    "mtime": 1795024906.2224917,
-    "seen": 1795121504.4527411,
-    "ast_hash": "aeee537884769be35f696654ecdfcb18",
+    "mtime": 1795796493.936279,
+    "seen": 1795838527.836757,
+    "ast_hash": "aa561cdb5ae524c346edd9dc3316d025",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/BottomSheets/NotifyPaymentBottomSheet.swift": {
-    "mtime": 1795024894.9436128,
-    "seen": 1795121504.4527419,
-    "ast_hash": "1dbddaae802a9b8c8512d2d7432782c8",
+    "mtime": 1795796499.9352798,
+    "seen": 1795838527.836758,
+    "ast_hash": "18de40408144709567175c9e9a552adb",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/BottomSheets/SharedPaymentBottomSheet.swift": {
-    "mtime": 1795024928.3928616,
-    "seen": 1795121504.4527419,
-    "ast_hash": "071477eb060d9c0be478d72ffcee34cc",
+    "mtime": 1795796506.7360938,
+    "seen": 1795838527.836758,
+    "ast_hash": "56674c9c02395deb5743d563a9237e71",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/BottomSheets/UpdateRentBottomSheet.swift": {
-    "mtime": 1795024918.2271872,
-    "seen": 1795121504.4527419,
-    "ast_hash": "a0488ededf5899a0e6ad19cc4259151b",
+    "mtime": 1795796513.6556208,
+    "seen": 1795838527.836759,
+    "ast_hash": "9a8ec18997b906d3b36785455d5519d2",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Chats/ChatBalloon.swift": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Chats/ChatMessageBox.swift": {
-    "mtime": 1795119562.8361773,
-    "seen": 1795121504.452744,
-    "ast_hash": "1b8f61e070685631fa19822781cd22cf",
+    "mtime": 1795797243.4931164,
+    "seen": 1795838527.836761,
+    "ast_hash": "ab59b73d20f1eb746cfdf7a7202bc3c9",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Chats/RoomInfoPill.swift": {
@@ -522,15 +522,15 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/BaseSimpleButton.swift": {
-    "mtime": 1795025219.323799,
-    "seen": 1795121504.452746,
-    "ast_hash": "0ea8f8d29843519e3b5ecb723b7e3103",
+    "mtime": 1795795870.4083388,
+    "seen": 1795838527.836763,
+    "ast_hash": "d252105168a9aa647b4bba0d1d39bdaa",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/BottomCTAButton.swift": {
-    "mtime": 1795025175.594692,
-    "seen": 1795121504.452747,
-    "ast_hash": "b199be9362b54cd9ffe96a0459de38bd",
+    "mtime": 1795796045.9127383,
+    "seen": 1795838527.8367639,
+    "ast_hash": "072b01cdf3835cba612b2ff7a430a673",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/RoundCheckBox.swift": {
@@ -540,15 +540,15 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/ScreenTopBar.swift": {
-    "mtime": 1795025197.905235,
-    "seen": 1795121504.452749,
-    "ast_hash": "f16ec5fc9c803414052d189246bbae5a",
+    "mtime": 1795796101.0380664,
+    "seen": 1795838527.836768,
+    "ast_hash": "02d808ee100311a0a770f826b89fbdf1",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/SettingOptionItem.swift": {
-    "mtime": 1795025210.4418,
-    "seen": 1795121504.45275,
-    "ast_hash": "80ebb3ffd776c47148f5dd7453de3db2",
+    "mtime": 1795796706.327299,
+    "seen": 1795838527.836769,
+    "ast_hash": "cb3edad89a61a1ec0c2224e76a720670",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/StarRatingBar.swift": {
@@ -558,9 +558,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/SwitchItem.swift": {
-    "mtime": 1794588712.784257,
-    "seen": 1795121504.4527512,
-    "ast_hash": "535bbcbeeb39abd79575b4c9e4809e33",
+    "mtime": 1795796677.360391,
+    "seen": 1795838527.83677,
+    "ast_hash": "d3c4b9ec9ec7a1ffbec20c341da760da",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/ToggleChip.swift": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Home/HomeGreenHeaderCard.swift": {
-    "mtime": 1795025708.5523252,
-    "seen": 1795121504.452754,
-    "ast_hash": "6c4f6a1e8774b3af2909cbd55c6a385f",
+    "mtime": 1795797018.3759084,
+    "seen": 1795838527.8367739,
+    "ast_hash": "1443cf78e34e039fe7f14ead41026e83",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Home/HomeHeader.swift": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Home/HomeNavigationBar.swift": {
-    "mtime": 1795113856.0474215,
-    "seen": 1795121504.452755,
-    "ast_hash": "709aecf4467a440449dcd895b7d3749f",
+    "mtime": 1795812058.562324,
+    "seen": 1795838527.8367748,
+    "ast_hash": "f33e29489ff20093bdd5401670b3668a",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Home/HomeToggleButton.swift": {
@@ -618,15 +618,15 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Invite/SendInviteBottomBar.swift": {
-    "mtime": 1795025954.6419547,
-    "seen": 1795121504.452756,
-    "ast_hash": "aaba202bbb92109be3c3fe3a30fc4cc2",
+    "mtime": 1795797217.1575851,
+    "seen": 1795838527.836778,
+    "ast_hash": "04c86421ea2f1003995dbb523c039d81",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Leave/LeaveRequestBottomBar.swift": {
-    "mtime": 1795026033.1043496,
-    "seen": 1795121504.452757,
-    "ast_hash": "0e959a9d72265819515c2f62f2c00fe8",
+    "mtime": 1795797230.3348274,
+    "seen": 1795838527.836778,
+    "ast_hash": "1cc36251b1d61611b28e6213636a0de7",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Listing/Details/ListingAmenitiesCard.swift": {
@@ -660,8 +660,8 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Listing/Details/ListingMonthlyPaymentCard.swift": {
-    "mtime": 1794588151.8436902,
-    "seen": 1795121504.4527628,
+    "mtime": 1795797708.225554,
+    "seen": 1795838527.836782,
     "ast_hash": "e689b7084605267d01be94bab66b2541",
     "semantic_hash": ""
   },
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Listing/Publish/PublishAddText.swift": {
-    "mtime": 1794587477.9543424,
-    "seen": 1795121504.452766,
-    "ast_hash": "aa973593199dbe679c669700468ed7b6",
+    "mtime": 1795797682.3134239,
+    "seen": 1795838527.836787,
+    "ast_hash": "c4f87c50bb96c4d04bcd91a82da774af",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Listing/Publish/PublishAmenities.swift": {
@@ -720,15 +720,15 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Listing/Publish/PublishButton.swift": {
-    "mtime": 1795026316.5203085,
-    "seen": 1795121504.452767,
-    "ast_hash": "e302187b47f3d5b256ea31354ca6407b",
+    "mtime": 1795797409.0133407,
+    "seen": 1795838527.836788,
+    "ast_hash": "17958e83cdfb47895872445f2bda3c49",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Listing/Publish/PublishCurrentAddress.swift": {
-    "mtime": 1794587369.468615,
-    "seen": 1795121504.452768,
-    "ast_hash": "d71861b3f5a6501db4db912cfdbe8f6d",
+    "mtime": 1795797688.600444,
+    "seen": 1795838527.836789,
+    "ast_hash": "c34a424f9471d4ec0021f0456b92795c",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Listing/Publish/PublishListingInfo.swift": {
@@ -804,15 +804,15 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Planner/Items/EventItem.swift": {
-    "mtime": 1795027026.9765205,
-    "seen": 1795121504.452773,
-    "ast_hash": "9206eaad704d7e4fb9f62f3f8c05f519",
+    "mtime": 1795797677.3837109,
+    "seen": 1795838527.8368,
+    "ast_hash": "ffb3e3aa81ccb21554a3863a845b8a07",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Planner/Items/TaskItem.swift": {
-    "mtime": 1795027014.1331165,
-    "seen": 1795121504.4527738,
-    "ast_hash": "777e13fea2ef0c809f9cb07f45964f15",
+    "mtime": 1795797677.3835254,
+    "seen": 1795838527.836801,
+    "ast_hash": "7083cf66346a2dada25cdc1006758d87",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Planner/PlannerEventTab.swift": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Profile/ProfilePublishPlace.swift": {
-    "mtime": 1795228110.2613175,
-    "seen": 1795233291.432435,
-    "ast_hash": "6d78fdae583def9f1badf1a6ec78de55",
+    "mtime": 1795797708.2224154,
+    "seen": 1795838527.836805,
+    "ast_hash": "dc9b4af35b4d1ac3f12ce3e4753aa5b0",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Profile/ProfileSectionReview.swift": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Roomies/LeavingRequestNotification.swift": {
-    "mtime": 1795027450.6369107,
-    "seen": 1795121504.452779,
-    "ast_hash": "41ba1b8110e8c492c20a9590e971ec5a",
+    "mtime": 1795797170.841057,
+    "seen": 1795838527.836808,
+    "ast_hash": "5b426f937a41330d0c879be0a13bc79a",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Roomies/RoomieListItem.swift": {
@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Roomies/RoomieSectionHeader.swift": {
-    "mtime": 1795027440.2445028,
-    "seen": 1795121504.45278,
-    "ast_hash": "4e3f0370e98872ae43aa0d466bee1ddb",
+    "mtime": 1795796990.597887,
+    "seen": 1795838527.836809,
+    "ast_hash": "bea3337a795ff6ee241c02a80b8f91db",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Navigation/AppNavHost.swift": {
@@ -918,39 +918,39 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/HomeScreen.swift": {
-    "mtime": 1795192453.3967628,
-    "seen": 1795205702.235575,
-    "ast_hash": "4914dc5585bafe4f59e426fbcbef157b",
+    "mtime": 1795813024.122325,
+    "seen": 1795838527.836813,
+    "ast_hash": "5667b601f7ddab8bb36551734f3aaa92",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/LeaveRequest.swift": {
-    "mtime": 1795189315.1129985,
-    "seen": 1795205702.2355762,
-    "ast_hash": "66942b7728bac267910b737b4b517a31",
+    "mtime": 1795797222.9636614,
+    "seen": 1795838527.8368142,
+    "ast_hash": "5d072316ff6b39773ec55bf177af2a88",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/MessageScreen.swift": {
-    "mtime": 1795229990.1236808,
-    "seen": 1795233291.432443,
-    "ast_hash": "4d7272b45deb180cc6d69861256250f6",
+    "mtime": 1795797248.8429484,
+    "seen": 1795838527.8368142,
+    "ast_hash": "ead85adc328bcd33e729a82a20a9a428",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/RateRoomie.swift": {
-    "mtime": 1795189344.6087792,
-    "seen": 1795205702.235577,
-    "ast_hash": "0486742ea1e7f4246ee94c14dd5df5c0",
+    "mtime": 1795797235.3381572,
+    "seen": 1795838527.836815,
+    "ast_hash": "bfb5ff081ecf89dd5f9d71979d30c1be",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/SendInvite.swift": {
-    "mtime": 1795189376.914318,
-    "seen": 1795205702.235577,
-    "ast_hash": "125d6d3e6c0f264433ed201fa0b8c28e",
+    "mtime": 1795797210.5486224,
+    "seen": 1795838527.836815,
+    "ast_hash": "64548dd86aaf5baa94d5d7c003caa123",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/ChatTab.swift": {
-    "mtime": 1795119314.1930304,
-    "seen": 1795121504.452786,
-    "ast_hash": "a05a75a4888b608d66adb565d3ad5474",
+    "mtime": 1795837468.0261712,
+    "seen": 1795838527.8368158,
+    "ast_hash": "2ad3e04196929cd18f0d84c50d3dea72",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/ExploreTab.swift": {
@@ -960,33 +960,33 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/HomeTab.swift": {
-    "mtime": 1795232544.8003712,
-    "seen": 1795233291.432446,
-    "ast_hash": "7bfdeb3d5494b19881a6bff8637a4d55",
+    "mtime": 1795797157.9748557,
+    "seen": 1795838527.8368168,
+    "ast_hash": "e6bad0f52259c5e3dc7793663ccc6068",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/HomeTabs.swift": {
-    "mtime": 1795204937.8591368,
-    "seen": 1795205702.2355788,
-    "ast_hash": "97dce9fb4fd4c8458273b088bb985c4d",
+    "mtime": 1795838328.7944477,
+    "seen": 1795838527.8368168,
+    "ast_hash": "a3c3cc4d8a49156debbd9ab21af0b7b8",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/NotificationsTab.swift": {
-    "mtime": 1794594766.9924297,
-    "seen": 1795121504.4527879,
-    "ast_hash": "3495d506e1cd1bb9051de3f567398ad6",
+    "mtime": 1795837468.0121377,
+    "seen": 1795838527.836818,
+    "ast_hash": "3d60a5d49f3db35cc17c46fda4b24d43",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/PaymentsScreen.swift": {
-    "mtime": 1795205661.7172256,
-    "seen": 1795205702.23558,
-    "ast_hash": "357421630a54bde95b4defa46780dc61",
+    "mtime": 1795797370.8063595,
+    "seen": 1795838527.836819,
+    "ast_hash": "68e8d542dd14a3a96e3ec06daee32d61",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/PlannerScreen.swift": {
-    "mtime": 1795205181.5424058,
-    "seen": 1795205702.23558,
-    "ast_hash": "60a1cfea3038db53cb38e81439d49a86",
+    "mtime": 1795797181.8366556,
+    "seen": 1795838527.836819,
+    "ast_hash": "f6dfe02c4c957e9f2bd8692e9367a851",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/ProfileScreen.swift": {
@@ -996,99 +996,99 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/ProfileScreenContent.swift": {
-    "mtime": 1795205229.6814728,
-    "seen": 1795205702.235581,
+    "mtime": 1795838328.7857332,
+    "seen": 1795838527.83682,
     "ast_hash": "b5b6e2d96772ed7a1a96ec49b3eca815",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/ProfileScreenEmptyState.swift": {
-    "mtime": 1795148122.868249,
-    "seen": 1795205702.2355819,
-    "ast_hash": "f651904489e02cf3deffc903bc9e6af2",
+    "mtime": 1795797377.4788454,
+    "seen": 1795838527.836821,
+    "ast_hash": "3400a18804fbbb9019f2f224552c6b08",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/ProfileTab.swift": {
-    "mtime": 1795205203.0067937,
-    "seen": 1795205702.2355819,
-    "ast_hash": "a7fca7f32a85b247c00cd1b924ff7ee8",
+    "mtime": 1795837118.575478,
+    "seen": 1795838527.836821,
+    "ast_hash": "64049891a362fde6072408f8d0c83e7e",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Home/Tabs/RoomiesTab.swift": {
-    "mtime": 1795205173.7019005,
-    "seen": 1795205702.235583,
-    "ast_hash": "c803374cd906532a918d5b3e2c07ffdf",
+    "mtime": 1795797163.5719562,
+    "seen": 1795838527.836822,
+    "ast_hash": "e5222c77fbd65b65d436489c4674d806",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Listing/ListingCreateEditScreen.swift": {
-    "mtime": 1795189277.8139417,
-    "seen": 1795205702.235583,
-    "ast_hash": "0beb3797a33e19a9d13f115f7e98874a",
+    "mtime": 1795797402.3945074,
+    "seen": 1795838527.836823,
+    "ast_hash": "65f4aa5d473a934adb7f8e9db5f21a9b",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Listing/ListingDetailScreen.swift": {
-    "mtime": 1795185188.0295317,
-    "seen": 1795205702.235584,
-    "ast_hash": "5647cbcc08aa57bd952ceac872574157",
+    "mtime": 1795797459.925422,
+    "seen": 1795838527.836823,
+    "ast_hash": "7280d05d0e998785d58c1e2a213e765a",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Listing/ManageListingScreen.swift": {
-    "mtime": 1795189049.5838828,
-    "seen": 1795205702.235584,
-    "ast_hash": "749207b978ca8c50ba5c57ea7c1b455e",
+    "mtime": 1795797396.3274755,
+    "seen": 1795838527.8368242,
+    "ast_hash": "dbac09209e204485214595e1fcdad070",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Onboarding/LoginScreen.swift": {
-    "mtime": 1795148302.4339728,
-    "seen": 1795205702.235585,
-    "ast_hash": "0f707fa6d80d5dfeffe900609d60f5da",
+    "mtime": 1795836076.9290373,
+    "seen": 1795838527.8368251,
+    "ast_hash": "5afc050a4ee17de2bd0cf02eba9e02ee",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Onboarding/PasswordRecoveryConfirmationScreen.swift": {
-    "mtime": 1795149446.2463176,
-    "seen": 1795205702.2355862,
-    "ast_hash": "a961299b09e403678246c7849a9b6de3",
+    "mtime": 1795796753.9577155,
+    "seen": 1795838527.8368251,
+    "ast_hash": "5aabd26b697a33ab5283014593577400",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Onboarding/PasswordRecoveryScreen.swift": {
-    "mtime": 1795149438.740884,
-    "seen": 1795205702.2355862,
-    "ast_hash": "16badec779d7f971f719ed5b176ec563",
+    "mtime": 1795796747.2773612,
+    "seen": 1795838527.836826,
+    "ast_hash": "0f4720f7ef15327658eae0698dc375a5",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Onboarding/SignInScreen.swift": {
-    "mtime": 1795149429.08494,
-    "seen": 1795205702.2355871,
-    "ast_hash": "c242e0956d567be1fb58f7d8d9131c6e",
+    "mtime": 1795796740.828273,
+    "seen": 1795838527.8368268,
+    "ast_hash": "a9c7ccef2c5115cac132486d4202a3cd",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Settings/ChangePasswordScreen.swift": {
-    "mtime": 1795716193.5097895,
-    "seen": 1795716219.102849,
-    "ast_hash": "339d481d576045b10309170c0f882e8b",
+    "mtime": 1795796925.4307377,
+    "seen": 1795838527.8368268,
+    "ast_hash": "a4864d8afbb8e47c747d065f57810006",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Settings/NotificationsScreen.swift": {
-    "mtime": 1795121061.6423635,
-    "seen": 1795121504.452796,
-    "ast_hash": "f236aeabe8ed6bcc57a028f0c719c411",
+    "mtime": 1795796956.3877661,
+    "seen": 1795838527.836828,
+    "ast_hash": "cdef5d5643a8403c663eabf27d9d5d2c",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Settings/PersonalInfoScreen.swift": {
-    "mtime": 1795716193.5102127,
-    "seen": 1795716219.1028512,
-    "ast_hash": "eadedc818fed9007555a04b6d202159e",
+    "mtime": 1795796919.2631805,
+    "seen": 1795838527.836828,
+    "ast_hash": "e155b36ebab7b2414c9ec76827f2544b",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Settings/PrivacyScreen.swift": {
-    "mtime": 1795138980.154943,
-    "seen": 1795205702.235589,
-    "ast_hash": "28ed2eb53a6ec38cee20a674a03b650a",
+    "mtime": 1795796934.8247213,
+    "seen": 1795838527.836829,
+    "ast_hash": "d20b1296f6ef3d24c460ae18a615e25f",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Screen/Settings/SettingsScreen.swift": {
-    "mtime": 1795233122.8675132,
-    "seen": 1795233291.432458,
-    "ast_hash": "777f135b2aa9a66ea15f6a289973e076",
+    "mtime": 1795836438.5569408,
+    "seen": 1795838527.836829,
+    "ast_hash": "dad9651baa17ab6256d3d8dfa854c4b8",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/ViewModels/ExploreTabViewModel.swift": {
@@ -1362,15 +1362,15 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/Extensions/Modifiers/TitleModifier.swift": {
-    "mtime": 1795203539.7203164,
-    "seen": 1795205702.235519,
-    "ast_hash": "41a6ff32c17cb3e0f47bed1db7f9710d",
+    "mtime": 1795837971.081512,
+    "seen": 1795838527.836721,
+    "ast_hash": "439a6930904553ec2ec29c919d5e2034",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Home/HomeTabHeader.swift": {
-    "mtime": 1795229604.3339767,
-    "seen": 1795233291.432412,
-    "ast_hash": "2af7965d267c49190c6f5e7fa1c8361b",
+    "mtime": 1795838328.772185,
+    "seen": 1795838527.836776,
+    "ast_hash": "918fcf8c40ede833fe36c1f8c0424583",
     "semantic_hash": ""
   },
   "buildServer.json": {
@@ -1392,9 +1392,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/Models/Input/InputRestriction.swift": {
-    "mtime": 1795716193.5040092,
-    "seen": 1795716219.102762,
-    "ast_hash": "95481cfa6a8268c001893946ba4310d9",
+    "mtime": 1795796547.5394888,
+    "seen": 1795838527.836732,
+    "ast_hash": "121273c812e8503868b102bb62f4a205",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Common/DropdownInput.swift": {
@@ -1434,15 +1434,15 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/Models/Permissions/PermissionStatus.swift": {
-    "mtime": 1795716853.6697135,
-    "seen": 1795717850.8384058,
-    "ast_hash": "a93f9715212b5a730e9e8139b7a6a358",
+    "mtime": 1795796350.3245332,
+    "seen": 1795838527.836734,
+    "ast_hash": "eeb0f0e735b4f882afcfc2766433c6af",
     "semantic_hash": ""
   },
   "TrustedRoomie/Models/Permissions/PermissionType.swift": {
-    "mtime": 1795716839.2195232,
-    "seen": 1795717850.8384068,
-    "ast_hash": "bd60addef7e6cf8c158438d976700dd7",
+    "mtime": 1795796340.5500011,
+    "seen": 1795838527.836735,
+    "ast_hash": "2c634bad19ff64f30f0fd29f38a2734c",
     "semantic_hash": ""
   },
   "TrustedRoomie/Repositories/FilePicker/FilePickerRepository.swift": {
@@ -1488,15 +1488,15 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Permissions/PermissionExplanationDialog.swift": {
-    "mtime": 1795717235.2848976,
-    "seen": 1795717850.838461,
-    "ast_hash": "01d65d66c8f3bf65985d748b1d687b7b",
+    "mtime": 1795796380.308363,
+    "seen": 1795838527.8367958,
+    "ast_hash": "54216f0942333433ca52a1e5c007bd81",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Permissions/SettingsRedirectAlert.swift": {
-    "mtime": 1795717054.859733,
-    "seen": 1795717850.8384619,
-    "ast_hash": "9825d8a6aefb3f4db9bfacf3bd9060e7",
+    "mtime": 1795796361.6071494,
+    "seen": 1795838527.8367958,
+    "ast_hash": "b8b360a80590e32f1c7d09d20cb05c98",
     "semantic_hash": ""
   },
   "TrustedRoomie/UI/Components/Permissions/StartupPermissionsHandler.swift": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/Repositories/Auth/AuthRepositoryImpl.swift": {
-    "mtime": 1795724787.389071,
-    "seen": 1795724803.638043,
-    "ast_hash": "21e384fa503e8e0a9f4192a7eff7e24b",
+    "mtime": 1795835168.1514635,
+    "seen": 1795838527.836738,
+    "ast_hash": "5a98f653d8e5d545a936ca27409016e8",
     "semantic_hash": ""
   },
   "TrustedRoomie/Repositories/Auth/AuthResult.swift": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": ""
   },
   "TrustedRoomie/Repositories/Supabase/SupabaseRepository.swift": {
-    "mtime": 1795724787.3898504,
-    "seen": 1795724803.638048,
-    "ast_hash": "c125dafcc3b0bba13b5d4d7b19a2c14e",
+    "mtime": 1795802604.8281028,
+    "seen": 1795838527.8367438,
+    "ast_hash": "9745a5faa893952408bf98e3dd2bc9cc",
     "semantic_hash": ""
   },
   "TrustedRoomie/Services/RemoteConfig/AppRemoteConfigConstants.swift": {
@@ -1623,6 +1623,48 @@
     "mtime": 1795724787.3913867,
     "seen": 1795724803.638068,
     "ast_hash": "3090f9cb0f5d01827ea6567076577e08",
+    "semantic_hash": ""
+  },
+  "TrustedRoomie/Extensions/L10n.swift": {
+    "mtime": 1795795739.0803704,
+    "seen": 1795838527.836718,
+    "ast_hash": "e190301d1970af6593e7e7fa024e7d8a",
+    "semantic_hash": ""
+  },
+  "TrustedRoomie/UI/ViewModels/HomeViewModel.swift": {
+    "mtime": 1795806447.6742277,
+    "seen": 1795838527.8368351,
+    "ast_hash": "34c46cad23d0991a54d2229e8bd4e124",
+    "semantic_hash": ""
+  },
+  "TrustedRoomie/UI/ViewModels/OnboardingViewModel.swift": {
+    "mtime": 1795836401.8994222,
+    "seen": 1795838527.8368351,
+    "ast_hash": "f50d27f4cac0af3771b85386a328ceb6",
+    "semantic_hash": ""
+  },
+  "TrustedRoomie/UI/ViewModels/ProfileViewModel.swift": {
+    "mtime": 1795805979.1600945,
+    "seen": 1795838527.836836,
+    "ast_hash": "ccaba89d7e08c46d15b1258882a04af4",
+    "semantic_hash": ""
+  },
+  "TrustedRoomie/UI/ViewModels/StartupViewModel.swift": {
+    "mtime": 1795813024.1055708,
+    "seen": 1795838527.836837,
+    "ast_hash": "f89d02f40bd9aa10ac86c44e7f614f13",
+    "semantic_hash": ""
+  },
+  "TrustedRoomie/Utils/Logs.swift": {
+    "mtime": 1795836076.9466326,
+    "seen": 1795838527.836837,
+    "ast_hash": "6208876c8961850a482e006badc34db1",
+    "semantic_hash": ""
+  },
+  "TrustedRoomie/Utils/TaskHolder.swift": {
+    "mtime": 1795805961.2271605,
+    "seen": 1795838527.836838,
+    "ast_hash": "87b66512ef5ee627a863d890b0b0b2b2",
     "semantic_hash": ""
   }
 }

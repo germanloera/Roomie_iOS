@@ -38,10 +38,9 @@ extension View {
     func SettingsGraph() -> some View {
     
         navigationDestination(for: SettingsRoute.self){ route in
-            
             switch route {
-            case .Settings(let title) : SettingsScreen().screenSetup(config: ScreenConfig(title: title))
-            case .PersonalInfoScreen(let title): PersonalInfoScreen().screenSetup(config: ScreenConfig(title: title))
+            case .Settings(let title) : SettingsScreen(title: title)//
+            case .PersonalInfoScreen(let title): PersonalInfoScreen(title: title)
             case .NotificationsScreen(let title): NotificationsScreen().screenSetup(config: ScreenConfig(title: title))
             case .PrivacyScreen(let title): PrivacyScreen().screenSetup(config: ScreenConfig(title: title))
             case .ChangePasswordScreen(let title): ChangePasswordScreen() .screenSetup(config: ScreenConfig(title: title) )

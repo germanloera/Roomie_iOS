@@ -1,0 +1,32 @@
+{
+  "AppBackground.swift": {
+    "mtime": 1795138980.1401448,
+    "seen": 1795885974.33555,
+    "ast_hash": "72365f6cd2cf88d5ee65ba526290b8d1",
+    "semantic_hash": ""
+  },
+  "CardBackground.swift": {
+    "mtime": 1795138980.1334522,
+    "seen": 1795885974.335553,
+    "ast_hash": "d207224b0287a7941762cee77ad24d99",
+    "semantic_hash": ""
+  },
+  "InlineNavigationTitleModifier.swift": {
+    "mtime": 1795138980.1291091,
+    "seen": 1795885974.3355541,
+    "ast_hash": "95357bc55f5ccc675ff65e8dca347984",
+    "semantic_hash": ""
+  },
+  "TabTitleModifier.swift": {
+    "mtime": 1795885806.6172998,
+    "seen": 1795885974.335555,
+    "ast_hash": "15b1b58363e9f13869c8e107ad77895b",
+    "semantic_hash": ""
+  },
+  "TitleModifier.swift": {
+    "mtime": 1795837971.081512,
+    "seen": 1795885974.335556,
+    "ast_hash": "439a6930904553ec2ec29c919d5e2034",
+    "semantic_hash": ""
+  }
+}

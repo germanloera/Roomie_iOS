@@ -54,37 +54,10 @@ public struct NotificationsTabContent: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Encabezado con título, acción y descripción
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .center) {
-                    Text("navigation.tab.notifications")
-                        .font(.fraunces(.regular, size: 24))
-                        .lineSpacing(30 - 24)
-                        .foregroundStyle(Color.roomie.ink)
+        
+           
 
-                    Spacer()
-
-                    Button {
-                        onMarkAllAsRead?()
-                    } label: {
-                        Text("notifications.mark_all_read")
-                            .font(.dmSans(.semiBold, size: 12))
-                            .lineSpacing(16 - 12)
-                            .foregroundStyle(Color.roomie.pine)
-                            .multilineTextAlignment(.center)
-                    }
-                    .buttonStyle(.plain)
-                }
-                .frame(maxWidth: .infinity)
-
-                Text("notifications.registered_disclaimer")
-                    .font(.dmSans(.regular, size: 12))
-                    .lineSpacing(16 - 12)
-                    .foregroundStyle(Color.roomie.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
+          
 
             // Lista de notificaciones
             ScrollView {
@@ -102,6 +75,7 @@ public struct NotificationsTabContent: View {
                     }
                 }
                 .padding(.bottom, 20)
+                .padding(.top, 80)
             }
             .scrollIndicators(.hidden)
         }
