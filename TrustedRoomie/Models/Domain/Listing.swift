@@ -17,7 +17,7 @@ nonisolated public struct Listing: Codable, Identifiable, Hashable, Sendable {
     public var currency: String
     public var sizeDescription: String
     public var roomsCount: Int
-    public var status: ListingStatus
+    public var status: ListingStatusEnum
     public var mapX: Int?
     public var mapY: Int?
     public var hue: Int?
@@ -44,15 +44,15 @@ nonisolated public struct Listing: Codable, Identifiable, Hashable, Sendable {
     }
 
     public init(
-        id: String,
-        propertyId: String,
-        titularUserId: String,
-        title: String,
-        price: Double,
+        id: String = "",
+        propertyId: String = "",
+        titularUserId: String = "",
+        title: String = "",
+        price: Double = 0,
         currency: String = "MXN",
-        sizeDescription: String,
+        sizeDescription: String = "",
         roomsCount: Int = 3,
-        status: ListingStatus = .disponible,
+        status: ListingStatusEnum = .disponible,
         mapX: Int? = nil,
         mapY: Int? = nil,
         hue: Int? = 150,

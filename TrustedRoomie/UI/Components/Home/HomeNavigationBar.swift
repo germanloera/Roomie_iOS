@@ -11,7 +11,7 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `HomeNavigationBar` de Jetpack Compose (`ui.components.home`).
 public struct HomeNavigationBar: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    private var currentUserType: UserRole = .new
+    private var currentUserType: UserRoleEnum = .new
 
     @Binding public var current: Int
     public var onTap: ((Int) -> Void)?
@@ -22,7 +22,7 @@ public struct HomeNavigationBar: View {
     /// Inicializador con Binding directo (patrón estándar de SwiftUI).
     public init(
         current: Binding<Int>,
-        userType: UserRole = .new,
+        userType: UserRoleEnum = .new,
         onTap: ((Int) -> Void)? = nil
     ) {
         self._current = current
@@ -34,7 +34,7 @@ public struct HomeNavigationBar: View {
     /// Inicializador con valor estático y callback (paridad con Kotlin Compose).
     public init(
         current: Int = 0,
-        userType: UserRole = .new,
+        userType: UserRoleEnum = .new,
         onTap: ((Int) -> Void)? = nil
     ) {
         self._current = .constant(current)

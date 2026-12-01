@@ -23,54 +23,54 @@ public struct ApartmentHistoryItem: Identifiable, Hashable, Sendable {
 /// Equivalente en SwiftUI al composable `ProfileHistory` de Jetpack Compose (`ui.components.profile`).
 public struct ProfileHistory: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    public var history: [TenantResidenceHistory] = []
 
     public var title: String
-    public var items: [ApartmentHistoryItem]
-
-    public static let defaultItems: [ApartmentHistoryItem] = [
-        ApartmentHistoryItem(topText: "Roma Norte (actual)", bottomText: "mar 2025 – presente"),
-        ApartmentHistoryItem(topText: "Condesa", bottomText: "ene 2024 – feb 2025"),
-        ApartmentHistoryItem(topText: "Del Valle", bottomText: "jun 2022 – dic 2023"),
-        ApartmentHistoryItem(topText: "Narvarte", bottomText: "ago 2020 – may 2022")
-    ]
 
     public init(
         title: String = "Historial de Departamentos",
-        items: [ApartmentHistoryItem] = defaultItems
+        history : [TenantResidenceHistory] = []
     ) {
         self.title = title
-        self.items = items
+        self.history = history
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
-                .font(.dmSans(.extraBold, size: 13))
-                .lineSpacing(19.5 - 13)
-                .kerning(0.65)
-                .foregroundStyle(Color.roomie.mute)
-
-            BaseCard {
-                VStack(spacing: 0) {
-                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        ApartmentItem(
-                            topText: item.topText,
-                            bottomText: item.bottomText
-                        )
-
-                        if index < items.count - 1 {
-                            Rectangle()
-                                .fill(Color.roomie.line)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 1)
+        if self.history.count == 0 {
+            EmptyView()
+        }
+        else{
+            
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title.uppercased())
+                    .font(.dmSans(.extraBold, size: 13))
+                    .lineSpacing(19.5 - 13)
+                    .kerning(0.65)
+                    .foregroundStyle(Color.roomie.mute)
+                
+                BaseCard {
+                    VStack(spacing: 0) {
+                        
+                        ForEach(Array(history.enumerated()), id: \.element.id) { index, item in
+                            ApartmentItem(
+                                topText: item.propertyName,
+                                bottomText: item.period
+                            )
+                            
+                            if index < history.count - 1 {
+                                Rectangle()
+                                    .fill(Color.roomie.line)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 1)
+                            }
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 10)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 10)
     }
 }
 

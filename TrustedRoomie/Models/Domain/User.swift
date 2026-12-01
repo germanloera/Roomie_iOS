@@ -15,7 +15,7 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
     public var name: String
     public var nickname: String?
     public var phone: String?
-    public var role: UserRole = .new
+    public var role: UserRoleEnum = .new
     public var verified: Bool
     public var contactVisible: Bool
     public var pushNotificationsEnabled: Bool
@@ -46,7 +46,7 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
         name: String = "",
         nickname: String? = nil,
         phone: String? = nil,
-        role: UserRole = .new,
+        role: UserRoleEnum = .new,
         verified: Bool = false,
         contactVisible: Bool = false,
         pushNotificationsEnabled: Bool = true,

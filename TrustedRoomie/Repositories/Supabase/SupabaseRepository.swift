@@ -15,6 +15,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func updateUserData(_ newData: User) async throws
     func updateEmergencyContact(_ contacts: [EmergencyContact]) async throws
     func getAvailableListing() async throws -> [Listing]
+    func getUserHistory(userId: String) async throws -> [TenantResidenceHistory]
 }
 
 /// Repositorio central que mantiene una referencia a SupabaseProvider

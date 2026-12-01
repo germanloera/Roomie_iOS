@@ -10,41 +10,18 @@ import SwiftUI
 /// Sección de contacto del perfil de usuario con número de teléfono y contactos de emergencia.
 /// Equivalente en SwiftUI al composable `ProfileContactSection` de Jetpack Compose (`ui.components.profile`).
 public struct ProfileContactSection: View {
+   
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
-    public var title: String
-    public var phoneLabel: String
-    public var phoneNumber: String
-    public var emergencyTitle: String
-    public var emergencyContactName: String
-    public var emergencyContactRelation: String
-    public var emergencyContactPhone: String
-
-    public init(
-        title: String = "Contacto",
-        phoneLabel: String = "Teléfono",
-        phoneNumber: String = "5523456789",
-        emergencyTitle: String = "Contactos de emergencia",
-        emergencyContactName: String = "Carlos Parra",
-        emergencyContactRelation: String = "Hermano:",
-        emergencyContactPhone: String = "5554321098"
-    ) {
-        self.title = title
-        self.phoneLabel = phoneLabel
-        self.phoneNumber = phoneNumber
-        self.emergencyTitle = emergencyTitle
-        self.emergencyContactName = emergencyContactName
-        self.emergencyContactRelation = emergencyContactRelation
-        self.emergencyContactPhone = emergencyContactPhone
-    }
+    @State private var vm = ProfileViewModel()
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
+            Text("settings.personal_info.contact_title")
                 .font(.dmSans(.extraBold, size: 13))
                 .lineSpacing(19.5 - 13)
                 .kerning(0.65)
                 .foregroundStyle(Color.roomie.mute)
+                
 
             BaseCard {
                 VStack(alignment: .leading, spacing: 10) {
@@ -56,14 +33,14 @@ public struct ProfileContactSection: View {
                             .frame(width: 18, height: 18)
                             .foregroundStyle(Color.roomie.pine)
 
-                        Text(phoneLabel)
+                        Text("settings.personal_info.phone")
                             .font(.dmSans(.regular, size: 14))
                             .lineSpacing(20 - 14)
                             .foregroundStyle(Color.roomie.mute)
 
                         Spacer()
 
-                        FormattedText(text: phoneNumber, format: .phone())
+                        FormattedText(text: vm.user.phone, format: .phone())
                             .font(.dmSans(.semiBold, size: 14))
                             .lineSpacing(20 - 14)
                             .foregroundStyle(Color.roomie.ink)
@@ -71,33 +48,68 @@ public struct ProfileContactSection: View {
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity)
 
+                    
                     Rectangle()
                         .fill(Color.roomie.line)
                         .frame(maxWidth: .infinity)
                         .frame(height: 1)
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(emergencyTitle.uppercased())
+                        Text("settings.personal_info.emergency_contacts")
                             .font(.dmSans(.extraBold, size: 12))
                             .lineSpacing(16 - 12)
                             .kerning(0.3)
                             .foregroundStyle(Color.roomie.emergencyText)
 
                         HStack(spacing: 6) {
-                            Text(emergencyContactName)
+                            Text(vm.contact1.name)
                                 .font(.dmSans(.semiBold, size: 14))
                                 .lineSpacing(20 - 14)
                                 .foregroundStyle(Color.roomie.ink)
 
                             Spacer()
 
-                            Text(emergencyContactRelation)
+                            Text(vm.contact1.relation)
                                 .font(.dmSans(.semiBold, size: 14))
                                 .lineSpacing(20 - 14)
                                 .foregroundStyle(Color.roomie.mute)
 
                             
-                            FormattedText(text: emergencyContactPhone, format: .phone())
+                            FormattedText(text: vm.contact1.phone, format: .phone())
+                                .font(.dmSans(.semiBold, size: 14))
+                                .lineSpacing(20 - 14)
+                                .foregroundStyle(Color.roomie.ink)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.roomie.emergencyContainer)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    
+                    
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("settings.personal_info.emergency_contacts")
+                            .font(.dmSans(.extraBold, size: 12))
+                            .lineSpacing(16 - 12)
+                            .kerning(0.3)
+                            .foregroundStyle(Color.roomie.emergencyText)
+
+                        HStack(spacing: 6) {
+                            Text(vm.contact2.name)
+                                .font(.dmSans(.semiBold, size: 14))
+                                .lineSpacing(20 - 14)
+                                .foregroundStyle(Color.roomie.ink)
+
+                            Spacer()
+
+                            Text(vm.contact2.relation)
+                                .font(.dmSans(.semiBold, size: 14))
+                                .lineSpacing(20 - 14)
+                                .foregroundStyle(Color.roomie.mute)
+
+                            
+                            FormattedText(text: vm.contact2.phone, format: .phone())
                                 .font(.dmSans(.semiBold, size: 14))
                                 .lineSpacing(20 - 14)
                                 .foregroundStyle(Color.roomie.ink)
@@ -114,6 +126,7 @@ public struct ProfileContactSection: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 10)
+        .shimmer(active: vm.isLoading)
     }
 }
 

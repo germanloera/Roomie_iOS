@@ -4506,6 +4506,23 @@
         }
       }
     },
+    "settings.personal_info.contact_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacto"
+          }
+        }
+      }
+    },
     "settings.personal_info.email" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4529,7 +4546,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Emergency contacts"
+            "value" : "Emergency contact"
           }
         },
         "es" : {

@@ -12,6 +12,8 @@ import SwiftUI
 public struct ProfileSessionStartedState: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @State private var vm = StartupViewModel()
+    @State private var profileVM = ProfileViewModel()
+ 
 
     
     public var body: some View {
@@ -36,7 +38,7 @@ public struct ProfileSessionStartedState: View {
                     
                     ProfileContactSection()
                     
-                    ProfileHistory()
+                    ProfileHistory(history: profileVM.history)
                     
                     ProfileReviewsSection()
                 }

@@ -1,0 +1,59 @@
+//
+//  HouseOccupant.swift
+//  TrustedRoomie
+//
+//  Created by Senior iOS Architect on 11/30/26.
+//
+
+import Foundation
+
+/// Entidad de ocupante de la casa correspondiente a la tabla `house_occupants` en Supabase.
+nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendable {
+    public var id: String
+    public var propertyId: String
+    public var userId: String
+    public var role: OccupantRoleEnum
+    public var status: OccupantStatusEnum
+    public var joinedAt: String
+    public var exitDate: String?
+    public var exitReason: String?
+    public var createdAt: String
+    public var updatedAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case propertyId = "property_id"
+        case userId = "user_id"
+        case role
+        case status
+        case joinedAt = "joined_at"
+        case exitDate = "exit_date"
+        case exitReason = "exit_reason"
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+
+    public init(
+        id: String = "",
+        propertyId: String = "",
+        userId: String = "",
+        role: OccupantRoleEnum = .inquilino,
+        status: OccupantStatusEnum = .activo,
+        joinedAt: String = "",
+        exitDate: String? = nil,
+        exitReason: String? = nil,
+        createdAt: String = "",
+        updatedAt: String = ""
+    ) {
+        self.id = id
+        self.propertyId = propertyId
+        self.userId = userId
+        self.role = role
+        self.status = status
+        self.joinedAt = joinedAt
+        self.exitDate = exitDate
+        self.exitReason = exitReason
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}

@@ -72,4 +72,20 @@ public extension SupabaseRepository {
             .upsert(contacts)
             .execute()
     }
+    
+    
+    
+    func getUserHistory(userId: String) async throws -> [TenantResidenceHistory] {
+        let client = await provider.awaitClient()
+        
+        let history: [TenantResidenceHistory] =
+        try await client
+            .from("tenant_residence_history")
+            .select()
+            .eq("user_id", value: userId)
+            .execute()
+            .value
+        
+        return history
+    }
 }

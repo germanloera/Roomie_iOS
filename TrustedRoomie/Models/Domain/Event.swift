@@ -1,0 +1,51 @@
+//
+//  Event.swift
+//  TrustedRoomie
+//
+//  Created by Senior iOS Architect on 11/30/26.
+//
+
+import Foundation
+
+/// Entidad de evento correspondiente a la tabla `events` en Supabase.
+nonisolated public struct Event: Codable, Identifiable, Hashable, Sendable {
+    public var id: String
+    public var propertyId: String
+    public var createdByUserId: String
+    public var title: String
+    public var eventDate: String
+    public var eventTime: String
+    public var createdAt: String
+    public var updatedAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case propertyId = "property_id"
+        case createdByUserId = "created_by_user_id"
+        case title
+        case eventDate = "event_date"
+        case eventTime = "event_time"
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+
+    public init(
+        id: String = "",
+        propertyId: String = "",
+        createdByUserId: String = "",
+        title: String = "",
+        eventDate: String = "",
+        eventTime: String = "",
+        createdAt: String = "",
+        updatedAt: String = ""
+    ) {
+        self.id = id
+        self.propertyId = propertyId
+        self.createdByUserId = createdByUserId
+        self.title = title
+        self.eventDate = eventDate
+        self.eventTime = eventTime
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}

@@ -22,7 +22,7 @@ public final class StartupViewModel {
     public var session: UserSession = .loading
     public var isLoading: Bool = false
     public var errorMessage: String? = nil
-    public var userRole : UserRole = .new
+    public var userRole : UserRoleEnum = .new
     public var user: User = User()
 
     public let supabaseRepository: any SupabaseRepositoryProtocol
