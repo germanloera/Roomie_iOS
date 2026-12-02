@@ -46,14 +46,14 @@ public final class ListingViewModel {
                 }
                 
                 self.property.countryCode = "MX"
-                self.property = try  await repository.saveProperty(property: self.property)
+                self.property = try  await repository.saveProperty(property: self.property,saveLocally: false)
                 
                 if let propertyId = property.id {
                     listing.propertyId = propertyId
                     listing.currency = "MXN"
                 }
                 
-                self.listing = try await repository.saveListing(listing: self.listing)
+                self.listing = try await repository.saveListing(listing: self.listing, saveLocally: false)
                 i("Property Saved")
                 router?.back()
                 

@@ -26,6 +26,7 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
 
     private let supabase: SupabaseProvider
     private let repo: SupabaseRepository
+    private let persistence: any PersistenceRepositoryProtocol
 
     private let sessionSubject = CurrentValueSubject<UserSession, Never>(.loading)
     private var observationTask: Task<Void, Never>?
@@ -48,10 +49,12 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
 
     public init(
         supabase: SupabaseProvider = .shared,
-        repo: SupabaseRepository = .shared
+        repo: SupabaseRepository = .shared,
+        persistence: any PersistenceRepositoryProtocol = PersistenceRepository.shared
     ) {
         self.supabase = supabase
         self.repo = repo
+        self.persistence = persistence
         startObservingSession()
     }
 
@@ -147,8 +150,16 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
     }
 
     public func signOut() async throws {
-        let client = await supabase.awaitClient()
-        try await client.auth.signOut()
+        do {
+            let client = await supabase.awaitClient()
+            try await client.auth.signOut()
+            try await persistence.clearAll()
+        } catch {
+            // Siempre limpiamos la persistencia local aunque falle el signOut remoto;
+            // si la sesión permanece abierta, la próxima consulta recargará desde BD.
+            try? await persistence.clearAll()
+            throw error
+        }
     }
 
     deinit {

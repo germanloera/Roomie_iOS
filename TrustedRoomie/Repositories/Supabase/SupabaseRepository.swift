@@ -10,34 +10,73 @@ import Foundation
 /// Protocolo base para el repositorio de datos de Supabase.
 public protocol SupabaseRepositoryProtocol: Sendable {
     var provider: SupabaseProvider { get }
-    func getCurrentUserData() async throws -> User
-    func getEmergencyContacts(userId: String) async throws -> [EmergencyContact]
-    func updateUserData(_ newData: User) async throws
-    func updateEmergencyContact(_ contacts: [EmergencyContact]) async throws
-    func getAvailableListing() async throws -> [Listing]
-    func getUserHistory(userId: String) async throws -> [TenantResidenceHistory]
-   
-    func saveProperty(property: Property) async throws -> Property
-    func saveListing(listing: Listing) async throws -> Listing
-    func saveSharedServices(services: [ListingSharedService])async throws
-    func saveListingRules(rules: [ListingRule])async throws
-    func saveNearbyPlaces(places: [ListingNearbyPlace])async throws
-    func saveAmenities(amenities: [ListingAmenity])async throws
+    var persistence: any PersistenceRepositoryProtocol { get }
+
+    func getCurrentUserData(policy: PersistencePolicy) async throws -> User
+    func getEmergencyContacts(userId: String, policy: PersistencePolicy) async throws -> [EmergencyContact]
+    func updateUserData(_ newData: User, saveLocally: Bool) async throws
+    func updateEmergencyContact(_ contacts: [EmergencyContact], saveLocally: Bool) async throws
+    func getAvailableListing(policy: PersistencePolicy) async throws -> [Listing]
+    func getUserHistory(userId: String, policy: PersistencePolicy) async throws -> [TenantResidenceHistory]
+
+    func saveProperty(property: Property, saveLocally: Bool) async throws -> Property
+    func saveListing(listing: Listing, saveLocally: Bool) async throws -> Listing
+    func saveSharedServices(services: [ListingSharedService]) async throws
+    func saveListingRules(rules: [ListingRule]) async throws
+    func saveNearbyPlaces(places: [ListingNearbyPlace]) async throws
+    func saveAmenities(amenities: [ListingAmenity]) async throws
     //func savePhotos(photos: [ListingPhoto])
-    
-    
-    
+}
+
+public extension SupabaseRepositoryProtocol {
+    func getCurrentUserData() async throws -> User {
+        try await getCurrentUserData(policy: .remoteOnly(saveLocally: false))
+    }
+
+    func getEmergencyContacts(userId: String) async throws -> [EmergencyContact] {
+        try await getEmergencyContacts(userId: userId, policy: .remoteOnly(saveLocally: false))
+    }
+
+    func updateUserData(_ newData: User) async throws {
+        try await updateUserData(newData, saveLocally: false)
+    }
+
+    func updateEmergencyContact(_ contacts: [EmergencyContact]) async throws {
+        try await updateEmergencyContact(contacts, saveLocally: false)
+    }
+
+    func getAvailableListing() async throws -> [Listing] {
+        try await getAvailableListing(policy: .remoteOnly(saveLocally: false))
+    }
+
+    func getUserHistory(userId: String) async throws -> [TenantResidenceHistory] {
+        try await getUserHistory(userId: userId, policy: .remoteOnly(saveLocally: false))
+    }
+
+    func saveProperty(property: Property) async throws -> Property {
+        try await saveProperty(property: property, saveLocally: false)
+    }
+
+    func saveListing(listing: Listing) async throws -> Listing {
+        try await saveListing(listing: listing, saveLocally: false)
+    }
 }
 
 /// Repositorio central que mantiene una referencia a SupabaseProvider
-/// y expone operaciones de consulta y mutación mediante Postgrest.
+/// y expone operaciones de consulta y mutación mediante Postgrest,
+/// con soporte opcional de persistencia local mediante PersistenceRepository.
 nonisolated public final class SupabaseRepository: SupabaseRepositoryProtocol, @unchecked Sendable {
-    
+
     nonisolated public static let shared = SupabaseRepository()
 
     public let provider: SupabaseProvider
+    public let persistence: any PersistenceRepositoryProtocol
 
-    public nonisolated init(provider: SupabaseProvider = .shared) {
+    public nonisolated init(
+        provider: SupabaseProvider = .shared,
+        persistence: any PersistenceRepositoryProtocol = PersistenceRepository.shared
+    ) {
         self.provider = provider
+        self.persistence = persistence
     }
 }
