@@ -13,6 +13,7 @@ import Supabase
 /// contra llamadas concurrentes y estado observable.
 public actor SupabaseProvider {
     public static let shared = SupabaseProvider()
+    public var schema = ""
 
     private let configProvider: any SupabaseConfigProvider
 
@@ -73,8 +74,12 @@ public actor SupabaseProvider {
 
             let newClient = SupabaseClient(
                 supabaseURL: url,
-                supabaseKey: config.key
+                supabaseKey: config.key,
+                options: SupabaseClientOptions(
+                    db: .init(schema: config.schema)
+                )
             )
+            self.schema = config.schema
             return newClient
         }
         self.ongoingInitTask = initTask

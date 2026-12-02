@@ -45,7 +45,7 @@ public extension View {
             case .Messages(let title, let subtitle):
                 MessageScreen().screenSetup(config: ScreenConfig(title: title, subtitle: subtitle))
             case .ProfilePublishPlace(let title, let subtitle):
-                ListingCreateEditScreen().screenSetup(config: ScreenConfig(title: title, subtitle: subtitle))
+                ListingCreateEditScreen(title: title, subTitle: subtitle, mode: .create)
             case .LeaveRequest(let title):
                 LeaveRequest().screenSetup(config: ScreenConfig(title: title))
             case .RateRoomie(let title, let subtitle):

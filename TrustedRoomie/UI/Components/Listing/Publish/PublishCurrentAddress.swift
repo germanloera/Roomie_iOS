@@ -11,77 +11,19 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `PublishCurrentAddress` de Jetpack Compose (`ui.components.listing.publish`).
 public struct PublishCurrentAddress: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    
+    @Binding private var listing: Listing
+    @Binding private var property: Property
 
-    @Binding public var addressLine1: String
-    @Binding public var addressLine2: String
-    @Binding public var city: String
-    @Binding public var state: String
-    @Binding public var zipCode: String
-
-    @State private var internalAddressLine1: String = ""
-    @State private var internalAddressLine2: String = ""
-    @State private var internalCity: String = ""
-    @State private var internalState: String = ""
-    @State private var internalZipCode: String = ""
-    private let isExternalBinding: Bool
-
-    /// Inicializador con Bindings directos (patrón estándar de SwiftUI).
     public init(
-        addressLine1: Binding<String>,
-        addressLine2: Binding<String>,
-        city: Binding<String>,
-        state: Binding<String>,
-        zipCode: Binding<String>
+        listing: Binding<Listing>,
+        property: Binding<Property>
     ) {
-        self._addressLine1 = addressLine1
-        self._addressLine2 = addressLine2
-        self._city = city
-        self._state = state
-        self._zipCode = zipCode
-        self.isExternalBinding = true
+        self._listing = listing
+        self._property = property
     }
 
-    /// Inicializador por defecto con estado interno (equivalente directo a Compose).
-    public init(
-        addressLine1: String = "",
-        addressLine2: String = "",
-        city: String = "",
-        state: String = "",
-        zipCode: String = ""
-    ) {
-        self._addressLine1 = .constant("")
-        self._addressLine2 = .constant("")
-        self._city = .constant("")
-        self._state = .constant("")
-        self._zipCode = .constant("")
-        self.isExternalBinding = false
 
-        self._internalAddressLine1 = State(initialValue: addressLine1)
-        self._internalAddressLine2 = State(initialValue: addressLine2)
-        self._internalCity = State(initialValue: city)
-        self._internalState = State(initialValue: state)
-        self._internalZipCode = State(initialValue: zipCode)
-    }
-
-    private var currentAddress1: Binding<String> {
-        isExternalBinding ? $addressLine1 : $internalAddressLine1
-    }
-
-    private var currentAddress2: Binding<String> {
-        isExternalBinding ? $addressLine2 : $internalAddressLine2
-    }
-
-    private var currentCity: Binding<String> {
-        isExternalBinding ? $city : $internalCity
-    }
-
-    private var currentState: Binding<String> {
-        isExternalBinding ? $state : $internalState
-    }
-
-    private var currentZipCode: Binding<String> {
-        isExternalBinding ? $zipCode : $internalZipCode
-    }
 
     public var body: some View {
         BaseListingCardSection(label: "common.address") {
@@ -89,33 +31,33 @@ public struct PublishCurrentAddress: View {
                 InputWithLabel(
                     label: "common.address",
                     placeHolder: "6515 Yale St",
-                    text: currentAddress1
+                    text: $property.exactAddress
                 )
 
                 InputWithLabel(
                     label: "common.address_2",
                     placeHolder: "Apt 123",
-                    text: currentAddress2
+                    text: $property.address2
                 )
 
                 InputWithLabel(
                     label: "City",
                     placeHolder: "Detroit",
-                    text: currentCity
+                    text: $property.city
                 )
 
                 HStack(spacing: 12) {
                     InputWithLabel(
                         label: "State",
                         placeHolder: "MI",
-                        text: currentState
+                        text: $property.state
                     )
                     .frame(maxWidth: .infinity)
 
                     InputWithLabel(
                         label: "Zip",
                         placeHolder: "00000",
-                        text: currentZipCode
+                        text: $property.zip
                     )
                     .frame(maxWidth: .infinity)
                 }
@@ -143,14 +85,4 @@ public struct PublishCurrentAddress: View {
     }
 }
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
 
-        ScrollView {
-            PublishCurrentAddress()
-                .padding()
-        }
-    }
-}

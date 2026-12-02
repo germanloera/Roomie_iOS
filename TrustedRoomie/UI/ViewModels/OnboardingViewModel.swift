@@ -17,7 +17,7 @@ public final class OnboardingViewModel {
 
     public func signUp(email: String, password: String, name: String, router: NavigationRouter) {
         Task {
-            let result = await auth.signUp(email: email, password: password, name: name)
+            let result = await auth.signUp(email: email.lowercased().trimmingCharacters(in: .whitespacesAndNewlines), password: password, name: name.trimmingCharacters(in: .whitespacesAndNewlines))
 
           
             switch result {

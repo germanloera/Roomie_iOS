@@ -19,3 +19,7 @@ func e(_ message: String,error: Error){
 func e(_ message: String){
     Orchard.icon("❌").e(message)
 }
+
+func e(_ error: Error){
+    Orchard.icon("❌").e( error)
+}

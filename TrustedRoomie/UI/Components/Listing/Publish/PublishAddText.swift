@@ -103,27 +103,22 @@ public struct PublishAddText: View {
 /// Equivalente en SwiftUI al composable `PublishAddMultipleText` de Jetpack Compose (`ui.components.listing.publish`).
 public struct PublishAddMultipleText: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
-    public var text: String
-    public var amount: String
-    public var onTextChanged: ((String) -> Void)?
-    public var onAmountChanged: ((String) -> Void)?
+    @State public var service: ListingSharedService
+    
+    public var onTextChanged: ((ListingSharedService) -> Void)?
+    public var onAmountChanged: ((ListingSharedService) -> Void)?
     public var onTap: (() -> Void)?
 
     @State private var internalText: String = ""
     @State private var internalAmount: String = ""
 
     public init(
-        text: String = "",
-        amount: String = "",
-        onTextChanged: ((String) -> Void)? = nil,
-        onAmountChanged: ((String) -> Void)? = nil,
+        service: ListingSharedService,
+        onTextChanged: ((ListingSharedService) -> Void)? = nil,
+        onAmountChanged: ((ListingSharedService) -> Void)? = nil,
         onTap: (() -> Void)? = nil
     ) {
-        self.text = text
-        self.amount = amount
-        self._internalText = State(initialValue: text)
-        self._internalAmount = State(initialValue: amount)
+        self.service = service
         self.onTextChanged = onTextChanged
         self.onAmountChanged = onAmountChanged
         self.onTap = onTap
@@ -137,7 +132,8 @@ public struct PublishAddMultipleText: View {
                         placeHolder: "Concepto",
                         text: $internalText,
                         onTextChanged: { newValue in
-                            onTextChanged?(newValue)
+                            service.name = newValue
+                            onTextChanged?(service)
                         }
                     )
 
@@ -149,8 +145,11 @@ public struct PublishAddMultipleText: View {
                         Input(
                             placeHolder: "0.00",
                             text: $internalAmount,
+                            format: .currency(),
+                            
                             onTextChanged: { newValue in
-                                onAmountChanged?(newValue)
+                                service.amount = Double(newValue) ?? 0.0
+                                onTextChanged?(service)
                             }
                         )
                         .frame(maxWidth: .infinity)
@@ -176,27 +175,3 @@ public struct PublishAddMultipleText: View {
     }
 }
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack(spacing: 16) {
-            PublishAddText(
-                text: "Servicio de limpieza incluido",
-                onTap: {
-                    print("Eliminar presionado")
-                }
-            )
-
-            PublishAddMultipleText(
-                text: "Renta mensual",
-                amount: "5500",
-                onTap: {
-                    print("Eliminar multiple presionado")
-                }
-            )
-        }
-        .padding()
-    }
-}

@@ -80,6 +80,9 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
                             userData: currentUser
                         ))
                     } catch {
+                        await MainActor.run {
+                            e("AuthRepositoryImpl -> getCurrentUserData", error: error)
+                        }
                         let fallbackUser = User(
                             id: user.id.uuidString,
                             email: user.email ?? ""
@@ -100,6 +103,8 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
         password: String,
         name: String
     ) async -> AuthResult {
+        
+        var result : AuthResult = .error(message: "")
         do {
             let client = await supabase.awaitClient()
             _ = try await client.auth.signUp(
@@ -113,10 +118,14 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
             
             return .success
         } catch is CancellationError {
-            return .error(message: "Operación cancelada")
+           
+            result = .error(message: "Operación cancelada")
         } catch {
-            return .error(message: error.localizedDescription)
+            e(error)
+            result = .error(message: error.localizedDescription)
         }
+        
+        return result
     }
 
     public func signIn(

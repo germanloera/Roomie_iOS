@@ -12,22 +12,12 @@ import Observation
 /// Equivalente en SwiftUI al composable `SignInScreen` de Jetpack Compose (`ui.screen.onboarding`).
 @MainActor
 public struct SignInScreen: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(NavigationRouter.self) private var router
+    @State private var onboardingViewModel = OnboardingViewModel()
 
-    @State private var fullName: String = ""
-    @State private var email: String = ""
-    @State private var password: String = ""
-
-    public var onBackTap: (() -> Void)?
-    public var onSignUpSuccess: (() -> Void)?
-
-    public init(
-        onBackTap: (() -> Void)? = nil,
-        onSignUpSuccess: (() -> Void)? = nil
-    ) {
-        self.onBackTap = onBackTap
-        self.onSignUpSuccess = onSignUpSuccess
-    }
+    @State private var fullName: String = "German Loera"
+    @State private var email: String = "waifusplay@gmail.com"
+    @State private var password: String = "!Sometimes1"
 
     public var body: some View {
   
@@ -66,13 +56,8 @@ public struct SignInScreen: View {
                 )
 
                 GreenCTAButton(text: "auth.signin.cta") {
-                    if let onSignUpSuccess {
-                        onSignUpSuccess()
-                    } else {
-                        // navigate.back(AppDestinations.Home)
-                        router?.popToRoot()
+                    self.onboardingViewModel.signUp(email: email, password: password, name: fullName, router: router)
                     }
-                }
                 .frame(maxWidth: .infinity)
 
                 Text("auth.signin.terms_notice")

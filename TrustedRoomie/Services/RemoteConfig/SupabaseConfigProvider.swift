@@ -11,10 +11,12 @@ import Foundation
 public struct SupabaseConfig: Sendable, Equatable {
     public let url: String
     public let key: String
+    public let schema: String
 
-    public init(url: String, key: String) {
+    public init(url: String, key: String, schema:String) {
         self.url = url
         self.key = key
+        self.schema = schema
     }
 }
 
@@ -22,6 +24,7 @@ public struct SupabaseConfig: Sendable, Equatable {
 public enum SupabaseConfigError: LocalizedError, Sendable {
     case missingSupabaseURL
     case missingSupabaseKey
+    case missingSupabaseSchema
 
     public var errorDescription: String? {
         switch self {
@@ -29,6 +32,8 @@ public enum SupabaseConfigError: LocalizedError, Sendable {
             return "SUPABASE_URL is missing in Flagsmith"
         case .missingSupabaseKey:
             return "SUPABASE_PUBLISHABLE_KEY is missing in Flagsmith"
+        case .missingSupabaseSchema:
+            return "SUPABASE_SCHEMA is missing in Flagsmith"
         }
     }
 }
@@ -56,7 +61,15 @@ public final class FlagsmithConfigProvider: SupabaseConfigProvider, @unchecked S
         guard let key = rawKey?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty else {
             throw SupabaseConfigError.missingSupabaseKey
         }
+        
+        let rawSchema = try await flagsmithService.getString("supabase_schema")
+        guard let schema = rawSchema?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty else {
+            throw SupabaseConfigError.missingSupabaseKey
+        }
+        
+        return SupabaseConfig(url: url, key: key, schema: schema)
 
-        return SupabaseConfig(url: url, key: key)
+        
     }
 }
+

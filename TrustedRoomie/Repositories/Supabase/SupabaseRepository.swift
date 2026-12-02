@@ -16,11 +16,23 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func updateEmergencyContact(_ contacts: [EmergencyContact]) async throws
     func getAvailableListing() async throws -> [Listing]
     func getUserHistory(userId: String) async throws -> [TenantResidenceHistory]
+   
+    func saveProperty(property: Property) async throws -> Property
+    func saveListing(listing: Listing) async throws -> Listing
+    func saveSharedServices(services: [ListingSharedService])async throws
+    func saveListingRules(rules: [ListingRule])async throws
+    func saveNearbyPlaces(places: [ListingNearbyPlace])async throws
+    func saveAmenities(amenities: [ListingAmenity])async throws
+    //func savePhotos(photos: [ListingPhoto])
+    
+    
+    
 }
 
 /// Repositorio central que mantiene una referencia a SupabaseProvider
 /// y expone operaciones de consulta y mutación mediante Postgrest.
 nonisolated public final class SupabaseRepository: SupabaseRepositoryProtocol, @unchecked Sendable {
+    
     nonisolated public static let shared = SupabaseRepository()
 
     public let provider: SupabaseProvider

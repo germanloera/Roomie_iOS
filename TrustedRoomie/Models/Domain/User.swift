@@ -9,13 +9,13 @@ import Foundation
 
 /// Entidad de usuario correspondiente a la tabla `users` en Supabase.
 nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
-    public var id: String
+    public var id: String?
     public var email: String
     public var passwordHash: String?
     public var name: String
     public var nickname: String?
     public var phone: String?
-    public var role: UserRoleEnum = .new
+    public var role: UserRole
     public var verified: Bool
     public var contactVisible: Bool
     public var pushNotificationsEnabled: Bool
@@ -40,13 +40,13 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
     }
 
     public init(
-        id: String = "",
+        id: String? = nil,
         email: String = "",
         passwordHash: String? = nil,
         name: String = "",
         nickname: String? = nil,
         phone: String? = nil,
-        role: UserRoleEnum = .new,
+        role: UserRole = .new,
         verified: Bool = false,
         contactVisible: Bool = false,
         pushNotificationsEnabled: Bool = true,
@@ -67,5 +67,22 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
         self.emailNotificationsEnabled = emailNotificationsEnabled
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decodeIfPresent(String.self, forKey: .id)
+        self.email = try container.decodeIfPresent(String.self, forKey: .email) ?? ""
+        self.passwordHash = try container.decodeIfPresent(String.self, forKey: .passwordHash)
+        self.name = try container.decodeIfPresent(String.self, forKey: .name) ?? ""
+        self.nickname = try container.decodeIfPresent(String.self, forKey: .nickname)
+        self.phone = try container.decodeIfPresent(String.self, forKey: .phone)
+        self.role = try container.decodeIfPresent(UserRole.self, forKey: .role) ?? .new
+        self.verified = try container.decodeIfPresent(Bool.self, forKey: .verified) ?? false
+        self.contactVisible = try container.decodeIfPresent(Bool.self, forKey: .contactVisible) ?? false
+        self.pushNotificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .pushNotificationsEnabled) ?? true
+        self.emailNotificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .emailNotificationsEnabled) ?? true
+        self.createdAt = try container.decodeIfPresent(String.self, forKey: .createdAt) ?? ""
+        self.updatedAt = try container.decodeIfPresent(String.self, forKey: .updatedAt) ?? ""
     }
 }

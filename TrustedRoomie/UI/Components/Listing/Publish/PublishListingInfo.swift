@@ -11,66 +11,47 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `PublishListingInfo` de Jetpack Compose (`ui.components.listing.publish`).
 public struct PublishListingInfo: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+   
 
-    @Binding private var title: String
-    @Binding private var descriptionText: String
-    @Binding private var zone: String
-    @Binding private var availablePlaces: String
+    @Binding private var listing: Listing
+    @Binding private var property: Property
 
-    @State private var internalTitle: String = ""
-    @State private var internalDescriptionText: String = ""
-    @State private var internalZone: String = ""
-    @State private var internalAvailablePlaces: String = ""
-
-    private let isExternalBinding: Bool
-
-    /// Inicializador con bindings externos para gestión de estado del formulario.
     public init(
-        title: Binding<String>,
-        description: Binding<String>,
-        zone: Binding<String>,
-        availablePlaces: Binding<String>
+        listing: Binding<Listing>,
+        property: Binding<Property>
     ) {
-        self._title = title
-        self._descriptionText = description
-        self._zone = zone
-        self._availablePlaces = availablePlaces
-        self.isExternalBinding = true
+        self._listing = listing
+        self._property = property
     }
 
-    /// Inicializador por defecto con estado interno (equivalente directo a `PublishListingInfo()` en Compose).
-    public init() {
-        self._title = .constant("")
-        self._descriptionText = .constant("")
-        self._zone = .constant("")
-        self._availablePlaces = .constant("")
-        self.isExternalBinding = false
-    }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if isExternalBinding {
-                InputWithLabel(label: "Título del anuncio", placeHolder: "", text: $title)
-                InputWithLabel(label: "Descripción", placeHolder: "", text: $descriptionText)
-                InputWithLabel(label: "Zona", placeHolder: "", text: $zone)
-                InputWithLabel(label: "Lugares disponibles", placeHolder: "", text: $availablePlaces)
-            } else {
-                InputWithLabel(label: "Título del anuncio", placeHolder: "", text: $internalTitle)
-                InputWithLabel(label: "Descripción", placeHolder: "", text: $internalDescriptionText)
-                InputWithLabel(label: "Zona", placeHolder: "", text: $internalZone)
-                InputWithLabel(label: "Lugares disponibles", placeHolder: "", text: $internalAvailablePlaces)
-            }
+            
+            InputWithLabel(label: "Título del anuncio", placeHolder: "",
+                           text: $listing.title,
+                           onTextChanged: {t in
+                listing.title = t
+                property.name = t
+            })
+            
+                InputWithLabel(label: "Descripción", placeHolder: "",
+                               text: $listing.sizeDescription,
+                               onTextChanged: {t in listing.sizeDescription = t})
+            
+                InputWithLabel(label: "Zona", placeHolder: "",
+                               text: $property.zone,
+                               onTextChanged: {t in property.zone = t})
+            
+                InputWithLabel(label: "Renta Mensual", placeHolder: "",
+                               text: "\(listing.price)",
+                               format: .currency(symbol: "$", maxDecimals: 2),
+                               onTextChanged: {t in listing.price = Double(t) ?? 0.0
+})
+          
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
 
-        PublishListingInfo()
-            .padding()
-    }
-}

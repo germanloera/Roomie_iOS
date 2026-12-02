@@ -9,7 +9,7 @@ import Foundation
 
 /// Entidad de publicación correspondiente a la tabla `listings` en Supabase.
 nonisolated public struct Listing: Codable, Identifiable, Hashable, Sendable {
-    public var id: String
+    public var id: String?
     public var propertyId: String
     public var titularUserId: String
     public var title: String
@@ -22,8 +22,8 @@ nonisolated public struct Listing: Codable, Identifiable, Hashable, Sendable {
     public var mapY: Int?
     public var hue: Int?
     public var coverPhotoUrl: String?
-    public var createdAt: String
-    public var updatedAt: String
+    public var createdAt: String?
+    public var updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -44,7 +44,7 @@ nonisolated public struct Listing: Codable, Identifiable, Hashable, Sendable {
     }
 
     public init(
-        id: String = "",
+        id: String? = nil,
         propertyId: String = "",
         titularUserId: String = "",
         title: String = "",
@@ -57,8 +57,8 @@ nonisolated public struct Listing: Codable, Identifiable, Hashable, Sendable {
         mapY: Int? = nil,
         hue: Int? = 150,
         coverPhotoUrl: String? = nil,
-        createdAt: String = "",
-        updatedAt: String = ""
+        createdAt: String? = nil,
+        updatedAt: String? = nil
     ) {
         self.id = id
         self.propertyId = propertyId

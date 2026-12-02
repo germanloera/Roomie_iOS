@@ -86,15 +86,18 @@ public final class ProfileViewModel {
         
         do {
             let updatedData = try await supabaseRepository.getCurrentUserData()
-            let contacts = try await supabaseRepository.getEmergencyContacts(userId: updatedData.id)
-            let history = try await supabaseRepository.getUserHistory(userId: updatedData.id)
             
+            if let userId = updatedData.id {
+                let contacts = try await supabaseRepository.getEmergencyContacts(userId: userId)
+                let history = try await supabaseRepository.getUserHistory(userId: userId)
+           
             self.user = updatedData
             self.emergencyContact = contacts
             contact1 = contacts.first ?? contact1
             contact2 = contacts.last ?? contact2
             self.history = history
             
+            }
             isLoading = false
         } catch {
             e("ProfileViewModel -> refreshUser ", error: error)

@@ -12,45 +12,30 @@ import SwiftUI
 public struct PublishSharedServices: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var items: Binding<[String]>?
-    public var onItemsChanged: (([String]) -> Void)?
+    @State public var services: [ListingSharedService] = []
+    public var onItemsChanged: (([ListingSharedService]) -> Void)?
 
     public init(
-        items: Binding<[String]>? = nil,
-        onItemsChanged: (([String]) -> Void)? = nil
+        items: [ListingSharedService],
+        onItemsChanged: (([ListingSharedService]) -> Void)? = nil
     ) {
-        self.items = items
+              
+        self.services = items
         self.onItemsChanged = onItemsChanged
+        
     }
+
 
     public var body: some View {
-        if let items {
+      
+            
             PublishAddPaymentSection(
                 title: "Servicios compartidos",
                 placeHolder: "Agrega los servicios que serán compartidos entre los ocupantes",
-                items: items,
+                items: services,
                 onItemsChanged: onItemsChanged
             )
-        } else {
-            PublishAddPaymentSection(
-                title: "Servicios compartidos",
-                placeHolder: "Agrega los servicios que serán compartidos entre los ocupantes",
-                onItemsChanged: onItemsChanged
-            )
-        }
+            
     }
 }
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack {
-            PublishSharedServices { services in
-                print("Servicios compartidos: \(services)")
-            }
-        }
-        .padding()
-    }
-}

@@ -13,6 +13,7 @@ public struct PublishAdd: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
     public var text: String
+    
     public var icon: Image?
     public var onTap: (() -> Void)?
 

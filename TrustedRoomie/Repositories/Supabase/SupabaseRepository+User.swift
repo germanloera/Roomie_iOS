@@ -19,12 +19,22 @@ public extension SupabaseRepository {
     /// Consulta la tabla `users` para obtener los datos del usuario actual (registro único).
     func getCurrentUserData() async throws -> User {
         let client = await provider.awaitClient()
+        let authUserId: String
+        if let currentUser = client.auth.currentUser {
+            authUserId = currentUser.id.uuidString.lowercased()
+        } else {
+            let session = try await client.auth.session
+            authUserId = session.user.id.uuidString.lowercased()
+        }
+
         let user: User = try await client
             .from("users")
             .select()
+            .eq("id", value: authUserId)
             .single()
             .execute()
             .value
+
         return user
     }
 

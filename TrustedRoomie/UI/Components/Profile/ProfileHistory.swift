@@ -7,17 +7,6 @@
 
 import SwiftUI
 
-/// Modelo que describe una entrada en el historial de departamentos del perfil.
-public struct ApartmentHistoryItem: Identifiable, Hashable, Sendable {
-    public var id: String { "\(topText)_\(bottomText)" }
-    public var topText: String
-    public var bottomText: String
-
-    public init(topText: String, bottomText: String) {
-        self.topText = topText
-        self.bottomText = bottomText
-    }
-}
 
 /// Sección de historial de departamentos habitados por el usuario en su perfil.
 /// Equivalente en SwiftUI al composable `ProfileHistory` de Jetpack Compose (`ui.components.profile`).

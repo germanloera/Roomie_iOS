@@ -12,9 +12,9 @@ public struct HomeTabs: View {
 
     @State private var selection: Int = 0
     @State private var tab: TabEnum = .map
-    private var currentUserType: UserRoleEnum
+    private var currentUserType: UserRole
 
-    public init(userType: UserRoleEnum) {
+    public init(userType: UserRole) {
         currentUserType = userType
     }
 

@@ -9,18 +9,21 @@ import Foundation
 
 /// Entidad de propiedad correspondiente a la tabla `properties` en Supabase.
 nonisolated public struct Property: Codable, Identifiable, Hashable, Sendable {
-    public var id: String
+    public var id: String?
     public var titularUserId: String
     public var name: String
     public var exactAddress: String
+    public var address2: String
     public var zone: String
     public var city: String
+    public var state: String
+    public var zip: String
     public var countryCode: String
     public var latitude: Double?
     public var longitude: Double?
     public var ownerLivesInProperty: Bool
-    public var createdAt: String
-    public var updatedAt: String
+    public var createdAt: String?
+    public var updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -35,10 +38,13 @@ nonisolated public struct Property: Codable, Identifiable, Hashable, Sendable {
         case ownerLivesInProperty = "owner_lives_in_property"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case address2
+        case state
+        case zip
     }
 
     public init(
-        id: String = "",
+        id: String? = nil,
         titularUserId: String = "",
         name: String = "",
         exactAddress: String = "",
@@ -48,8 +54,11 @@ nonisolated public struct Property: Codable, Identifiable, Hashable, Sendable {
         latitude: Double? = nil,
         longitude: Double? = nil,
         ownerLivesInProperty: Bool = true,
-        createdAt: String = "",
-        updatedAt: String = ""
+        createdAt: String? = nil,
+        updatedAt: String? = nil,
+        address2: String = "",
+        state: String = "",
+        zip: String = ""
     ) {
         self.id = id
         self.titularUserId = titularUserId
@@ -63,5 +72,8 @@ nonisolated public struct Property: Codable, Identifiable, Hashable, Sendable {
         self.ownerLivesInProperty = ownerLivesInProperty
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.state = state
+        self.address2 = address2
+        self.zip = zip
     }
 }

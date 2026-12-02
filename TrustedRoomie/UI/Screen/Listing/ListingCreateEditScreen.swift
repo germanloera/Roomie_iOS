@@ -7,21 +7,32 @@
 
 import SwiftUI
 
+public enum ListingModeEnum {
+    case create
+    case edit
+    case view
+}
+
 /// Pantalla para crear o editar la publicación de un alojamiento.
 /// Equivalente en SwiftUI al composable `ListingCreateEditScreen` de Jetpack Compose (`ui.screen.listing`).
 @MainActor
 public struct ListingCreateEditScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
-    public var onPublishTap: (() -> Void)?
-    public var onDeleteTap: (() -> Void)?
+    @State private var vm = ListingViewModel()
+    
+    var title = ""
+    var subtitle = ""
+    var mode : ListingModeEnum = .create
+ 
 
     public init(
-        onPublishTap: (() -> Void)? = nil,
-        onDeleteTap: (() -> Void)? = nil
+        title: String = "",
+        subTitle: String = "",
+        mode : ListingModeEnum = .create
     ) {
-        self.onPublishTap = onPublishTap
-        self.onDeleteTap = onDeleteTap
+        self.title = title
+        self.subtitle = subTitle
+        self.mode = mode
     }
 
     public var body: some View {
@@ -29,46 +40,56 @@ public struct ListingCreateEditScreen: View {
             ScrollView {
                 LazyVStack(spacing: 8) {
                     PublishPhotoItems()
-                    PublishListingInfo()
-                    PublishCurrentAddress()
-                    PublishSharedServices()
+                    PublishListingInfo(listing: $vm.listing, property: $vm.property)
+                    PublishCurrentAddress(listing: $vm.listing, property: $vm.property)
+                    PublishSharedServices(items: vm.services, onItemsChanged: { items in
+                       // vm.updateSharedServices(items: items)
+                    })
                     PublishRules()
                     PublishAmenities()
                     PublishNearbyPlaces()
-                    HideListingItem()
-
-                    BaseSimpleButton(
-                        text: "listing.publish.delete_button",
-                        textColor: Color.roomie.destructive,
-                        borderColor: Color.roomie.destructive
-                    ) {
-                        if let onDeleteTap {
-                            onDeleteTap()
-                        } else {
-                            // Presenta el BottomSheet de confirmación de eliminación según paridad
-                            router?.presentBottomSheet(
-                                .deleteListing(
-                                    listingTitle: "Cuarto luminoso en la Roma Norte",
-                                    onDelete: {
-                                        router?.dismissBottomSheet()
-                                        router?.pop()
-                                    },
-                                    onCancel: {
-                                        router?.dismissBottomSheet()
-                                    }
-                                )
-                            )
+                    
+                    
+                    
+                    if mode == .edit {
+                        HideListingItem()
+                        
+                        BaseSimpleButton(
+                            text: "listing.publish.delete_button",
+                            textColor: Color.roomie.destructive,
+                            borderColor: Color.roomie.destructive
+                        ) {
+                            /*if let onDeleteTap {
+                             onDeleteTap()
+                             } else {
+                             // Presenta el BottomSheet de confirmación de eliminación según paridad
+                             router?.presentBottomSheet(
+                             .deleteListing(
+                             listingTitle: "Cuarto luminoso en la Roma Norte",
+                             onDelete: {
+                             router?.dismissBottomSheet()
+                             router?.pop()
+                             },
+                             onCancel: {
+                             router?.dismissBottomSheet()
+                             }
+                             )
+                             )
+                             } */
                         }
+                        .padding(.vertical, 10)
+                        
                     }
-                    .padding(.vertical, 10)
+                    
+                    
                 }
                 .padding(.top, 10)
                 .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
+            .screenSetup(config: ScreenConfig(title: title, subtitle: subtitle))
 
-            PublishButton(action: onPublishTap)
-                .padding(.horizontal, 20)
+            PublishButton( action: {vm.saveChanges(router: router)})
                 .padding(.vertical, 12)
         }
     }
