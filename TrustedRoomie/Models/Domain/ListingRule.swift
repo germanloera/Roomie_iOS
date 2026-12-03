@@ -25,11 +25,12 @@ nonisolated public struct ListingRule: Codable, Identifiable, Hashable, Sendable
         id: String = "",
         listingId: String = "",
         ruleText: String = "",
-        displayOrder: Int = 1
+        displayOrder: Int
     ) {
         self.id = id
         self.listingId = listingId
         self.ruleText = ruleText
         self.displayOrder = displayOrder
     }
+    
 }

@@ -12,47 +12,28 @@ import SwiftUI
 public struct PublishRules: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    @Binding private var rules: [String]
-    private let isExternalBinding: Bool
+    @Binding private var rules: [ListingRule]
     public var onRulesChanged: (([String]) -> Void)?
 
     /// Inicializador con binding externo para el formulario.
     public init(
-        rules: Binding<[String]>,
+        rules: Binding<[ListingRule]>,
         onRulesChanged: (([String]) -> Void)? = nil
     ) {
         self._rules = rules
-        self.isExternalBinding = true
         self.onRulesChanged = onRulesChanged
     }
 
-    /// Inicializador por defecto (equivalente a `PublishRules()` en Compose).
-    public init(
-        initialRules: [String] = [],
-        onRulesChanged: (([String]) -> Void)? = nil
-    ) {
-        self._rules = .constant([])
-        self.isExternalBinding = false
-        self.onRulesChanged = onRulesChanged
-    }
+
 
     public var body: some View {
-        if isExternalBinding {
             PublishAddSection(
                 title: "Reglas del lugar",
                 placeHolder: "Agrega reglas para establecer expectativas claras.",
                 items: $rules,
                 onItemsChanged: onRulesChanged
             )
-        } else {
-            PublishAddSection(
-                title: "Reglas del lugar",
-                placeHolder: "Agrega reglas para establecer expectativas claras.",
-                onItemsChanged: { updatedRules in
-                    onRulesChanged?(updatedRules)
-                }
-            )
-        }
+       
     }
 }
 

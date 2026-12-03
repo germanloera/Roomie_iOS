@@ -14,54 +14,38 @@ public struct PublishAddSection: View {
 
     public var title: String
     public var placeHolder: String
-    public var onItemsChanged: (([String]) -> Void)?
+    public var onItemsChanged: (([ListingRule]) -> Void)?
 
-    @Binding private var bindingItems: [String]
-    @State private var internalItems: [String] = []
-    private let isExternalBinding: Bool
+    @Binding private var items: [ListingRule]
 
     /// Inicializador con Binding directo (patrón estándar de SwiftUI).
     public init(
         title: String = "",
         placeHolder: String = "",
-        items: Binding<[String]>,
-        onItemsChanged: (([String]) -> Void)? = nil
+        items: Binding<[ListingRule]>,
+        onItemsChanged: (([ListingRule]) -> Void)? = nil
     ) {
         self.title = title
         self.placeHolder = placeHolder
-        self._bindingItems = items
-        self.isExternalBinding = true
+        self._items = items
         self.onItemsChanged = onItemsChanged
     }
 
-    /// Inicializador con valor por defecto y callback opcional (equivalente directo a Compose).
-    public init(
-        title: String = "",
-        placeHolder: String = "",
-        initialItems: [String] = [],
-        onItemsChanged: (([String]) -> Void)? = nil
-    ) {
-        self.title = title
-        self.placeHolder = placeHolder
-        self._bindingItems = .constant([])
-        self.isExternalBinding = false
-        self._internalItems = State(initialValue: initialItems)
-        self.onItemsChanged = onItemsChanged
+ 
+    private func addEmpty(item: ListingRule) {
+        items.append(item)
     }
-
+    
+    private func updateItem(at index: Int, with value: ListingRule) {
+        items[index] = value
+    }
+    
+/*
     private var currentItems: [String] {
         isExternalBinding ? bindingItems : internalItems
     }
 
-    private func addItem() {
-        if isExternalBinding {
-            bindingItems.append("")
-            onItemsChanged?(bindingItems)
-        } else {
-            internalItems.append("")
-            onItemsChanged?(internalItems)
-        }
-    }
+   
 
     private func updateItem(at index: Int, with value: String) {
         if isExternalBinding {
@@ -85,27 +69,31 @@ public struct PublishAddSection: View {
             internalItems.remove(at: index)
             onItemsChanged?(internalItems)
         }
-    }
+    } */
 
     public var body: some View {
         BaseListingCardSection(
             label: title,
             rightItem: {
                 PublishAdd {
-                    addItem()
+                    addEmpty(item : ListingRule(displayOrder: items.count+1))
                 }
             }
         ) {
-            if !currentItems.isEmpty {
+            if !items.isEmpty {
                 VStack(spacing: 8) {
-                    ForEach(Array(currentItems.enumerated()), id: \.offset) { index, item in
+                    ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                         PublishAddText(
-                            text: item,
+                            text: item.ruleText,
                             onTextChanged: { newText in
+                             ///   item.ruleText = newText
+                               
+                             
+                                
                                 updateItem(at: index, with: newText)
                             },
                             onTap: {
-                                removeItem(at: index)
+                               // removeItem(at: index)
                             }
                         )
                     }

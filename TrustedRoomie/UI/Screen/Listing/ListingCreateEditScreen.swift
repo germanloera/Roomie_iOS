@@ -43,7 +43,7 @@ public struct ListingCreateEditScreen: View {
                     PublishListingInfo(listing: $vm.listing, property: $vm.property)
                     PublishCurrentAddress(listing: $vm.listing, property: $vm.property)
                     PublishSharedServices(items: vm.services, onItemsChanged: { items in
-                       // vm.updateSharedServices(items: items)
+                        vm.updateSharedServices(items: items)
                     })
                     PublishRules()
                     PublishAmenities()

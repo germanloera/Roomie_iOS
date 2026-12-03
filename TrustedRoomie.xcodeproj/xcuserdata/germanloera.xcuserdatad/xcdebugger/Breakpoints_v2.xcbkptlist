@@ -658,64 +658,6 @@
             endingLineNumber = "56"
             landmarkName = "saveChanges(router:)"
             landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "9624466E-B0F4-4A66-ADB6-FC4533EE5260 - a5a31de1368e433"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(5) suspend resume partial function for closure #1 () async -&gt; () in TrustedRoomie.ListingViewModel.saveChanges(router: Swift.Optional&lt;TrustedRoomie.NavigationRouter&gt;) -&gt; ()"
-                  moduleName = "TrustedRoomie.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "56"
-                  endingLineNumber = "56">
-               </Location>
-               <Location
-                  uuid = "9624466E-B0F4-4A66-ADB6-FC4533EE5260 - 72179966c4cfe031"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(7) suspend resume partial function for closure #1 () async -&gt; () in TrustedRoomie.ListingViewModel.saveChanges(router: Swift.Optional&lt;TrustedRoomie.NavigationRouter&gt;) -&gt; ()"
-                  moduleName = "TrustedRoomie.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "56"
-                  endingLineNumber = "56">
-               </Location>
-               <Location
-                  uuid = "9624466E-B0F4-4A66-ADB6-FC4533EE5260 - c268a8b62181f835"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(3) suspend resume partial function for closure #1 () async -&gt; () in TrustedRoomie.ListingViewModel.saveChanges(router: Swift.Optional&lt;TrustedRoomie.NavigationRouter&gt;) -&gt; ()"
-                  moduleName = "TrustedRoomie.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "56"
-                  endingLineNumber = "56">
-               </Location>
-               <Location
-                  uuid = "9624466E-B0F4-4A66-ADB6-FC4533EE5260 - ced8e90911a76026"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(4) await resume partial function for closure #1 () async -&gt; () in TrustedRoomie.ListingViewModel.saveChanges(router: Swift.Optional&lt;TrustedRoomie.NavigationRouter&gt;) -&gt; ()"
-                  moduleName = "TrustedRoomie.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "56"
-                  endingLineNumber = "56">
-               </Location>
-            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -748,36 +690,6 @@
             endingLineNumber = "61"
             landmarkName = "saveChanges(router:)"
             landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "A63FA431-5933-495F-BC31-676C846C8635 - ae3cc5aafc3b6695"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(6) suspend resume partial function for closure #1 () async -&gt; () in TrustedRoomie.ListingViewModel.saveChanges(router: Swift.Optional&lt;TrustedRoomie.NavigationRouter&gt;) -&gt; ()"
-                  moduleName = "TrustedRoomie.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "61"
-                  endingLineNumber = "61">
-               </Location>
-               <Location
-                  uuid = "A63FA431-5933-495F-BC31-676C846C8635 - 72179966c4cfe096"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(7) suspend resume partial function for closure #1 () async -&gt; () in TrustedRoomie.ListingViewModel.saveChanges(router: Swift.Optional&lt;TrustedRoomie.NavigationRouter&gt;) -&gt; ()"
-                  moduleName = "TrustedRoomie.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "61"
-                  endingLineNumber = "61">
-               </Location>
-            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -1018,6 +930,52 @@
             endingLineNumber = "34"
             landmarkName = "body"
             landmarkType = "24">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "54E42F39-14E9-470C-9B28-C1AF8766B3FE"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "86"
+            endingLineNumber = "86"
+            landmarkName = "updateSharedServices(items:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "54E42F39-14E9-470C-9B28-C1AF8766B3FE - b27ac1ba40bf7a2e"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "TrustedRoomie.ListingViewModel.updateSharedServices(items: Swift.Array&lt;Swift.String&gt;) -&gt; ()"
+                  moduleName = "TrustedRoomie.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "87"
+                  endingLineNumber = "87">
+               </Location>
+               <Location
+                  uuid = "54E42F39-14E9-470C-9B28-C1AF8766B3FE - 6428f8c89550b8"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "TrustedRoomie.ListingViewModel.updateSharedServices(items: Swift.Array&lt;TrustedRoomie.ListingSharedService&gt;) -&gt; ()"
+                  moduleName = "TrustedRoomie.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "86"
+                  endingLineNumber = "86">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

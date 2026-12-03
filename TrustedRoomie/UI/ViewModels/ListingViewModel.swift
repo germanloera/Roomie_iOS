@@ -46,16 +46,16 @@ public final class ListingViewModel {
                 }
                 
                 self.property.countryCode = "MX"
-                self.property = try  await repository.saveProperty(property: self.property,saveLocally: false)
+ //               self.property = try  await repository.saveProperty(property: self.property,saveLocally: false)
                 
                 if let propertyId = property.id {
                     listing.propertyId = propertyId
                     listing.currency = "MXN"
                 }
                 
-                self.listing = try await repository.saveListing(listing: self.listing, saveLocally: false)
+ //               self.listing = try await repository.saveListing(listing: self.listing, saveLocally: false)
                 i("Property Saved")
-                router?.back()
+ //               router?.back()
                 
             }catch{
                 e(error)
@@ -80,15 +80,10 @@ public final class ListingViewModel {
     
     
     
-    func updateSharedServices(items: [String]){
+    func updateSharedServices(items: [ListingSharedService]){
         
-        services.removeAll()
-        
-        items.forEach { item in
-        
-            //services.append(ListingSharedService( name: items))
-        }
-        
+        self.services = items
+        i(items)
         
     }
     

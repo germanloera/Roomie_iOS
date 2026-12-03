@@ -7,8 +7,8 @@
 
 import Orchard
 
-func i(_ message: String){
-    Orchard.icon("ℹ️").i(message)
+func i(_ message: Any){
+    Orchard.icon("ℹ️").i("\(message)")
    
 }
 
