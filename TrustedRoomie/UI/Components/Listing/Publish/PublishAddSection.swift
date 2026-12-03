@@ -9,66 +9,122 @@ import SwiftUI
 
 /// Sección en tarjeta para agregar múltiples elementos de texto con botón "+ Agregar" en la cabecera.
 /// Equivalente en SwiftUI al composable `PublishAddSection` de Jetpack Compose (`ui.components.listing.publish`).
-public struct PublishAddSection: View {
+public struct PublishAddSection<Item>: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
     public var title: String
     public var placeHolder: String
-    public var onItemsChanged: ((Int, [String]) -> Void)?
+    public var items: [Item]
+    public var itemText: (Item) -> String
+    public var onAdd: (() -> Void)?
+    public var onUpdate: ((Int, Item, String) -> Void)?
+    public var onRemove: ((Int, Item) -> Void)?
 
-    @State private var items: [String] = []
+    private let usesInternalState: Bool
+    private var onItemsChanged: ((Int, [Item]) -> Void)?
+    private var itemFromText: ((String) -> Item)?
+    @State private var internalItems: [Item]
 
-    /// Inicializador con Binding directo (patrón estándar de SwiftUI).
+    /// Inicializador genérico para arreglos de cualquier tipo de dato.
     public init(
         title: String = "",
         placeHolder: String = "",
-        items: [String] = [],
-        onItemsChanged: ((Int, [String]) -> Void)? = nil
+        items: [Item] = [],
+        itemText: @escaping (Item) -> String,
+        onAdd: (() -> Void)? = nil,
+        onUpdate: ((Int, Item, String) -> Void)? = nil,
+        onRemove: ((Int, Item) -> Void)? = nil
     ) {
         self.title = title
         self.placeHolder = placeHolder
         self.items = items
-        self.onItemsChanged = onItemsChanged
+        self.itemText = itemText
+        self.onAdd = onAdd
+        self.onUpdate = onUpdate
+        self.onRemove = onRemove
+        self.usesInternalState = false
+        self.onItemsChanged = nil
+        self.itemFromText = nil
+        self._internalItems = State(initialValue: [])
     }
 
- 
-    private func addEmpty(item: String) {
-        self.items.append(item)
+    fileprivate init(
+        title: String,
+        placeHolder: String,
+        items: [Item],
+        usesInternalState: Bool,
+        itemText: @escaping (Item) -> String,
+        itemFromText: @escaping (String) -> Item,
+        onItemsChanged: ((Int, [Item]) -> Void)?,
+        onAdd: (() -> Void)?,
+        onUpdate: ((Int, Item, String) -> Void)?,
+        onRemove: ((Int, Item) -> Void)?
+    ) {
+        self.title = title
+        self.placeHolder = placeHolder
+        self.items = items
+        self.itemText = itemText
+        self.onAdd = onAdd
+        self.onUpdate = onUpdate
+        self.onRemove = onRemove
+        self.usesInternalState = usesInternalState
+        self.onItemsChanged = onItemsChanged
+        self.itemFromText = itemFromText
+        self._internalItems = State(initialValue: usesInternalState ? items : [])
     }
-    
-    private func updateItem(at index: Int, with value: String) {
-        items[index] = value
-        if let onChanged = self.onItemsChanged {
-            onChanged(index, items)
+
+    private var displayedItems: [Item] {
+        usesInternalState ? internalItems : items
+    }
+
+    private func addItem() {
+        if usesInternalState, let makeItem = itemFromText {
+            internalItems.append(makeItem(""))
         }
+        onAdd?()
     }
-    
-    private func removeItem(at index: Int) {
-        items.remove(at: index)
-        if let onChanged = self.onItemsChanged {
-            onChanged(index, items)
+
+    private func updateItem(at index: Int, item: Item, with newText: String) {
+        if usesInternalState, let makeItem = itemFromText, internalItems.indices.contains(index) {
+            internalItems[index] = makeItem(newText)
+            onItemsChanged?(index, internalItems)
         }
+        onUpdate?(index, item, newText)
     }
-    
+
+    private func removeItem(at index: Int, item: Item) {
+        if usesInternalState, internalItems.indices.contains(index) {
+            internalItems.remove(at: index)
+            onItemsChanged?(index, internalItems)
+        }
+        onRemove?(index, item)
+    }
+
     public var body: some View {
         BaseListingCardSection(
             label: title,
             rightItem: {
                 PublishAdd {
-                    addEmpty(item : "")
+                    addItem()
                 }
             }
         ) {
-            if !items.isEmpty {
+            if !displayedItems.isEmpty {
                 VStack(spacing: 8) {
-                    ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                    ForEach(Array(displayedItems.enumerated()), id: \.offset) { index, item in
                         PublishAddText(
-                            text: item,
-                            onTextChanged: { newText in
-                                updateItem(at: index, with: newText)
-                            },
+                            text: Binding(
+                                get: {
+                                    displayedItems.indices.contains(index)
+                                        ? itemText(displayedItems[index])
+                                        : itemText(item)
+                                },
+                                set: { newText in
+                                    updateItem(at: index, item: item, with: newText)
+                                }
+                            ),
                             onTap: {
-                                removeItem(at: index)
+                                removeItem(at: index, item: item)
                             }
                         )
                     }
@@ -84,3 +140,28 @@ public struct PublishAddSection: View {
     }
 }
 
+public extension PublishAddSection where Item == String {
+    /// Inicializador de compatibilidad para arreglos de `String`.
+    init(
+        title: String = "",
+        placeHolder: String = "",
+        items: [String] = [],
+        onItemsChanged: ((Int, [String]) -> Void)? = nil,
+        onAdd: (() -> Void)? = nil,
+        onUpdate: ((Int, String, String) -> Void)? = nil,
+        onRemove: ((Int, String) -> Void)? = nil
+    ) {
+        self.init(
+            title: title,
+            placeHolder: placeHolder,
+            items: items,
+            usesInternalState: onAdd == nil,
+            itemText: { $0 },
+            itemFromText: { $0 },
+            onItemsChanged: onItemsChanged,
+            onAdd: onAdd,
+            onUpdate: onUpdate,
+            onRemove: onRemove
+        )
+    }
+}
