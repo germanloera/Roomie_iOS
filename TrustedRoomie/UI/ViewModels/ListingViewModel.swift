@@ -87,5 +87,12 @@ public final class ListingViewModel {
         
     }
     
+    func updateRules(items: [String]){
+        
+        
+       // self.rules = items
+        i(items)
+        
+    }
     
 }

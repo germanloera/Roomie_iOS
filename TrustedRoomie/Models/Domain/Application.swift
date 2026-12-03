@@ -40,4 +40,22 @@ nonisolated public struct Application: Codable, Identifiable, Hashable, Sendable
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        listingId: String? = nil,
+        applicantUserId: String? = nil,
+        status: ApplicationStatusEnum? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> Application {
+        Application(
+            id: id ?? self.id,
+            listingId: listingId ?? self.listingId,
+            applicantUserId: applicantUserId ?? self.applicantUserId,
+            status: status ?? self.status,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

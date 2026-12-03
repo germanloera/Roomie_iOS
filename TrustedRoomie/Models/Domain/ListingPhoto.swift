@@ -40,4 +40,22 @@ nonisolated public struct ListingPhoto: Codable, Identifiable, Hashable, Sendabl
         self.isCover = isCover
         self.createdAt = createdAt
     }
+
+    public func copy(
+        id: String? = nil,
+        listingId: String? = nil,
+        photoUrl: String? = nil,
+        displayOrder: Int? = nil,
+        isCover: Bool? = nil,
+        createdAt: String? = nil
+    ) -> ListingPhoto {
+        ListingPhoto(
+            id: id ?? self.id,
+            listingId: listingId ?? self.listingId,
+            photoUrl: photoUrl ?? self.photoUrl,
+            displayOrder: displayOrder ?? self.displayOrder,
+            isCover: isCover ?? self.isCover,
+            createdAt: createdAt ?? self.createdAt
+        )
+    }
 }

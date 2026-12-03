@@ -76,4 +76,40 @@ nonisolated public struct Listing: Codable, Identifiable, Hashable, Sendable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        propertyId: String? = nil,
+        titularUserId: String? = nil,
+        title: String? = nil,
+        price: Double? = nil,
+        currency: String? = nil,
+        sizeDescription: String? = nil,
+        roomsCount: Int? = nil,
+        status: ListingStatusEnum? = nil,
+        mapX: Int? = nil,
+        mapY: Int? = nil,
+        hue: Int? = nil,
+        coverPhotoUrl: String? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> Listing {
+        Listing(
+            id: id ?? self.id,
+            propertyId: propertyId ?? self.propertyId,
+            titularUserId: titularUserId ?? self.titularUserId,
+            title: title ?? self.title,
+            price: price ?? self.price,
+            currency: currency ?? self.currency,
+            sizeDescription: sizeDescription ?? self.sizeDescription,
+            roomsCount: roomsCount ?? self.roomsCount,
+            status: status ?? self.status,
+            mapX: mapX ?? self.mapX,
+            mapY: mapY ?? self.mapY,
+            hue: hue ?? self.hue,
+            coverPhotoUrl: coverPhotoUrl ?? self.coverPhotoUrl,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

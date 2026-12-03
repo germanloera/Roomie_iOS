@@ -28,4 +28,16 @@ nonisolated public struct ListingNearbyPlace: Codable, Identifiable, Hashable, S
         self.listingId = listingId
         self.placeDescription = placeDescription
     }
+
+    public func copy(
+        id: String? = nil,
+        listingId: String? = nil,
+        placeDescription: String? = nil
+    ) -> ListingNearbyPlace {
+        ListingNearbyPlace(
+            id: id ?? self.id,
+            listingId: listingId ?? self.listingId,
+            placeDescription: placeDescription ?? self.placeDescription
+        )
+    }
 }

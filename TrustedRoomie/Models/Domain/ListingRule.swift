@@ -32,5 +32,18 @@ nonisolated public struct ListingRule: Codable, Identifiable, Hashable, Sendable
         self.ruleText = ruleText
         self.displayOrder = displayOrder
     }
-    
+
+    public func copy(
+        id: String? = nil,
+        listingId: String? = nil,
+        ruleText: String? = nil,
+        displayOrder: Int? = nil
+    ) -> ListingRule {
+        ListingRule(
+            id: id ?? self.id,
+            listingId: listingId ?? self.listingId,
+            ruleText: ruleText ?? self.ruleText,
+            displayOrder: displayOrder ?? self.displayOrder
+        )
+    }
 }

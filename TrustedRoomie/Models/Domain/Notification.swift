@@ -52,4 +52,28 @@ nonisolated public struct Notification: Codable, Identifiable, Hashable, Sendabl
         self.targetParams = targetParams
         self.createdAt = createdAt
     }
+
+    public func copy(
+        id: String? = nil,
+        userId: String? = nil,
+        kind: NotificationKindEnum? = nil,
+        title: String? = nil,
+        subtitle: String? = nil,
+        isRead: Bool? = nil,
+        targetScreen: String? = nil,
+        targetParams: [String: String]? = nil,
+        createdAt: String? = nil
+    ) -> Notification {
+        Notification(
+            id: id ?? self.id,
+            userId: userId ?? self.userId,
+            kind: kind ?? self.kind,
+            title: title ?? self.title,
+            subtitle: subtitle ?? self.subtitle,
+            isRead: isRead ?? self.isRead,
+            targetScreen: targetScreen ?? self.targetScreen,
+            targetParams: targetParams ?? self.targetParams,
+            createdAt: createdAt ?? self.createdAt
+        )
+    }
 }

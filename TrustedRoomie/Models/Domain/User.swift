@@ -85,4 +85,36 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
         self.createdAt = try container.decodeIfPresent(String.self, forKey: .createdAt) ?? ""
         self.updatedAt = try container.decodeIfPresent(String.self, forKey: .updatedAt) ?? ""
     }
+
+    public func copy(
+        id: String? = nil,
+        email: String? = nil,
+        passwordHash: String? = nil,
+        name: String? = nil,
+        nickname: String? = nil,
+        phone: String? = nil,
+        role: UserRole? = nil,
+        verified: Bool? = nil,
+        contactVisible: Bool? = nil,
+        pushNotificationsEnabled: Bool? = nil,
+        emailNotificationsEnabled: Bool? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> User {
+        User(
+            id: id ?? self.id,
+            email: email ?? self.email,
+            passwordHash: passwordHash ?? self.passwordHash,
+            name: name ?? self.name,
+            nickname: nickname ?? self.nickname,
+            phone: phone ?? self.phone,
+            role: role ?? self.role,
+            verified: verified ?? self.verified,
+            contactVisible: contactVisible ?? self.contactVisible,
+            pushNotificationsEnabled: pushNotificationsEnabled ?? self.pushNotificationsEnabled,
+            emailNotificationsEnabled: emailNotificationsEnabled ?? self.emailNotificationsEnabled,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

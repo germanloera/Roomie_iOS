@@ -44,4 +44,24 @@ nonisolated public struct Chat: Codable, Identifiable, Hashable, Sendable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        propertyId: String? = nil,
+        listingId: String? = nil,
+        isGroup: Bool? = nil,
+        name: String? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> Chat {
+        Chat(
+            id: id ?? self.id,
+            propertyId: propertyId ?? self.propertyId,
+            listingId: listingId ?? self.listingId,
+            isGroup: isGroup ?? self.isGroup,
+            name: name ?? self.name,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

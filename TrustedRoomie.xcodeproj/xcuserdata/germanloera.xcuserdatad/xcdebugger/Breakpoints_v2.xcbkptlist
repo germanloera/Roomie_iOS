@@ -946,36 +946,6 @@
             endingLineNumber = "86"
             landmarkName = "updateSharedServices(items:)"
             landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "54E42F39-14E9-470C-9B28-C1AF8766B3FE - b27ac1ba40bf7a2e"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "TrustedRoomie.ListingViewModel.updateSharedServices(items: Swift.Array&lt;Swift.String&gt;) -&gt; ()"
-                  moduleName = "TrustedRoomie.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "87"
-                  endingLineNumber = "87">
-               </Location>
-               <Location
-                  uuid = "54E42F39-14E9-470C-9B28-C1AF8766B3FE - 6428f8c89550b8"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "TrustedRoomie.ListingViewModel.updateSharedServices(items: Swift.Array&lt;TrustedRoomie.ListingSharedService&gt;) -&gt; ()"
-                  moduleName = "TrustedRoomie.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/UI/ViewModels/ListingViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "86"
-                  endingLineNumber = "86">
-               </Location>
-            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

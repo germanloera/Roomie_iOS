@@ -44,4 +44,24 @@ nonisolated public struct EmergencyContact: Codable, Identifiable, Hashable, Sen
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        userId: String? = nil,
+        name: String? = nil,
+        relation: String? = nil,
+        phone: String? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> EmergencyContact {
+        EmergencyContact(
+            id: id ?? self.id,
+            userId: userId ?? self.userId,
+            name: name ?? self.name,
+            relation: relation ?? self.relation,
+            phone: phone ?? self.phone,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

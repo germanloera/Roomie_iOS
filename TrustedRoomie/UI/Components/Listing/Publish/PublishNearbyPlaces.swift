@@ -12,19 +12,19 @@ import SwiftUI
 public struct PublishNearbyPlaces: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var items: Binding<[String]>?
-    public var onItemsChanged: (([String]) -> Void)?
+    public var items: [String]
+    public var onItemsChanged: ((Int, [String]) -> Void)?
 
     public init(
-        items: Binding<[String]>? = nil,
-        onItemsChanged: (([String]) -> Void)? = nil
+        items: [String] = [],
+        onItemsChanged: ((Int, [String]) -> Void)? = nil
     ) {
         self.items = items
         self.onItemsChanged = onItemsChanged
     }
 
     public var body: some View {
-        if let items {
+        if !items.isEmpty {
             PublishAddSection(
                 title: "Lugares Cercanos",
                 placeHolder: "Ej. gimnasio, escuela, supermercado, metro o parque.",
@@ -41,16 +41,3 @@ public struct PublishNearbyPlaces: View {
     }
 }
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack {
-            PublishNearbyPlaces { places in
-                print("Lugares cercanos: \(places)")
-            }
-        }
-        .padding()
-    }
-}

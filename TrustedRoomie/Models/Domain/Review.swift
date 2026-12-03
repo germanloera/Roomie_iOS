@@ -48,4 +48,26 @@ nonisolated public struct Review: Codable, Identifiable, Hashable, Sendable {
         self.comment = comment
         self.createdAt = createdAt
     }
+
+    public func copy(
+        id: String? = nil,
+        propertyId: String? = nil,
+        authorUserId: String? = nil,
+        targetType: ReviewTargetTypeEnum? = nil,
+        targetUserId: String? = nil,
+        stars: Int? = nil,
+        comment: String? = nil,
+        createdAt: String? = nil
+    ) -> Review {
+        Review(
+            id: id ?? self.id,
+            propertyId: propertyId ?? self.propertyId,
+            authorUserId: authorUserId ?? self.authorUserId,
+            targetType: targetType ?? self.targetType,
+            targetUserId: targetUserId ?? self.targetUserId,
+            stars: stars ?? self.stars,
+            comment: comment ?? self.comment,
+            createdAt: createdAt ?? self.createdAt
+        )
+    }
 }

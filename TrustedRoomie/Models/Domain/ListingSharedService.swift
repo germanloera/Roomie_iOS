@@ -32,4 +32,18 @@ nonisolated public struct ListingSharedService: Codable, Identifiable, Hashable,
         self.name = name
         self.amount = amount
     }
+
+    public func copy(
+        id: String? = nil,
+        listingId: String? = nil,
+        name: String? = nil,
+        amount: Double? = nil
+    ) -> ListingSharedService {
+        ListingSharedService(
+            id: id ?? self.id,
+            listingId: listingId ?? self.listingId,
+            name: name ?? self.name,
+            amount: amount ?? self.amount
+        )
+    }
 }

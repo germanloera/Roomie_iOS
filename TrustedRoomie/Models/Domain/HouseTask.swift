@@ -48,4 +48,26 @@ nonisolated public struct HouseTask: Codable, Identifiable, Hashable, Sendable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        propertyId: String? = nil,
+        title: String? = nil,
+        assignedToUserId: String? = nil,
+        done: Bool? = nil,
+        doneAt: String? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> HouseTask {
+        HouseTask(
+            id: id ?? self.id,
+            propertyId: propertyId ?? self.propertyId,
+            title: title ?? self.title,
+            assignedToUserId: assignedToUserId ?? self.assignedToUserId,
+            done: done ?? self.done,
+            doneAt: doneAt ?? self.doneAt,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

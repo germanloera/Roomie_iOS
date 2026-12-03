@@ -45,9 +45,14 @@ public struct ListingCreateEditScreen: View {
                     PublishSharedServices(items: vm.services, onItemsChanged: { items in
                         vm.updateSharedServices(items: items)
                     })
-                    PublishRules()
-                    PublishAmenities()
-                    PublishNearbyPlaces()
+                    PublishRules(rules: vm.rules.map{ $0.ruleText }, onRulesChanged:{ index, items in
+                        vm.updateRules(items: items)
+                    })
+                    
+                    PublishAmenities(items: vm.amenities.map{ $0.name }, onItemsChanged:{ index, items in
+                    
+                    } )
+                    PublishNearbyPlaces(items: vm.places.map{ $0.placeDescription }, onItemsChanged:{ index, items in })
                     
                     
                     

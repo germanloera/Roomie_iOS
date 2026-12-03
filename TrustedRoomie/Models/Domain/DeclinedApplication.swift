@@ -44,4 +44,24 @@ nonisolated public struct DeclinedApplication: Codable, Identifiable, Hashable, 
         self.reasonNotice = reasonNotice
         self.declinedAt = declinedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        applicationId: String? = nil,
+        listingId: String? = nil,
+        titularUserId: String? = nil,
+        applicantUserId: String? = nil,
+        reasonNotice: String? = nil,
+        declinedAt: String? = nil
+    ) -> DeclinedApplication {
+        DeclinedApplication(
+            id: id ?? self.id,
+            applicationId: applicationId ?? self.applicationId,
+            listingId: listingId ?? self.listingId,
+            titularUserId: titularUserId ?? self.titularUserId,
+            applicantUserId: applicantUserId ?? self.applicantUserId,
+            reasonNotice: reasonNotice ?? self.reasonNotice,
+            declinedAt: declinedAt ?? self.declinedAt
+        )
+    }
 }

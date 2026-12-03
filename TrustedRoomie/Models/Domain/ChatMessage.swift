@@ -36,4 +36,20 @@ nonisolated public struct ChatMessage: Codable, Identifiable, Hashable, Sendable
         self.text = text
         self.sentAt = sentAt
     }
+
+    public func copy(
+        id: String? = nil,
+        chatId: String? = nil,
+        senderUserId: String? = nil,
+        text: String? = nil,
+        sentAt: String? = nil
+    ) -> ChatMessage {
+        ChatMessage(
+            id: id ?? self.id,
+            chatId: chatId ?? self.chatId,
+            senderUserId: senderUserId ?? self.senderUserId,
+            text: text ?? self.text,
+            sentAt: sentAt ?? self.sentAt
+        )
+    }
 }

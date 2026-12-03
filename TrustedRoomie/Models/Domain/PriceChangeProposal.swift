@@ -60,4 +60,32 @@ nonisolated public struct PriceChangeProposal: Codable, Identifiable, Hashable, 
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        sharedPaymentId: String? = nil,
+        proposedByUserId: String? = nil,
+        currentTotal: Double? = nil,
+        proposedTotal: Double? = nil,
+        roundNumber: Int? = nil,
+        comment: String? = nil,
+        evidenceUrl: String? = nil,
+        status: PriceProposalStatusEnum? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> PriceChangeProposal {
+        PriceChangeProposal(
+            id: id ?? self.id,
+            sharedPaymentId: sharedPaymentId ?? self.sharedPaymentId,
+            proposedByUserId: proposedByUserId ?? self.proposedByUserId,
+            currentTotal: currentTotal ?? self.currentTotal,
+            proposedTotal: proposedTotal ?? self.proposedTotal,
+            roundNumber: roundNumber ?? self.roundNumber,
+            comment: comment ?? self.comment,
+            evidenceUrl: evidenceUrl ?? self.evidenceUrl,
+            status: status ?? self.status,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

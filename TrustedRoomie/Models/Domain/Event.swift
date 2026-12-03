@@ -48,4 +48,26 @@ nonisolated public struct Event: Codable, Identifiable, Hashable, Sendable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        propertyId: String? = nil,
+        createdByUserId: String? = nil,
+        title: String? = nil,
+        eventDate: String? = nil,
+        eventTime: String? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> Event {
+        Event(
+            id: id ?? self.id,
+            propertyId: propertyId ?? self.propertyId,
+            createdByUserId: createdByUserId ?? self.createdByUserId,
+            title: title ?? self.title,
+            eventDate: eventDate ?? self.eventDate,
+            eventTime: eventTime ?? self.eventTime,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

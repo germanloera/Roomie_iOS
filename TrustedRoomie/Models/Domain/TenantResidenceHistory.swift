@@ -44,4 +44,24 @@ nonisolated public struct TenantResidenceHistory: Codable, Identifiable, Hashabl
         self.exitReason = exitReason
         self.createdAt = createdAt
     }
+
+    public func copy(
+        id: String? = nil,
+        userId: String? = nil,
+        propertyName: String? = nil,
+        zone: String? = nil,
+        period: String? = nil,
+        exitReason: String? = nil,
+        createdAt: String? = nil
+    ) -> TenantResidenceHistory {
+        TenantResidenceHistory(
+            id: id ?? self.id,
+            userId: userId ?? self.userId,
+            propertyName: propertyName ?? self.propertyName,
+            zone: zone ?? self.zone,
+            period: period ?? self.period,
+            exitReason: exitReason ?? self.exitReason,
+            createdAt: createdAt ?? self.createdAt
+        )
+    }
 }

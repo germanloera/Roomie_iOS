@@ -56,4 +56,30 @@ nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendab
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        propertyId: String? = nil,
+        userId: String? = nil,
+        role: OccupantRoleEnum? = nil,
+        status: OccupantStatusEnum? = nil,
+        joinedAt: String? = nil,
+        exitDate: String? = nil,
+        exitReason: String? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> HouseOccupant {
+        HouseOccupant(
+            id: id ?? self.id,
+            propertyId: propertyId ?? self.propertyId,
+            userId: userId ?? self.userId,
+            role: role ?? self.role,
+            status: status ?? self.status,
+            joinedAt: joinedAt ?? self.joinedAt,
+            exitDate: exitDate ?? self.exitDate,
+            exitReason: exitReason ?? self.exitReason,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

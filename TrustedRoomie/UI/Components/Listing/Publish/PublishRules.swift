@@ -12,15 +12,15 @@ import SwiftUI
 public struct PublishRules: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    @Binding private var rules: [ListingRule]
-    public var onRulesChanged: (([String]) -> Void)?
+    private var rules: [String]
+    public var onRulesChanged: ((Int, [String]) -> Void)?
 
     /// Inicializador con binding externo para el formulario.
     public init(
-        rules: Binding<[ListingRule]>,
-        onRulesChanged: (([String]) -> Void)? = nil
+        rules: [String],
+        onRulesChanged: ((Int, [String]) -> Void)? = nil
     ) {
-        self._rules = rules
+        self.rules = rules
         self.onRulesChanged = onRulesChanged
     }
 
@@ -30,19 +30,11 @@ public struct PublishRules: View {
             PublishAddSection(
                 title: "Reglas del lugar",
                 placeHolder: "Agrega reglas para establecer expectativas claras.",
-                items: $rules,
+                items: rules,
                 onItemsChanged: onRulesChanged
             )
        
     }
 }
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
 
-        PublishRules()
-            .padding()
-    }
-}

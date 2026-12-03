@@ -76,4 +76,40 @@ nonisolated public struct Property: Codable, Identifiable, Hashable, Sendable {
         self.address2 = address2
         self.zip = zip
     }
+
+    public func copy(
+        id: String? = nil,
+        titularUserId: String? = nil,
+        name: String? = nil,
+        exactAddress: String? = nil,
+        zone: String? = nil,
+        city: String? = nil,
+        countryCode: String? = nil,
+        latitude: Double? = nil,
+        longitude: Double? = nil,
+        ownerLivesInProperty: Bool? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil,
+        address2: String? = nil,
+        state: String? = nil,
+        zip: String? = nil
+    ) -> Property {
+        Property(
+            id: id ?? self.id,
+            titularUserId: titularUserId ?? self.titularUserId,
+            name: name ?? self.name,
+            exactAddress: exactAddress ?? self.exactAddress,
+            zone: zone ?? self.zone,
+            city: city ?? self.city,
+            countryCode: countryCode ?? self.countryCode,
+            latitude: latitude ?? self.latitude,
+            longitude: longitude ?? self.longitude,
+            ownerLivesInProperty: ownerLivesInProperty ?? self.ownerLivesInProperty,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt,
+            address2: address2 ?? self.address2,
+            state: state ?? self.state,
+            zip: zip ?? self.zip
+        )
+    }
 }

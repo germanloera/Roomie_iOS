@@ -64,4 +64,34 @@ nonisolated public struct ExitRequest: Codable, Identifiable, Hashable, Sendable
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        propertyId: String? = nil,
+        tenantUserId: String? = nil,
+        initiatedBy: ExitInitiatorEnum? = nil,
+        reason: String? = nil,
+        proposedDate: String? = nil,
+        tenantAccepted: Bool? = nil,
+        titularAccepted: Bool? = nil,
+        status: ExitRequestStatusEnum? = nil,
+        confirmedAt: String? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> ExitRequest {
+        ExitRequest(
+            id: id ?? self.id,
+            propertyId: propertyId ?? self.propertyId,
+            tenantUserId: tenantUserId ?? self.tenantUserId,
+            initiatedBy: initiatedBy ?? self.initiatedBy,
+            reason: reason ?? self.reason,
+            proposedDate: proposedDate ?? self.proposedDate,
+            tenantAccepted: tenantAccepted ?? self.tenantAccepted,
+            titularAccepted: titularAccepted ?? self.titularAccepted,
+            status: status ?? self.status,
+            confirmedAt: confirmedAt ?? self.confirmedAt,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

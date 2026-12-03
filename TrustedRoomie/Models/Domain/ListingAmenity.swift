@@ -28,4 +28,16 @@ nonisolated public struct ListingAmenity: Codable, Identifiable, Hashable, Senda
         self.listingId = listingId
         self.name = name
     }
+
+    public func copy(
+        id: String? = nil,
+        listingId: String? = nil,
+        name: String? = nil
+    ) -> ListingAmenity {
+        ListingAmenity(
+            id: id ?? self.id,
+            listingId: listingId ?? self.listingId,
+            name: name ?? self.name
+        )
+    }
 }

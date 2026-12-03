@@ -40,4 +40,22 @@ nonisolated public struct PriceChangeProposalResponse: Codable, Identifiable, Ha
         self.note = note
         self.respondedAt = respondedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        proposalId: String? = nil,
+        userId: String? = nil,
+        action: PriceResponseActionEnum? = nil,
+        note: String? = nil,
+        respondedAt: String? = nil
+    ) -> PriceChangeProposalResponse {
+        PriceChangeProposalResponse(
+            id: id ?? self.id,
+            proposalId: proposalId ?? self.proposalId,
+            userId: userId ?? self.userId,
+            action: action ?? self.action,
+            note: note ?? self.note,
+            respondedAt: respondedAt ?? self.respondedAt
+        )
+    }
 }

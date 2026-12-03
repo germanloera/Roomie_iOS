@@ -36,4 +36,20 @@ nonisolated public struct ChatParticipant: Codable, Identifiable, Hashable, Send
         self.joinedAt = joinedAt
         self.lastReadAt = lastReadAt
     }
+
+    public func copy(
+        id: String? = nil,
+        chatId: String? = nil,
+        userId: String? = nil,
+        joinedAt: String? = nil,
+        lastReadAt: String? = nil
+    ) -> ChatParticipant {
+        ChatParticipant(
+            id: id ?? self.id,
+            chatId: chatId ?? self.chatId,
+            userId: userId ?? self.userId,
+            joinedAt: joinedAt ?? self.joinedAt,
+            lastReadAt: lastReadAt ?? self.lastReadAt
+        )
+    }
 }

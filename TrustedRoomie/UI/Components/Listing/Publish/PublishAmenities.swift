@@ -12,19 +12,19 @@ import SwiftUI
 public struct PublishAmenities: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var items: Binding<[String]>?
-    public var onItemsChanged: (([String]) -> Void)?
+    public var items: [String]
+    public var onItemsChanged: ((Int, [String]) -> Void)?
 
     public init(
-        items: Binding<[String]>? = nil,
-        onItemsChanged: (([String]) -> Void)? = nil
+        items: [String],
+        onItemsChanged: ((Int, [String]) -> Void)? = nil
     ) {
         self.items = items
         self.onItemsChanged = onItemsChanged
     }
 
     public var body: some View {
-        if let items {
+        if !items.isEmpty {
             PublishAddSection(
                 title: "Amenidades",
                 placeHolder: "Ej. lavadora, terraza, cocina equipada o bicicletero.",
@@ -38,19 +38,5 @@ public struct PublishAmenities: View {
                 onItemsChanged: onItemsChanged
             )
         }
-    }
-}
-
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack {
-            PublishAmenities { amenities in
-                print("Amenidades actualizadas: \(amenities)")
-            }
-        }
-        .padding()
     }
 }

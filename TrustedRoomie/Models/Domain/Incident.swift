@@ -76,4 +76,40 @@ nonisolated public struct Incident: Codable, Identifiable, Hashable, Sendable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        propertyId: String? = nil,
+        reportedByUserId: String? = nil,
+        title: String? = nil,
+        category: IncidentCategoryEnum? = nil,
+        description: String? = nil,
+        status: IncidentStatusEnum? = nil,
+        paymentMode: IncidentPaymentModeEnum? = nil,
+        amount: Double? = nil,
+        dueDate: String? = nil,
+        frequency: IncidentFrequencyEnum? = nil,
+        occurrences: Int? = nil,
+        resolvedAt: String? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> Incident {
+        Incident(
+            id: id ?? self.id,
+            propertyId: propertyId ?? self.propertyId,
+            reportedByUserId: reportedByUserId ?? self.reportedByUserId,
+            title: title ?? self.title,
+            category: category ?? self.category,
+            description: description ?? self.description,
+            status: status ?? self.status,
+            paymentMode: paymentMode ?? self.paymentMode,
+            amount: amount ?? self.amount,
+            dueDate: dueDate ?? self.dueDate,
+            frequency: frequency ?? self.frequency,
+            occurrences: occurrences ?? self.occurrences,
+            resolvedAt: resolvedAt ?? self.resolvedAt,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }

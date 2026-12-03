@@ -48,4 +48,26 @@ nonisolated public struct SharedPayment: Codable, Identifiable, Hashable, Sendab
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
+
+    public func copy(
+        id: String? = nil,
+        propertyId: String? = nil,
+        createdByUserId: String? = nil,
+        name: String? = nil,
+        totalAmount: Double? = nil,
+        dueDate: String? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) -> SharedPayment {
+        SharedPayment(
+            id: id ?? self.id,
+            propertyId: propertyId ?? self.propertyId,
+            createdByUserId: createdByUserId ?? self.createdByUserId,
+            name: name ?? self.name,
+            totalAmount: totalAmount ?? self.totalAmount,
+            dueDate: dueDate ?? self.dueDate,
+            createdAt: createdAt ?? self.createdAt,
+            updatedAt: updatedAt ?? self.updatedAt
+        )
+    }
 }
