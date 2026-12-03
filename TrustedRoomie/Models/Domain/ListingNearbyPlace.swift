@@ -9,7 +9,7 @@ import Foundation
 
 /// Entidad de lugar cercano de publicación correspondiente a la tabla `listing_nearby_places` en Supabase.
 nonisolated public struct ListingNearbyPlace: Codable, Identifiable, Hashable, Sendable {
-    public var id: String
+    public var id: String?
     public var listingId: String
     public var placeDescription: String
 
@@ -20,7 +20,7 @@ nonisolated public struct ListingNearbyPlace: Codable, Identifiable, Hashable, S
     }
 
     public init(
-        id: String = "",
+    id: String? = nil,
         listingId: String = "",
         placeDescription: String = ""
     ) {

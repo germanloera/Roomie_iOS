@@ -11,32 +11,26 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `PublishAmenities` de Jetpack Compose (`ui.components.listing.publish`).
 public struct PublishAmenities: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @ObservedObject public var vm : ListingViewModel
 
-    public var items: [String]
-    public var onItemsChanged: ((Int, [String]) -> Void)?
-
-    public init(
-        items: [String],
-        onItemsChanged: ((Int, [String]) -> Void)? = nil
-    ) {
-        self.items = items
-        self.onItemsChanged = onItemsChanged
-    }
 
     public var body: some View {
-        if !items.isEmpty {
-            PublishAddSection(
-                title: "Amenidades",
-                placeHolder: "Ej. lavadora, terraza, cocina equipada o bicicletero.",
-                items: items,
-                onItemsChanged: onItemsChanged
-            )
-        } else {
-            PublishAddSection(
-                title: "Amenidades",
-                placeHolder: "Ej. lavadora, terraza, cocina equipada o bicicletero.",
-                onItemsChanged: onItemsChanged
-            )
-        }
+        PublishAddSection(
+            title: "Amenidades",
+            placeHolder: "Ej. lavadora, terraza, cocina equipada o bicicletero.",
+            items: vm.amenities,
+            itemText: { $0.name },
+            onAdd: {
+                vm.amenities.append(ListingAmenity())
+                vm.updateRules()},
+            onUpdate: { index, _, newText in
+                vm.amenities[index].name = newText
+                vm.updateRules()},
+            onRemove: { index, _ in
+                vm.amenities.remove(at: index)
+                vm.updateRules()
+            }
+        )
+        
     }
 }

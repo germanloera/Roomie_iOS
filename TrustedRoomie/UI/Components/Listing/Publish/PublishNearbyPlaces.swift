@@ -11,33 +11,26 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `PublishNearbyPlaces` de Jetpack Compose (`ui.components.listing.publish`).
 public struct PublishNearbyPlaces: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
-    public var items: [String]
-    public var onItemsChanged: ((Int, [String]) -> Void)?
-
-    public init(
-        items: [String] = [],
-        onItemsChanged: ((Int, [String]) -> Void)? = nil
-    ) {
-        self.items = items
-        self.onItemsChanged = onItemsChanged
-    }
+    @ObservedObject public var vm : ListingViewModel
 
     public var body: some View {
-        if !items.isEmpty {
-            PublishAddSection(
-                title: "Lugares Cercanos",
-                placeHolder: "Ej. gimnasio, escuela, supermercado, metro o parque.",
-                items: items,
-                onItemsChanged: onItemsChanged
-            )
-        } else {
-            PublishAddSection(
-                title: "Lugares Cercanos",
-                placeHolder: "Ej. gimnasio, escuela, supermercado, metro o parque.",
-                onItemsChanged: onItemsChanged
-            )
-        }
+        
+        PublishAddSection(
+            title: "Lugares Cercanos",
+            placeHolder: "Ej. gimnasio, escuela, supermercado, metro o parque.",
+            items: vm.places,
+            itemText: { $0.placeDescription },
+            onAdd: {
+                vm.places.append(ListingNearbyPlace())
+                vm.updateRules()},
+            onUpdate: { index, _, newText in
+                vm.places[index].placeDescription = newText
+                vm.updateRules()},
+            onRemove: { index, _ in
+                vm.places.remove(at: index)
+                vm.updateRules()
+            }
+        )
     }
 }
 

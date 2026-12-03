@@ -9,7 +9,7 @@ import Foundation
 
 /// Entidad de servicio compartido de publicación correspondiente a la tabla `listing_shared_services` en Supabase.
 nonisolated public struct ListingSharedService: Codable, Identifiable, Hashable, Sendable {
-    public var id: String
+    public var id: String?
     public var listingId: String
     public var name: String
     public var amount: Double
@@ -22,7 +22,7 @@ nonisolated public struct ListingSharedService: Codable, Identifiable, Hashable,
     }
 
     public init(
-        id: String = "",
+        id: String? = nil,
         listingId: String = "",
         name: String = "",
         amount: Double = 0

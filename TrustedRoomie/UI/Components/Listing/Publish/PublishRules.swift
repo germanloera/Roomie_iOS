@@ -11,8 +11,7 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `PublishRules` de Jetpack Compose (`ui.components.listing.publish`).
 public struct PublishRules: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    @State private var vm = ListingViewModel()
-
+    @ObservedObject public var vm : ListingViewModel
 
     public var body: some View {
         
@@ -34,13 +33,6 @@ public struct PublishRules: View {
             }
         )
         
-        
-           /* PublishAddSection(
-                title: "Reglas del lugar",
-                placeHolder: "Agrega reglas para establecer expectativas claras.",
-                items: rules,
-                onItemsChanged: onRulesChanged
-            )*/
        
     }
 }

@@ -13,7 +13,7 @@ import Combine
 
 @Observable
 @MainActor
-public final class ListingViewModel {
+public final class ListingViewModel : ObservableObject{
     
     
     private let repository: any SupabaseRepositoryProtocol
@@ -46,16 +46,36 @@ public final class ListingViewModel {
                 }
                 
                 self.property.countryCode = "MX"
- //               self.property = try  await repository.saveProperty(property: self.property,saveLocally: false)
+                self.property = try  await repository.saveProperty(property: self.property,saveLocally: false)
+                
                 
                 if let propertyId = property.id {
                     listing.propertyId = propertyId
                     listing.currency = "MXN"
                 }
                 
- //               self.listing = try await repository.saveListing(listing: self.listing, saveLocally: false)
-                i("Property Saved")
- //               router?.back()
+                self.listing = try await repository.saveListing(listing: self.listing, saveLocally: false)
+                
+                self.amenities = self.amenities.map{ amenity in
+                    amenity.copy(listingId: listing.id)
+                }
+                
+                self.rules = self.rules.map{ r in
+                    r.copy(listingId: listing.id)
+                }
+                self.places = self.places.map{ p in
+                    p.copy(listingId: listing.id)
+                }
+                self.services = self.services.map{ s in
+                    s.copy(listingId: listing.id)
+                }
+                
+                try await  repository.saveAmenities(amenities: amenities)
+                try await  repository.saveListingRules(rules: rules)
+                try await  repository.saveNearbyPlaces(places: places)
+                try await  repository.saveSharedServices(services: services)
+
+                router?.back()
                 
             }catch{
                 e(error)

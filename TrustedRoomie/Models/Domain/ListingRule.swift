@@ -9,7 +9,7 @@ import Foundation
 
 /// Entidad de regla de publicación correspondiente a la tabla `listing_rules` en Supabase.
 nonisolated public struct ListingRule: Codable, Identifiable, Hashable, Sendable {
-    public var id: String
+    public var id: String?
     public var listingId: String
     public var ruleText: String
     public var displayOrder: Int
@@ -22,7 +22,7 @@ nonisolated public struct ListingRule: Codable, Identifiable, Hashable, Sendable
     }
 
     public init(
-        id: String = "",
+    id: String? = nil,
         listingId: String = "",
         ruleText: String = "",
         displayOrder: Int

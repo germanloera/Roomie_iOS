@@ -57,18 +57,22 @@ public extension SupabaseRepository {
     }
 
     func saveSharedServices(services: [ListingSharedService]) async throws {
-        _ = await provider.awaitClient()
+        let client = await provider.awaitClient()
+        try await client.from("listing_shared_services").upsert(services).execute()
     }
 
     func saveListingRules(rules: [ListingRule]) async throws {
-        _ = await provider.awaitClient()
+        let client = await provider.awaitClient()
+        try await client.from("listing_rules").upsert(rules).execute()
     }
 
     func saveNearbyPlaces(places: [ListingNearbyPlace]) async throws {
-        _ = await provider.awaitClient()
+        let client = await provider.awaitClient()
+        try await client.from("listing_nearby_places").upsert(places).execute()
     }
 
     func saveAmenities(amenities: [ListingAmenity]) async throws {
-        _ = await provider.awaitClient()
+        let client = await provider.awaitClient()
+        try await client.from("listing_amenities").upsert(amenities).execute()
     }
 }

@@ -18,7 +18,7 @@ public enum ListingModeEnum {
 @MainActor
 public struct ListingCreateEditScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    @State private var vm = ListingViewModel()
+    @StateObject private var vm = ListingViewModel()
     
     var title = ""
     var subtitle = ""
@@ -45,14 +45,10 @@ public struct ListingCreateEditScreen: View {
                     PublishSharedServices(items: vm.services, onItemsChanged: { items in
                         vm.updateSharedServices(items: items)
                     })
-                    PublishRules()
                     
-                    PublishAmenities(items: vm.amenities.map{ $0.name }, onItemsChanged:{ index, items in
-                    
-                    } )
-                    PublishNearbyPlaces(items: vm.places.map{ $0.placeDescription }, onItemsChanged:{ index, items in })
-                    
-                    
+                    PublishRules(vm: vm)
+                    PublishAmenities(vm: vm)
+                    PublishNearbyPlaces(vm: vm)
                     
                     if mode == .edit {
                         HideListingItem()

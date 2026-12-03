@@ -9,7 +9,7 @@ import Foundation
 
 /// Entidad de amenidad de publicación correspondiente a la tabla `listing_amenities` en Supabase.
 nonisolated public struct ListingAmenity: Codable, Identifiable, Hashable, Sendable {
-    public var id: String
+    public var id: String?
     public var listingId: String
     public var name: String
 
@@ -20,7 +20,7 @@ nonisolated public struct ListingAmenity: Codable, Identifiable, Hashable, Senda
     }
 
     public init(
-        id: String = "",
+        id: String? = nil,
         listingId: String = "",
         name: String = ""
     ) {
