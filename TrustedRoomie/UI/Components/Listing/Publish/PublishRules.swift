@@ -23,13 +23,12 @@ public struct PublishRules: View {
             itemText: { $0.ruleText },
             onAdd: {
                 vm.rules.append(ListingRule(displayOrder: vm.rules.count))
-                vm.updateRules()},
+            },
             onUpdate: { index, _, newText in
                 vm.rules[index].ruleText = newText
-                vm.updateRules()},
+            },
             onRemove: { index, _ in
                 vm.rules.remove(at: index)
-                vm.updateRules()
             }
         )
         

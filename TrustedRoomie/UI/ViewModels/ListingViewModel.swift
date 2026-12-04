@@ -16,7 +16,7 @@ import MapKit
 @MainActor
 public final class ListingViewModel : ObservableObject{
     
-    
+    private let location: LocationRepository
     private let repository: any SupabaseRepositoryProtocol
     private let authRepository: any AuthRepository
     
@@ -29,66 +29,126 @@ public final class ListingViewModel : ObservableObject{
     public var  places: [ListingNearbyPlace] = []
     public var  amenities: [ListingAmenity] = []
     
+    public var isSaving: Bool = false
+    public var errorMessage: String?
+    
     public init(
         supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
-        authRepository: any AuthRepository = AuthRepositoryImpl.shared
+        authRepository: any AuthRepository = AuthRepositoryImpl.shared,
+        locationrepository : LocationRepository? = nil
     ) {
         self.repository = supabaseRepository
         self.authRepository = authRepository
+        self.location = locationrepository ?? .shared
         self.getUser()
     }
     
-    func saveChanges(router: NavigationRouter?){
-      
-        getCoordinates{
-            Task{
-                do{
-                    
-                    
-                    if let userid = self.user.id {
-                        self.property.titularUserId = userid
-                        self.listing.titularUserId = userid
-                    }
-                    
-                    self.property.countryCode = "MX"
-                    self.property = try  await self.repository.saveProperty(property: self.property,saveLocally: false)
-                    
-                    
-                    if let propertyId = self.property.id {
-                        self.listing.propertyId = propertyId
-                        self.listing.currency = "MXN"
-                    }
-                    
-                    self.listing = try await self.repository.saveListing(listing: self.listing, saveLocally: false)
-                    
-                    self.amenities = self.amenities.map{ amenity in
-                        amenity.copy(listingId: self.listing.id)
-                    }
-                    
-                    self.rules = self.rules.map{ r in
-                        r.copy(listingId: self.listing.id)
-                    }
-                    self.places = self.places.map{ p in
-                        p.copy(listingId: self.listing.id)
-                    }
-                    self.services = self.services.map{ s in
-                        s.copy(listingId: self.listing.id)
-                    }
-                    
-                    try await  self.repository.saveAmenities(amenities: self.amenities)
-                    try await  self.repository.saveListingRules(rules: self.rules)
-                    try await  self.repository.saveNearbyPlaces(places: self.places)
-                    try await  self.repository.saveSharedServices(services: self.services)
-                    
-                    router?.back()
-                    
-                }catch{
-                    e(error)
+    func saveChanges(router: NavigationRouter?) {
+        guard !isSaving else { return }
+        
+        isSaving = true
+        errorMessage = nil
+        
+        Task {
+            defer { isSaving = false }
+            
+            do {
+                self.property.countryCode = "MX"
+                let coordinate = try await getCoordinates()
+                self.property.latitude = coordinate.latitude
+                self.property.longitude = coordinate.longitude
+                
+                if let userid = self.user.id {
+                    self.property.titularUserId = userid
+                    self.listing.titularUserId = userid
                 }
+                i("Saving Property")
+                self.property = try await self.repository.saveProperty(property: self.property, saveLocally: false)
+                i("SAved Property")
+                if let propertyId = self.property.id {
+                    self.listing.propertyId = propertyId
+                    self.listing.currency = "MXN"
+                }
+                
+                i("Saving listing")
+                self.listing = try await self.repository.saveListing(listing: self.listing, saveLocally: false)
+                i("SAved listing")
+                
+                await saveAmenities()
+                await saveRules()
+                await savePlaces()
+                await saveServices()
+                
+                router?.back()
+            } catch {
+                self.errorMessage = error.localizedDescription
+                e(error)
             }
         }
     }
     
+    private func saveAmenities() async  {
+        if !self.amenities.isEmpty {
+            do{
+                self.amenities = self.amenities.map { amenity in
+                    amenity.copy(listingId: self.listing.id)
+                }
+                
+                try await self.repository.saveAmenities(amenities: self.amenities)
+                
+            }catch{
+                e("saveAmenities Error")
+                e(error)
+            }
+        }
+    }
+    
+    private func saveRules() async {
+        if !self.rules.isEmpty {
+            do{
+                
+                self.rules = self.rules.map { r in
+                    r.copy(listingId: self.listing.id)
+                }
+                
+                try await self.repository.saveListingRules(rules: self.rules)
+            }catch{
+                e("saveRules Error")
+                e(error)
+            }
+            
+        }
+    }
+    
+    private func savePlaces() async {
+        if !self.places.isEmpty {
+            do{
+                self.places = self.places.map { p in
+                    p.copy(listingId: self.listing.id)
+                }
+                try await self.repository.saveNearbyPlaces(places: self.places)
+            }catch{
+                e("savePlaces Error")
+                e(error)
+            }
+            
+        }
+    }
+    
+    private func saveServices() async {
+        if !self.services.isEmpty {
+            do{
+                self.services = self.services.map { s in
+                    s.copy(listingId: self.listing.id)
+                }
+                try await self.repository.saveSharedServices(services: self.services)
+            }catch{
+                e("saveServices Error")
+                e(error)
+            }
+        }
+        
+    }
     
     public func getUser() {
         Task{
@@ -103,8 +163,60 @@ public final class ListingViewModel : ObservableObject{
         }
     }
     
-    
-    
+    public func getLocationAddress(){
+        Task{
+            do{
+                try await  location.updateLocation()
+                if let current = location.currentLocation{
+                    self.property.latitude = current.latitude
+                    self.property.longitude = current.latitude
+                    let clLocation = CLLocation(latitude: current.latitude, longitude: current.longitude)
+               
+                    
+                    if let request = MKReverseGeocodingRequest(location:  clLocation){
+                        let addr = try await request.mapItems
+                    
+                        guard let item = addr.first else { return }
+                     /*  // Dirección ya formateada
+                                print("Completa: \(item.address?.fullAddress ?? "-")")
+                                print("Corta: \(item.address?.shortAddress ?? "-")")
+
+                                // Ciudad y región
+                                let rep = item.addressRepresentations
+                                print("Ciudad: \(rep?.cityName ?? "-")")
+                                print("Ciudad con contexto: \(rep?.cityWithContext ?? "-")")
+                                print("Región/país: \(rep?.regionName ?? "-")")
+
+                                // Componentes individuales (calle, número, estado, CP...)
+                                let p = item.placemark   // MKPlacemark, hereda de CLPlacemark
+                                print("Calle: \(p.thoroughfare ?? "-")")
+                                print("Número: \(p.subThoroughfare ?? "-")")
+                                print("Colonia: \(p.subLocality ?? "-")")
+                                print("Ciudad: \(p.locality ?? "-")")
+                                print("Estado: \(p.administrativeArea ?? "-")")
+                                print("CP: \(p.postalCode ?? "-")")
+                                print("País: \(p.country ?? "-")")*/
+                        
+                        let p = item.placemark
+                        property.exactAddress = "\(p.thoroughfare ?? "") \(p.subThoroughfare ?? "" )"
+                        property.zone = p.subLocality ?? ""
+                        property.zip = p.postalCode ?? ""
+                        property.city = p.locality ?? ""
+                        property.state = p.administrativeArea ?? ""
+                
+                        
+                    }
+                    
+                    
+                }
+            }catch{
+                e("getLocation Error")
+                e(error)
+            }
+        }
+        
+        
+    }
     
     func updateSharedServices(items: [ListingSharedService]){
         
@@ -112,27 +224,36 @@ public final class ListingViewModel : ObservableObject{
         i(items)
         
     }
+  
     
-    func updateRules(){
-        i(rules)
+    func getCoordinates() async throws -> CLLocationCoordinate2D {
+        let addressComponents = [
+            property.exactAddress,
+            property.city,
+            property.state
+        ]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
         
+        guard !addressComponents.isEmpty else {
+            throw LocationError.emptyAddress
+        }
+        
+        let countryCode = property.countryCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fullAddress = (countryCode.isEmpty ? addressComponents : addressComponents + [countryCode])
+            .joined(separator: ", ")
+        
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = fullAddress
+        
+        let response = try await MKLocalSearch(request: request).start()
+        
+        guard let coordinate = response.mapItems.first?.location.coordinate else {
+            throw LocationError.geocodingFailed("No se encontraron coordenadas para la dirección proporcionada.")
+        }
+        
+        return coordinate
     }
     
-    func getCoordinates(action: (() -> Void )? = nil){
-        let textAddress = " \(property.exactAddress), \(property.city), \(property.state), \(property.countryCode)"
-        let request = MKLocalSearch.Request()
-        request.naturalLanguageQuery = textAddress
-        MKLocalSearch(request: request).start{ response, error  in
-            
-            if let item = response?.mapItems.first {
-                let coord = item.location.coordinate
-                self.property.latitude = coord.latitude
-                self.property.longitude = coord.longitude
-                if let a = action{
-                    a()
-                }
-            }
-        }
-    }
     
 }

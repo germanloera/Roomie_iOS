@@ -22,13 +22,13 @@ public struct PublishNearbyPlaces: View {
             itemText: { $0.placeDescription },
             onAdd: {
                 vm.places.append(ListingNearbyPlace())
-                vm.updateRules()},
+                },
             onUpdate: { index, _, newText in
                 vm.places[index].placeDescription = newText
-                vm.updateRules()},
+                },
             onRemove: { index, _ in
                 vm.places.remove(at: index)
-                vm.updateRules()
+               
             }
         )
     }

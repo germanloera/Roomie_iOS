@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import MapKit
 
 /// Entidad de propiedad correspondiente a la tabla `properties` en Supabase.
 nonisolated public struct Property: Codable, Identifiable, Hashable, Sendable {
@@ -111,5 +112,17 @@ nonisolated public struct Property: Codable, Identifiable, Hashable, Sendable {
             state: state ?? self.state,
             zip: zip ?? self.zip
         )
+    }
+}
+
+extension Property{
+    
+    func getMapPlace() -> Place{
+        
+        return  Place(
+            name: self.name,
+            coordinate: CLLocationCoordinate2D(latitude: self.latitude ?? 0, longitude: self.longitude ?? 0))
+        
+        
     }
 }

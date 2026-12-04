@@ -41,7 +41,7 @@ public struct ListingCreateEditScreen: View {
                 LazyVStack(spacing: 8) {
                     PublishPhotoItems()
                     PublishListingInfo(listing: $vm.listing, property: $vm.property)
-                    PublishCurrentAddress(listing: $vm.listing, property: $vm.property)
+                    PublishCurrentAddress(vm: vm)
                     PublishSharedServices(items: vm.services, onItemsChanged: { items in
                         vm.updateSharedServices(items: items)
                     })
@@ -88,8 +88,26 @@ public struct ListingCreateEditScreen: View {
             .scrollIndicators(.hidden)
             .screenSetup(config: ScreenConfig(title: title, subtitle: subtitle))
 
-            PublishButton( action: {vm.saveChanges(router: router)})
+            PublishButton(action: { vm.saveChanges(router: router) })
+                .disabled(vm.isSaving)
+                .opacity(vm.isSaving ? 0.6 : 1)
+                .overlay {
+                    if vm.isSaving {
+                        ProgressView()
+                    }
+                }
                 .padding(.vertical, 12)
+        }
+        .alert(
+            "Error",
+            isPresented: Binding(
+                get: { vm.errorMessage != nil },
+                set: { if !$0 { vm.errorMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(vm.errorMessage ?? "")
         }
     }
 }

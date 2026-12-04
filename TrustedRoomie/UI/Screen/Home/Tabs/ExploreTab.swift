@@ -20,18 +20,19 @@ import Observation
 @MainActor
 struct ExploreTab: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    @State private var viewModel = ExploreTabViewModel()
-    public init() { }
+    @StateObject private var vm = ExploreTabViewModel()
+   
 
     public var body: some View {
         
         VStack(spacing: 0) {
      
-                switch viewModel.activeView {
+                switch vm.activeView {
                 case .map:
                     MapView(
+                        vm: vm,
                         onListTap: {
-                            viewModel.setTab(.list)
+                            vm.setTab(.list)
                         },
                         onCardTap: {
                             router?.navigate(to: HomeRoute.ListingDetails())
@@ -43,7 +44,7 @@ struct ExploreTab: View {
                 case .list:
                     ExploreList(
                         onMapTap: {
-                            viewModel.setTab(.map)
+                            vm.setTab(.map)
                         },
                         onCardTap: {_ in
                             router?.navigate(to: HomeRoute.ListingDetails())

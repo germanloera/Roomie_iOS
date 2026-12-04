@@ -12,52 +12,50 @@ import SwiftUI
 public struct PublishCurrentAddress: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     
-    @Binding private var listing: Listing
-    @Binding private var property: Property
+    
+    @ObservedObject public var vm : ListingViewModel
 
-    public init(
-        listing: Binding<Listing>,
-        property: Binding<Property>
-    ) {
-        self._listing = listing
-        self._property = property
-    }
 
 
 
     public var body: some View {
-        BaseListingCardSection(label: "common.address") {
+        BaseListingCardSection(label: "common.address", rightItem: {
+            
+            PublishAdd(text: "Use current address", systemIcon: "location") {
+                vm.getLocationAddress()
+            }
+        }) {
             VStack(alignment: .leading, spacing: 10) {
                 InputWithLabel(
                     label: "common.address",
                     placeHolder: "6515 Yale St",
-                    text: $property.exactAddress
+                    text: $vm.property.exactAddress
                 )
 
                 InputWithLabel(
                     label: "common.address_2",
                     placeHolder: "Apt 123",
-                    text: $property.address2
+                    text: $vm.property.address2
                 )
 
                 InputWithLabel(
                     label: "City",
                     placeHolder: "Detroit",
-                    text: $property.city
+                    text: $vm.property.city
                 )
 
                 HStack(spacing: 12) {
                     InputWithLabel(
                         label: "State",
                         placeHolder: "MI",
-                        text: $property.state
+                        text: $vm.property.state
                     )
                     .frame(maxWidth: .infinity)
 
                     InputWithLabel(
                         label: "Zip",
                         placeHolder: "00000",
-                        text: $property.zip
+                        text: $vm.property.zip
                     )
                     .frame(maxWidth: .infinity)
                 }

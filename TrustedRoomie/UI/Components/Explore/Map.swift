@@ -16,17 +16,21 @@ import SwiftUI
 /// para ser activada en la siguiente fase de desarrollo de mapas iOS.
 public struct MapView: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @ObservedObject public var vm : ExploreTabViewModel
 
     @State private var selectedPlaceID: UUID?
     @State private var showCard = false
+    
 
     public var onListButtonTap: (() -> Void)?
     public var onCardTap: (() -> Void)?
 
     public init(
+        vm: ExploreTabViewModel,
         onListTap: (() -> Void)? = nil,
         onCardTap: (() -> Void)? = nil
     ) {
+        self.vm = vm
         self.onListButtonTap = onListTap
         self.onCardTap = onCardTap
     }
@@ -36,15 +40,20 @@ public struct MapView: View {
 
             let initialPosition = MapCameraPosition.region(
                 MKCoordinateRegion(
-                    center: CLLocationCoordinate2D(latitude: 18.511961, longitude: -88.3013719),
-                    span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
+                    center: CLLocationCoordinate2D(latitude: vm.location.currentLocation?.latitude ?? 0.0, longitude: vm.location.currentLocation?.longitude ?? 0.0),
+                    span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
                 ))
-            let place = Place(
-                name: "Chetuslovakia",
-                coordinate: CLLocationCoordinate2D(latitude: 18.5001, longitude: -88.2961))
+            
+      
 
             Map(initialPosition: initialPosition, selection: $selectedPlaceID) {
-                Marker(place.name, coordinate: place.coordinate).tag(place.id)
+                
+                ForEach(vm.properties, id: \.id){ item in
+                    let place = item.getMapPlace()
+                    Marker(place.name, coordinate: place.coordinate).tag(place.id)
+                }
+                
+                
             }
             .mapStyle(.standard(elevation: .flat))
             .mapControls {
@@ -120,11 +129,3 @@ public struct MapView: View {
     }
 }
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        Map()
-    }
-}

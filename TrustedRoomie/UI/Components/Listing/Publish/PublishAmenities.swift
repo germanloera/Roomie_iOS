@@ -22,13 +22,12 @@ public struct PublishAmenities: View {
             itemText: { $0.name },
             onAdd: {
                 vm.amenities.append(ListingAmenity())
-                vm.updateRules()},
+                },
             onUpdate: { index, _, newText in
                 vm.amenities[index].name = newText
-                vm.updateRules()},
+            },
             onRemove: { index, _ in
                 vm.amenities.remove(at: index)
-                vm.updateRules()
             }
         )
         
