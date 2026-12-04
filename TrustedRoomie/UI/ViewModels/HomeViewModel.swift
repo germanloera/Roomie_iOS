@@ -10,6 +10,7 @@ import Observation
 import SwiftUI
 import Combine
 
+
 @Observable
 @MainActor
 public final class HomeViewModel {
@@ -48,9 +49,10 @@ public final class HomeViewModel {
     
     public func setBottomBarIndex(_ index: Int) {
         self.bottomBarIndex = index
+       
     }
     
-    
+  
     
     
     

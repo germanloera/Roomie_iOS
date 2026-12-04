@@ -21,7 +21,7 @@ import Observation
 struct ExploreTab: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @State private var viewModel = ExploreTabViewModel()
-    public init() {}
+    public init() { }
 
     public var body: some View {
         

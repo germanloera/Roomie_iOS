@@ -8,6 +8,8 @@
 import Foundation
 import SwiftUI
 import Observation
+import MapKit
+
 
 @Observable
 @MainActor
@@ -18,7 +20,6 @@ final class ExploreTabViewModel {
     public func setTab(_ view: ExplorerView) {
         activeView = view
     }
-    
     
     
 }
