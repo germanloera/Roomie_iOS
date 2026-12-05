@@ -20,7 +20,9 @@ public struct MapView: View {
 
     @State private var selectedPlaceID: String?
     @State private var showCard = false
-
+    @State private var position: MapCameraPosition = .automatic
+    @State private var currentRegion: MKCoordinateRegion?
+    
     public var onListButtonTap: (() -> Void)?
     public var onCardTap: ((String) -> Void)?
 
@@ -33,16 +35,14 @@ public struct MapView: View {
     }
 
     public var body: some View {
+   
+    
         ZStack {
 
             Group {
-                let initialPosition = MapCameraPosition.region(
-                    MKCoordinateRegion(
-                        center: CLLocationCoordinate2D(latitude: vm.location.currentLocation?.latitude ?? 0.0, longitude: vm.location.currentLocation?.longitude ?? 0.0),
-                        span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
-                    ))
+              
                 
-                Map(initialPosition: initialPosition, selection: $selectedPlaceID) {
+                Map(position:  $position, selection: $selectedPlaceID) {
                     
                     ForEach(vm.properties, id: \.id){ item in
                         let place = item.getMapPlace()
@@ -57,15 +57,38 @@ public struct MapView: View {
                     MapScaleView()
                 }
                 .ignoresSafeArea()
+                .onMapCameraChange(frequency: .continuous) { context in
+                            currentRegion = context.region
+                        }
                 .onChange(of: selectedPlaceID) { oldValue, newValue in
                     
                     if newValue != nil {
                         vm.selectedListing = vm.properties.first(where: {$0.id == newValue}) ?? ListingWithProperty()
+                        let place = vm.selectedListing.getMapPlace()
+                        let span = currentRegion?.span ?? MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+                        let offset = span.latitudeDelta * 0.15
+                       
+                        let adjustedCenter = CLLocationCoordinate2D(
+                                        latitude: place.coordinate.latitude - offset,
+                                        longitude: place.coordinate.longitude
+                                    )
+                        
+                        
                         withAnimation(.easeIn(duration: 0.35)) {
                             showCard = true
                         }
+                        
+                        withAnimation(.easeInOut) {
+                            position = .region(MKCoordinateRegion(center: adjustedCenter, span: span))
+                            
+                            /*position = .camera(
+                                MapCamera(
+                                    centerCoordinate: vm.selectedListing.getMapPlace().coordinate,
+                                    distance: 1500 // Distancia/zoom en metros
+                                )
+                            )*/
+                        }
                     }
-                    
                 }
             }
             // =========================================================================
