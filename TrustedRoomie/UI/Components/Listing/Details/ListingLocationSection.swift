@@ -30,9 +30,10 @@ public struct ListingLocationSection: View {
                 center: CLLocationCoordinate2D(latitude: 18.511961, longitude: -88.3013719),
                 span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
             ))
-        let place = Place(
+       
+        /*let place = Place(
             name: "Chetuslovakia",
-            coordinate: CLLocationCoordinate2D(latitude: 18.5001, longitude: -88.2961))
+            coordinate: CLLocationCoordinate2D(latitude: 18.5001, longitude: -88.2961)) */
 
         VStack(alignment: .leading, spacing: 8) {
             Text(title.uppercased())
@@ -44,7 +45,7 @@ public struct ListingLocationSection: View {
             ZStack {
 
                 Map(initialPosition: initialPosition) {
-                    Marker(place.name, coordinate: place.coordinate).tag(place.id)
+               //     Marker(place.name, coordinate: place.coordinate).tag(place.id)
                 }
                 .mapStyle(.standard(elevation: .flat))
                 .frame(maxWidth: .infinity)

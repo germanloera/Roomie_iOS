@@ -18,16 +18,22 @@ public final class ExploreTabViewModel : ObservableObject{
    
      let location: LocationRepository
     private let repository: any SupabaseRepositoryProtocol
+    private let auth: any AuthRepository
     
     
     public var isLoading: Bool = false
     public var errorMessage: String?
-    public var properties : [Property] = []
+    public var properties : [ListingWithProperty] = []
+    public var showListingCard = false
+    public var selectedListing : ListingWithProperty = ListingWithProperty()
+    
     
     var activeView: ExplorerView = .map
     
     public init(  locationrepository : LocationRepository? = nil,
-                  supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,){
+                  supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
+                  authRepository: any AuthRepository = AuthRepositoryImpl.shared,){
+        self.auth = authRepository
         self.location = locationrepository ?? .shared
         self.repository = supabaseRepository
         
@@ -50,9 +56,11 @@ public final class ExploreTabViewModel : ObservableObject{
                 e(error)
             }
         }
-        
+    
         
     }
+
+    
     
     
     

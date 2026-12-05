@@ -16,11 +16,14 @@ public struct ListingDetailScreen: View {
 
     public var onBackTap: (() -> Void)?
     public var onContactTap: (() -> Void)?
+    public var selectedId = ""
 
     public init(
+        id: String,
         onBackTap: (() -> Void)? = nil,
         onContactTap: (() -> Void)? = nil
     ) {
+        self.selectedId = id
         self.onBackTap = onBackTap
         self.onContactTap = onContactTap
     }
@@ -123,9 +126,4 @@ public struct ContactButton: View {
     }
 }
 
-#Preview {
-    NavigationStack {
-        ListingDetailScreen()
-    }
-    .environment(NavigationRouter())
-}
+

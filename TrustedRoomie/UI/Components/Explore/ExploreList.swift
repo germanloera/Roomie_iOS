@@ -11,26 +11,17 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `ExploreList` de Jetpack Compose (`ui.components.explore`).
 public struct ExploreList: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @EnvironmentObject public var vm : ExploreTabViewModel
+    @State public var startup : StartupViewModel =  StartupViewModel()
 
-    public var items: [ListingCardItem]
+ 
     public var onMapTap: (() -> Void)?
-    public var onCardTap: ((ListingCardItem) -> Void)?
+    public var onCardTap: ((String) -> Void)?
 
     public init(
-        items: [ListingCardItem]? = nil,
         onMapTap: (() -> Void)? = nil,
-        onCardTap: ((ListingCardItem) -> Void)? = nil
+        onCardTap: ((String) -> Void)? = nil
     ) {
-        self.items = items ?? (0..<10).map { _ in
-            ListingCardItem(
-                title: "Cuarto luminoso en la Roma Norte",
-                location: "Roma Norte, CDMX",
-                price: "$6,500",
-                roommateCount: "4 roomies",
-                description: "12 m2, baño propio",
-                photoName: "listing_placeholder_large"
-            )
-        }
         self.onMapTap = onMapTap
         self.onCardTap = onCardTap
     }
@@ -45,7 +36,7 @@ public struct ExploreList: View {
 
             // Cabecera: Conteo de habitaciones y botón para ver mapa
             HStack(alignment: .center) {
-                Text("explore.rooms_in_area \(items.count)")
+                Text("explore.rooms_in_area \(vm.properties.count)")
                     .font(.dmSans(.extraBold, size: 13))
                     .tracking(0.65)
                     .lineSpacing(19.5 - 13)
@@ -66,25 +57,41 @@ public struct ExploreList: View {
             // Lista desplazable con banner de inicio de sesión y tarjetas de habitaciones
             ScrollView {
                 LazyVStack(spacing: 10) {
-                    // Opción de inicio de sesión
-                    SettingOptionItem(
-                        title: "explore.login_banner_title",
-                        subtitle: "explore.login_banner_subtitle",
-                        iconName: "lock_white",
-                        titleColor: Color.roomie.ink,
-                        iconBackground: Color.roomie.pine,
-                        iconTint: Color.roomie.pineContainer,
-                        rightIcon: Image("outline_chevron_right_24")
-                    ) {
-                        router?.navigate(to:  OnboardingRoute.Login)
+                    
+                    if startup.userRole == .new {
+                        // Opción de inicio de sesión
+                        
+                        SettingOptionItem(
+                            title: "explore.login_banner_title",
+                            subtitle: "explore.login_banner_subtitle",
+                            iconName: "lock_white",
+                            titleColor: Color.roomie.ink,
+                            iconBackground: Color.roomie.pine,
+                            iconTint: Color.roomie.pineContainer,
+                            rightIcon: Image("outline_chevron_right_24")
+                        ) {
+                            router?.navigate(to:  OnboardingRoute.Login)
+                        }
                     }
-
                     // Lista de tarjetas de publicaciones
-                    ForEach(items) { item in
-                        MapListingCard(item: item) {
+                    ForEach(vm.properties) { item in
+                        MapListingCard(item:
+                        
+                                         ListingCardItem(
+                                            title: item.name.orEmpty,
+                                            location: item.zone.orEmpty,
+                                            price: "\(item.price.orZero)",
+                                            roommateCount: "\(item.roomsCount.orZero)",
+                                            description: item.description.orEmpty,
+                                            photoName: item.coverPhotoUrl.orDefaul("listing_placeholder_large")
+                                        )
+                        
+                        
+                        
+                        ) {
                             if let onCardTap {
-                                onCardTap(item)
-                            } 
+                                onCardTap(item.id.orEmpty)
+                            }
                         }
                     }
                 }

@@ -30,12 +30,11 @@ struct ExploreTab: View {
                 switch vm.activeView {
                 case .map:
                     MapView(
-                        vm: vm,
                         onListTap: {
                             vm.setTab(.list)
                         },
-                        onCardTap: {
-                            router?.navigate(to: HomeRoute.ListingDetails())
+                        onCardTap: { id in
+                            router?.navigate(to: HomeRoute.ListingDetails(id: id))
                         
                         }
                         
@@ -46,8 +45,8 @@ struct ExploreTab: View {
                         onMapTap: {
                             vm.setTab(.map)
                         },
-                        onCardTap: {_ in
-                            router?.navigate(to: HomeRoute.ListingDetails())
+                        onCardTap: {id in
+                            router?.navigate(to: HomeRoute.ListingDetails(id: id))
                         }
                     )
             
@@ -56,6 +55,8 @@ struct ExploreTab: View {
             
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .environmentObject(vm)
+       
     }
 }
 

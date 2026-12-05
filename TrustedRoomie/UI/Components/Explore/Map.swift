@@ -16,21 +16,18 @@ import SwiftUI
 /// para ser activada en la siguiente fase de desarrollo de mapas iOS.
 public struct MapView: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    @ObservedObject public var vm : ExploreTabViewModel
+    @EnvironmentObject public var vm : ExploreTabViewModel
 
-    @State private var selectedPlaceID: UUID?
+    @State private var selectedPlaceID: String?
     @State private var showCard = false
-    
 
     public var onListButtonTap: (() -> Void)?
-    public var onCardTap: (() -> Void)?
+    public var onCardTap: ((String) -> Void)?
 
     public init(
-        vm: ExploreTabViewModel,
         onListTap: (() -> Void)? = nil,
-        onCardTap: (() -> Void)? = nil
+        onCardTap: ((String) -> Void)? = nil
     ) {
-        self.vm = vm
         self.onListButtonTap = onListTap
         self.onCardTap = onCardTap
     }
@@ -38,44 +35,42 @@ public struct MapView: View {
     public var body: some View {
         ZStack {
 
-            let initialPosition = MapCameraPosition.region(
-                MKCoordinateRegion(
-                    center: CLLocationCoordinate2D(latitude: vm.location.currentLocation?.latitude ?? 0.0, longitude: vm.location.currentLocation?.longitude ?? 0.0),
-                    span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
-                ))
-            
-      
-
-            Map(initialPosition: initialPosition, selection: $selectedPlaceID) {
+            Group {
+                let initialPosition = MapCameraPosition.region(
+                    MKCoordinateRegion(
+                        center: CLLocationCoordinate2D(latitude: vm.location.currentLocation?.latitude ?? 0.0, longitude: vm.location.currentLocation?.longitude ?? 0.0),
+                        span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+                    ))
                 
-                ForEach(vm.properties, id: \.id){ item in
-                    let place = item.getMapPlace()
-                    Marker(place.name, coordinate: place.coordinate).tag(place.id)
+                Map(initialPosition: initialPosition, selection: $selectedPlaceID) {
+                    
+                    ForEach(vm.properties, id: \.id){ item in
+                        let place = item.getMapPlace()
+                        Marker(place.title, coordinate: place.coordinate).tag(place.id)
+                    }
+                    
+                    
                 }
-                
-                
-            }
-            .mapStyle(.standard(elevation: .flat))
-            .mapControls {
-                MapCompass()
-                MapScaleView()
-            }
-            .ignoresSafeArea()
-            .onChange(of: selectedPlaceID) { oldValue, newValue in
-
-                if newValue != nil {
-                    withAnimation(.easeIn(duration: 0.35)) {
-                        showCard = true
+                .mapStyle(.standard(elevation: .flat))
+                .mapControls {
+                    MapCompass()
+                    MapScaleView()
+                }
+                .ignoresSafeArea()
+                .onChange(of: selectedPlaceID) { oldValue, newValue in
+                    
+                    if newValue != nil {
+                        vm.selectedListing = vm.properties.first(where: {$0.id == newValue}) ?? ListingWithProperty()
+                        withAnimation(.easeIn(duration: 0.35)) {
+                            showCard = true
+                        }
                     }
-                } else if oldValue != nil {
-                    withAnimation(.easeOut(duration: 0.35)) {
-                        showCard = false
-                    }
+                    
                 }
             }
-
             // =========================================================================
             // Capa de Controles y Tarjeta superpuesta (ConstraintLayout en Compose)
+            
             VStack(spacing: 0) {
 
                 // Chips de filtro y cambio a vista de lista
@@ -102,18 +97,19 @@ public struct MapView: View {
                 Spacer()
 
                 if showCard {
+                    let selected  = vm.selectedListing
                     MapListingCard(
                         item: ListingCardItem(
-                            title: "Cuarto luminoso en la Roma Norte",
-                            location: "Roma Norte, CDMX",
-                            price: "$6,500",
-                            roommateCount: "4 roomies",
-                            description: "12 m2, baño propio",
-                            photoName: "listing_placeholder_large"
+                            title: selected.name.orEmpty,
+                            location: selected.zone.orEmpty,
+                            price: "\(selected.price.orZero)",
+                            roommateCount: "\(selected.roomsCount.orZero)",
+                            description: selected.description.orEmpty,
+                            photoName: selected.coverPhotoUrl.orDefaul("listing_placeholder_large")
                         )
                     ) {
                         if let onCardTap {
-                            onCardTap()
+                            onCardTap(selected.id.orEmpty)
                         }
                     }
                     .padding(.horizontal, 10)

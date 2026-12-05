@@ -26,7 +26,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func saveNearbyPlaces(places: [ListingNearbyPlace]) async throws
     func saveAmenities(amenities: [ListingAmenity]) async throws
     
-    func getNearbyProperties() async throws -> [Property]
+    func getNearbyProperties() async throws -> [ListingWithProperty]
     //func savePhotos(photos: [ListingPhoto])
 }
 

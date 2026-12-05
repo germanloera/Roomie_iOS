@@ -8,8 +8,8 @@
 import Foundation
 import MapKit
 
-struct Place: Identifiable {
-    let id = UUID()
-    let name: String
+struct PlacePin: Identifiable {
+    let id: String // Your custom ID
+    let title: String
     let coordinate: CLLocationCoordinate2D
 }

@@ -89,7 +89,7 @@ public struct SendInvite: View {
                     if let onListingTap {
                         onListingTap()
                     } else {
-                        router?.navigate(to: HomeRoute.ListingDetails(title: listingItem.title))
+                       // router?.navigate(to: HomeRoute.ListingDetails(title: listingItem.title))
 
                     }
                 }

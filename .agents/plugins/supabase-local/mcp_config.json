@@ -1,0 +1,7 @@
+{
+    "mcpServers": {
+        "supabase": {
+            "serverUrl": "http://192.168.86.200:8000/mcp?features=docs%2Cdatabase%2Cdebugging%2Cdevelopment"
+        }
+    }
+}

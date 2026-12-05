@@ -9,13 +9,13 @@ import Foundation
 
 public extension SupabaseRepository {
     
-    func getNearbyProperties() async throws -> [Property]{
+    func getNearbyProperties() async throws -> [ListingWithProperty]{
       
             let client = await provider.awaitClient()
 
-            let properties: [Property] =
+            let properties: [ListingWithProperty] =
             try await client
-                .from("properties")
+                .from("listings_with_properties")
                 .select()
                // .eq("user_id", value: userId)
                 .execute()
