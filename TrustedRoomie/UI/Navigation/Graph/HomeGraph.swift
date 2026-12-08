@@ -2,7 +2,7 @@ import SwiftUI
 
 public enum HomeRoute: Hashable, Identifiable {
     case Home(title: String = "")
-    case ListingDetails(id: String = "")
+    case ListingDetails(id: String = "", listing: ListingWithProperty)
     case Messages(title: String = "Andres Vela", subtitle: String = "Habitacion con terraza")
     case ProfilePublishPlace(title: String = "Publicar anuncio", subtitle: String = "Los cambios se reflejan al momento")
     case LeaveRequest(title: String = "Solicitar salida")
@@ -40,8 +40,8 @@ public extension View {
             switch route {
             case .Home:
                 HomeScreen()//.bg() 
-            case .ListingDetails(let id):
-                ListingDetailScreen(id: id)
+            case .ListingDetails(let id, let listing):
+                ListingDetailScreen(id: id, listing: listing)
             case .Messages(let title, let subtitle):
                 MessageScreen().screenSetup(config: ScreenConfig(title: title, subtitle: subtitle))
             case .ProfilePublishPlace(let title, let subtitle):

@@ -7,19 +7,19 @@
 
 import SwiftUI
 import MapKit
+import Combine
 
 public struct ListingLocationSection: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
-    public var title: String
-    public var visibleZone: String
+    @ObservedObject private var vm = ListingViewModel()
+    public var  listing: ListingWithProperty
 
     public init(
-        title: String = "Ubicación",
-        visibleZone: String = "Roma Norte, CDMX"
+        vm :ListingViewModel,
+        listing: ListingWithProperty
     ) {
-        self.title = title
-        self.visibleZone = visibleZone
+        self.vm = vm
+        self.listing = listing
     }
 
     public var body: some View {
@@ -27,16 +27,14 @@ public struct ListingLocationSection: View {
 
         let initialPosition = MapCameraPosition.region(
             MKCoordinateRegion(
-                center: CLLocationCoordinate2D(latitude: 18.511961, longitude: -88.3013719),
+                center: CLLocationCoordinate2D(latitude: self.listing.latitude.orZero, longitude: self.listing.longitude.orZero),
                 span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
             ))
        
-        /*let place = Place(
-            name: "Chetuslovakia",
-            coordinate: CLLocationCoordinate2D(latitude: 18.5001, longitude: -88.2961)) */
+        let place = self.listing.getMapPlace()
 
         VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
+            Text(listing.name.orEmpty.uppercased())
                 .font(.dmSans(.extraBold, size: 13))
                 .lineSpacing(19.5 - 13)
                 .kerning(0.65)
@@ -44,8 +42,8 @@ public struct ListingLocationSection: View {
 
             ZStack {
 
-                Map(initialPosition: initialPosition) {
-               //     Marker(place.name, coordinate: place.coordinate).tag(place.id)
+                Map(initialPosition: initialPosition, interactionModes: []) {
+                  Marker(place.title, coordinate: place.coordinate).tag(place.id)
                 }
                 .mapStyle(.standard(elevation: .flat))
                 .frame(maxWidth: .infinity)
@@ -57,7 +55,7 @@ public struct ListingLocationSection: View {
             .frame(height: 112)
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
 
-            LocationInfoMessage(visibleZone: visibleZone)
+            LocationInfoMessage(visibleZone: listing.zone.orEmpty)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -103,14 +101,4 @@ public struct LocationInfoMessage: View {
     }
 }
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
 
-        VStack(spacing: 20) {
-            ListingLocationSection()
-        }
-        .padding()
-    }
-}

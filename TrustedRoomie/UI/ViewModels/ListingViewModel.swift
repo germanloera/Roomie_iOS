@@ -43,6 +43,173 @@ public final class ListingViewModel : ObservableObject{
         self.getUser()
     }
     
+    public func getUser() {
+        Task{
+            do {
+                let user = try await repository.getCurrentUserData()
+                self.user = user
+            } catch {
+                e( error)
+                
+                
+            }
+        }
+    }
+    
+    public func getLocationAddress(){
+        Task{
+            do{
+                try await  location.updateLocation()
+                if let current = location.currentLocation{
+                    self.property.latitude = current.latitude
+                    self.property.longitude = current.latitude
+                    let clLocation = CLLocation(latitude: current.latitude, longitude: current.longitude)
+                    
+                    
+                    if let request = MKReverseGeocodingRequest(location:  clLocation){
+                        let addr = try await request.mapItems
+                        
+                        guard let item = addr.first else { return }
+                        /*  // Dirección ya formateada
+                         print("Completa: \(item.address?.fullAddress ?? "-")")
+                         print("Corta: \(item.address?.shortAddress ?? "-")")
+                         
+                         // Ciudad y región
+                         let rep = item.addressRepresentations
+                         print("Ciudad: \(rep?.cityName ?? "-")")
+                         print("Ciudad con contexto: \(rep?.cityWithContext ?? "-")")
+                         print("Región/país: \(rep?.regionName ?? "-")")
+                         
+                         // Componentes individuales (calle, número, estado, CP...)
+                         let p = item.placemark   // MKPlacemark, hereda de CLPlacemark
+                         print("Calle: \(p.thoroughfare ?? "-")")
+                         print("Número: \(p.subThoroughfare ?? "-")")
+                         print("Colonia: \(p.subLocality ?? "-")")
+                         print("Ciudad: \(p.locality ?? "-")")
+                         print("Estado: \(p.administrativeArea ?? "-")")
+                         print("CP: \(p.postalCode ?? "-")")
+                         print("País: \(p.country ?? "-")")*/
+                        
+                        let p = item.placemark
+                        property.exactAddress = "\(p.thoroughfare ?? "") \(p.subThoroughfare ?? "" )"
+                        property.zone = p.subLocality ?? ""
+                        property.zip = p.postalCode ?? ""
+                        property.city = p.locality ?? ""
+                        property.state = p.administrativeArea ?? ""
+                        
+                        
+                    }
+                    
+                    
+                }
+            }catch{
+                e("getLocation Error")
+                e(error)
+            }
+        }
+        
+        
+    }
+    
+    func updateSharedServices(items: [ListingSharedService]){
+        
+        self.services = items
+        i(items)
+        
+    }
+    
+    func getCoordinates() async throws -> CLLocationCoordinate2D {
+        let addressComponents = [
+            property.exactAddress,
+            property.city,
+            property.state
+        ]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        
+        guard !addressComponents.isEmpty else {
+            throw LocationError.emptyAddress
+        }
+        
+        let countryCode = property.countryCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fullAddress = (countryCode.isEmpty ? addressComponents : addressComponents + [countryCode])
+            .joined(separator: ", ")
+        
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = fullAddress
+        
+        let response = try await MKLocalSearch(request: request).start()
+        
+        guard let coordinate = response.mapItems.first?.location.coordinate else {
+            throw LocationError.geocodingFailed("No se encontraron coordenadas para la dirección proporcionada.")
+        }
+        
+        return coordinate
+    }
+}
+
+/// MARK: - Load Listing info
+public extension ListingViewModel{
+    
+    /// MARK: - Load Listing info
+    func getSharedServices(id: String) async {
+        do {
+            let services = try await repository.getSharedServices(id: id)
+            self.services = services
+        } catch {
+            e(error)
+        }
+        
+    }
+    
+    func getAmenities(id: String) async {
+        
+        do {
+            let amenities = try await repository.getAmenities(id: id)
+            self.amenities = amenities
+        } catch {
+            e(error)
+        }
+        
+    }
+    
+    func getNearbyPlaces(id: String) async {
+        
+        do {
+            let places = try await repository.getNearbyPlaces(id: id)
+            self.places = places
+        } catch {
+            e(error)
+        }
+    }
+    
+    func getRules(id: String)  async {
+        
+        do {
+            let rules = try await repository.getRules(id: id)
+            self.rules = rules
+        } catch {
+            e(error)
+        }
+        
+    }
+    
+    func loadListingInfo(id: String){
+        Task{
+            await getSharedServices(id: id)
+            await getAmenities(id: id)
+            await getNearbyPlaces(id: id)
+            await getRules(id: id)
+            i("")
+        }
+    }
+    
+}
+
+/// MARK: - Save Listing Info
+public extension ListingViewModel{
+    
+    
     func saveChanges(router: NavigationRouter?) {
         guard !isSaving else { return }
         
@@ -150,110 +317,8 @@ public final class ListingViewModel : ObservableObject{
         
     }
     
-    public func getUser() {
-        Task{
-            do {
-                let user = try await repository.getCurrentUserData()
-                self.user = user
-            } catch {
-                e( error)
-                
-                
-            }
-        }
-    }
     
-    public func getLocationAddress(){
-        Task{
-            do{
-                try await  location.updateLocation()
-                if let current = location.currentLocation{
-                    self.property.latitude = current.latitude
-                    self.property.longitude = current.latitude
-                    let clLocation = CLLocation(latitude: current.latitude, longitude: current.longitude)
-               
-                    
-                    if let request = MKReverseGeocodingRequest(location:  clLocation){
-                        let addr = try await request.mapItems
-                    
-                        guard let item = addr.first else { return }
-                     /*  // Dirección ya formateada
-                                print("Completa: \(item.address?.fullAddress ?? "-")")
-                                print("Corta: \(item.address?.shortAddress ?? "-")")
-
-                                // Ciudad y región
-                                let rep = item.addressRepresentations
-                                print("Ciudad: \(rep?.cityName ?? "-")")
-                                print("Ciudad con contexto: \(rep?.cityWithContext ?? "-")")
-                                print("Región/país: \(rep?.regionName ?? "-")")
-
-                                // Componentes individuales (calle, número, estado, CP...)
-                                let p = item.placemark   // MKPlacemark, hereda de CLPlacemark
-                                print("Calle: \(p.thoroughfare ?? "-")")
-                                print("Número: \(p.subThoroughfare ?? "-")")
-                                print("Colonia: \(p.subLocality ?? "-")")
-                                print("Ciudad: \(p.locality ?? "-")")
-                                print("Estado: \(p.administrativeArea ?? "-")")
-                                print("CP: \(p.postalCode ?? "-")")
-                                print("País: \(p.country ?? "-")")*/
-                        
-                        let p = item.placemark
-                        property.exactAddress = "\(p.thoroughfare ?? "") \(p.subThoroughfare ?? "" )"
-                        property.zone = p.subLocality ?? ""
-                        property.zip = p.postalCode ?? ""
-                        property.city = p.locality ?? ""
-                        property.state = p.administrativeArea ?? ""
-                
-                        
-                    }
-                    
-                    
-                }
-            }catch{
-                e("getLocation Error")
-                e(error)
-            }
-        }
-        
-        
-    }
     
-    func updateSharedServices(items: [ListingSharedService]){
-        
-        self.services = items
-        i(items)
-        
-    }
-  
-    
-    func getCoordinates() async throws -> CLLocationCoordinate2D {
-        let addressComponents = [
-            property.exactAddress,
-            property.city,
-            property.state
-        ]
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-        
-        guard !addressComponents.isEmpty else {
-            throw LocationError.emptyAddress
-        }
-        
-        let countryCode = property.countryCode.trimmingCharacters(in: .whitespacesAndNewlines)
-        let fullAddress = (countryCode.isEmpty ? addressComponents : addressComponents + [countryCode])
-            .joined(separator: ", ")
-        
-        let request = MKLocalSearch.Request()
-        request.naturalLanguageQuery = fullAddress
-        
-        let response = try await MKLocalSearch(request: request).start()
-        
-        guard let coordinate = response.mapItems.first?.location.coordinate else {
-            throw LocationError.geocodingFailed("No se encontraron coordenadas para la dirección proporcionada.")
-        }
-        
-        return coordinate
-    }
     
     
 }

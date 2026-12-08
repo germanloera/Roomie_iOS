@@ -13,17 +13,21 @@ import Observation
 @MainActor
 public struct ListingDetailScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @StateObject private var vm = ListingViewModel()
 
     public var onBackTap: (() -> Void)?
     public var onContactTap: (() -> Void)?
     public var selectedId = ""
+    public var  listing: ListingWithProperty
 
     public init(
         id: String,
+        listing: ListingWithProperty,
         onBackTap: (() -> Void)? = nil,
         onContactTap: (() -> Void)? = nil
     ) {
         self.selectedId = id
+        self.listing = listing
         self.onBackTap = onBackTap
         self.onContactTap = onContactTap
     }
@@ -33,23 +37,36 @@ public struct ListingDetailScreen: View {
             ScrollView {
                 LazyVStack(spacing: 8) {
                     ListingPhotoSection()
-                    ListingInfoSection()
+                    ListingInfoSection(status: listing.status?.rawValue.uppercased() ?? "-",
+                                       rating : 0.0,
+                                       title :self.listing.name.orEmpty,
+                                       locationDetails : self.listing.description.orEmpty,
+                                       vm: vm)
                     ListingGreenCard()
-                    ListingLocationSection()
+                    ListingLocationSection(vm: vm, listing: listing)
                     ListingMonthlyPaymentCard()
-                    ListingRulesCard()
-                    ListingAmenitiesCard()
-                    ListingClosePlacesCard()
+                    ListingRulesCard(vm: vm)
+                    ListingAmenitiesCard(vm: vm)
+                    ListingClosePlacesCard(vm: vm)
                     ListingPlaceReviews()
                 }
                 .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
-
+            .header(title: listing.name) {
+                
+            }
             ContactButton(onContactTap: onContactTap)
+        }
+        .task(id: selectedId) {
+            vm.loadListingInfo(id: selectedId)
         }
     }
 }
+// qemu+ssh://ger@192.168.86.30/system
+// qemu+ssh://ger@192.168.86.202/system
+
+
 
 /// Barra inferior con botón de contacto e información de autenticación.
 /// Equivalente en SwiftUI al composable `ContactButton` de Jetpack Compose (`ui.screen.listing`).

@@ -11,6 +11,7 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `ListingInfoSection` de Jetpack Compose (`ui.components.listing.details`).
 public struct ListingInfoSection: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @ObservedObject public var vm : ListingViewModel
 
     public var status: String
     public var rating: Float
@@ -23,12 +24,14 @@ public struct ListingInfoSection: View {
         rating: Float = 4.5,
         title: String = "Cuarto luminoso en la Roma Norte",
         locationDetails: String = "Roma Norte, CDMX · 14 m2, baño compartido",
+        vm : ListingViewModel,
         onRatingChanged: ((Float) -> Void)? = nil
     ) {
         self.status = status
         self.rating = rating
         self.title = title
         self.locationDetails = locationDetails
+        self.vm = vm
         self.onRatingChanged = onRatingChanged
     }
 
@@ -68,17 +71,5 @@ public struct ListingInfoSection: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack(spacing: 20) {
-            ListingInfoSection()
-        }
-        .padding()
     }
 }

@@ -34,7 +34,7 @@ struct ExploreTab: View {
                             vm.setTab(.list)
                         },
                         onCardTap: { id in
-                            router?.navigate(to: HomeRoute.ListingDetails(id: id))
+                            router?.navigate(to: HomeRoute.ListingDetails(id: id, listing: vm.selectedListing))
                         
                         }
                         
@@ -46,7 +46,7 @@ struct ExploreTab: View {
                             vm.setTab(.map)
                         },
                         onCardTap: {id in
-                            router?.navigate(to: HomeRoute.ListingDetails(id: id))
+                            router?.navigate(to: HomeRoute.ListingDetails(id: id, listing: vm.selectedListing))
                         }
                     )
             

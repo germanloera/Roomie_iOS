@@ -11,30 +11,29 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `ListingClosePlacesCard` de Jetpack Compose (`ui.components.listing.details`).
 public struct ListingClosePlacesCard: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @ObservedObject private var vm = ListingViewModel()
 
     public var label: String
-    public var places: [String]
 
-    public static let defaultPlaces: [String] = [
-        "Cocina equipada",
-        "Lavadora",
-        "Terraza común",
-        "Bicicletero"
-    ]
 
     public init(
-        label: String = "Amenidades",
-        places: [String] = defaultPlaces
+        vm:ListingViewModel ,
+        label: String = "Lugares cercanos",
+     
     ) {
+        self.vm = vm
         self.label = label
-        self.places = places
     }
 
     public var body: some View {
-        BaseListingCardSection(label: label) {
-            VStack(spacing: 0) {
-                ForEach(Array(places.enumerated()), id: \.offset) { _, place in
-                    ListingPlaceItem(item: place)
+        if vm.places.isEmpty {
+            EmptyView()
+        }else {
+            BaseListingCardSection(label: label) {
+                VStack(spacing: 0) {
+                    ForEach(Array(vm.places.enumerated()), id: \.offset) { _, place in
+                        ListingPlaceItem(item: place.placeDescription)
+                    }
                 }
             }
         }
@@ -73,20 +72,5 @@ public struct ListingPlaceItem: View {
             .padding(.vertical, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-public typealias ListingClosePlacesCardSeccion = ListingClosePlacesCard
-public typealias ListingClosePlacesCardSection = ListingClosePlacesCard
-
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack(spacing: 16) {
-            ListingClosePlacesCard()
-        }
-        .padding()
     }
 }

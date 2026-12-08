@@ -65,7 +65,7 @@ public struct ManageListingScreen: View {
                         if let onListingTap {
                             onListingTap()
                         } else {
-                            router?.navigate(to: HomeRoute.ListingDetails())
+                           // router?.navigate(to: HomeRoute.ListingDetails())
                           
                         }
                     }

@@ -11,47 +11,33 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `ListingAmenitiesCard` de Jetpack Compose (`ui.components.listing.details`).
 public struct ListingAmenitiesCard: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @ObservedObject private var vm = ListingViewModel()
 
     public var label: String
-    public var amenities: [String]
-
-    public static let defaultAmenities: [String] = [
-        "Cocina equipada",
-        "Lavadora",
-        "Terraza común",
-        "Bicicletero"
-    ]
-
+  
     public init(
-        label: String = "Amenidades",
-        amenities: [String] = defaultAmenities
+        vm :ListingViewModel,
+        label: String = "Amenidades"
     ) {
+        self.vm = vm
         self.label = label
-        self.amenities = amenities
     }
 
     public var body: some View {
-        BaseListingCardSection(label: label) {
-            VStack(spacing: 0) {
-                ForEach(Array(amenities.enumerated()), id: \.offset) { _, item in
-                    ListingRuleItem(item: item)
+        if vm.amenities.isEmpty {
+            EmptyView()
+        }else{
+            
+            BaseListingCardSection(label: label) {
+                VStack(spacing: 0) {
+                    ForEach(Array(vm.amenities.enumerated()), id: \.offset) { _, item in
+                        ListingRuleItem(item: item.name)
+                    }
                 }
             }
         }
     }
 }
 
-public typealias ListingAmenitiesCardSeccion = ListingAmenitiesCard
-public typealias ListingAmenitiesCardSection = ListingAmenitiesCard
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
 
-        VStack(spacing: 16) {
-            ListingAmenitiesCard()
-        }
-        .padding()
-    }
-}

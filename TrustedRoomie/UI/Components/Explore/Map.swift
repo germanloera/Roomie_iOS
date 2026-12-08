@@ -81,12 +81,7 @@ public struct MapView: View {
                         withAnimation(.easeInOut) {
                             position = .region(MKCoordinateRegion(center: adjustedCenter, span: span))
                             
-                            /*position = .camera(
-                                MapCamera(
-                                    centerCoordinate: vm.selectedListing.getMapPlace().coordinate,
-                                    distance: 1500 // Distancia/zoom en metros
-                                )
-                            )*/
+                          
                         }
                     }
                 }

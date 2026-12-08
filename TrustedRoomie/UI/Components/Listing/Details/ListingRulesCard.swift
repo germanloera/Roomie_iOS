@@ -11,30 +11,28 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `ListingRulesCard` de Jetpack Compose (`ui.components.listing.details`).
 public struct ListingRulesCard: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @ObservedObject private var vm = ListingViewModel()
 
     public var label: String
-    public var rules: [String]
-
-    public static let defaultRules: [String] = [
-        "Sin fiestas después de las 11 pm",
-        "Limpieza semanal por turnos",
-        "No fumar dentro",
-        "Visitas avisadas en el grupo"
-    ]
+  
 
     public init(
+        vm :ListingViewModel,
         label: String = "Reglas del lugar",
-        rules: [String] = defaultRules
     ) {
+        self.vm = vm
         self.label = label
-        self.rules = rules
     }
 
     public var body: some View {
-        BaseListingCardSection(label: label) {
-            VStack(spacing: 0) {
-                ForEach(Array(rules.enumerated()), id: \.offset) { _, rule in
-                    ListingRuleItem(item: rule)
+        if vm.rules.isEmpty {
+            EmptyView()
+        }else{
+            BaseListingCardSection(label: label) {
+                VStack(spacing: 0) {
+                    ForEach(Array(vm.rules.enumerated()), id: \.offset) { _, rule in
+                        ListingRuleItem(item: rule.ruleText)
+                    }
                 }
             }
         }
@@ -79,14 +77,3 @@ public struct ListingRuleItem: View {
 public typealias ListingRulesCardSeccion = ListingRulesCard
 public typealias ListingRulesCardSection = ListingRulesCard
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack(spacing: 16) {
-            ListingRulesCard()
-        }
-        .padding()
-    }
-}
