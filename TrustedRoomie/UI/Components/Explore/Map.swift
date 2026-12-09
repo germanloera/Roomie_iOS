@@ -53,7 +53,7 @@ public struct MapView: View {
                 }
                 .mapStyle(.standard(elevation: .flat))
                 .mapControls {
-                    MapCompass()
+                    MapUserLocationButton()
                     MapScaleView()
                 }
                 .ignoresSafeArea()

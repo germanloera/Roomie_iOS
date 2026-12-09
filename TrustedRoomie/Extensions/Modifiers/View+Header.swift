@@ -63,27 +63,6 @@ extension View {
     }
 
     @ViewBuilder
-    public func notificationsTabModifier(config: ScreenConfig, tab: TabEnum, router: NavigationRouter) -> some View {
-        self.navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    TopBarCenter(title: "Notificaciones")
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        
-                    } label: {
-                        Text("notifications.mark_all_read")
-                            .font(.dmSans(.semiBold, size: 12))
-                            .foregroundStyle(Color.roomie.pine)
-                            .multilineTextAlignment(.center)
-                    }
-                    .buttonStyle(.plain)
-                }.hideBackgroundIfAvailable()
-            }
-    }
-
-    @ViewBuilder
     public func profileTabModifier(config: ScreenConfig, tab: TabEnum, router: NavigationRouter) -> some View {
         self.navigationBarTitleDisplayMode(.inline)
             .toolbar {

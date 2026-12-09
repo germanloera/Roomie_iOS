@@ -13,6 +13,7 @@ import SwiftUI
 public struct NotificationsScreen: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @StateObject private var vm = NotificationsViewModel()
 
     @State private var pushNotificationsEnabled: Bool = false
     @State private var emailNotificationsEnabled: Bool = false

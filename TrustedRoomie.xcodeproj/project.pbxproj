@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		000000000000000200000021 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000011 /* Supabase */; };
 		000000000000000200000022 /* FlagsmithClient in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000012 /* FlagsmithClient */; };
+		4AEFFBB330BA7A84004D22E9 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 4AEFFBB230BA7A84004D22E9 /* Lottie */; };
 		4AEFFBBC30BA7A83004D22E9 /* Orchard in Frameworks */ = {isa = PBXBuildFile; productRef = 4AEFFBBB30BA7A83004D22E9 /* Orchard */; };
 /* End PBXBuildFile section */
 
@@ -41,6 +42,7 @@
 		000000000000000130000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				4AEFFBB330BA7A84004D22E9 /* Lottie in Frameworks */,
 				4AEFFBBC30BA7A83004D22E9 /* Orchard in Frameworks */,
 				000000000000000200000021 /* Supabase in Frameworks */,
 				000000000000000200000022 /* FlagsmithClient in Frameworks */,
@@ -86,6 +88,7 @@
 				000000000000000200000011 /* Supabase */,
 				000000000000000200000012 /* FlagsmithClient */,
 				4AEFFBBB30BA7A83004D22E9 /* Orchard */,
+				4AEFFBB230BA7A84004D22E9 /* Lottie */,
 			);
 			productName = MyApp;
 			productReference = 000000000000000000000120 /* TrustedRoomie.app */;
@@ -120,6 +123,7 @@
 				000000000000000200000001 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 				000000000000000200000002 /* XCRemoteSwiftPackageReference "flagsmith-ios-client" */,
 				4AEFFBBA30BA7A83004D22E9 /* XCRemoteSwiftPackageReference "Orchard" */,
+				4AEFFBB130BA7A84004D22E9 /* XCRemoteSwiftPackageReference "lottie-spm" */,
 			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
@@ -430,6 +434,14 @@
 				minimumVersion = 3.0.0;
 			};
 		};
+		4AEFFBB130BA7A84004D22E9 /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-spm.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.6.0;
+			};
+		};
 		4AEFFBBA30BA7A83004D22E9 /* XCRemoteSwiftPackageReference "Orchard" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/kibotu/Orchard";
@@ -450,6 +462,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000200000002 /* XCRemoteSwiftPackageReference "flagsmith-ios-client" */;
 			productName = FlagsmithClient;
+		};
+		4AEFFBB230BA7A84004D22E9 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4AEFFBB130BA7A84004D22E9 /* XCRemoteSwiftPackageReference "lottie-spm" */;
+			productName = Lottie;
 		};
 		4AEFFBBB30BA7A83004D22E9 /* Orchard */ = {
 			isa = XCSwiftPackageProductDependency;

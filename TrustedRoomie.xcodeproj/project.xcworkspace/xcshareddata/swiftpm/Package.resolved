@@ -1,5 +1,5 @@
 {
-  "originHash" : "70d17b38f8ce89fd013087a3db017ae1424c545ca4271a7bbf70c0526d0acca4",
+  "originHash" : "86364b424c03e10bfc27a21aa03f2a9a6e474cd234497c26a431513ba8788628",
   "pins" : [
     {
       "identity" : "flagsmith-ios-client",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "6d00cc4616f27c3d78324e7aef27f0d1d83ff1be",
         "version" : "3.13.0"
+      }
+    },
+    {
+      "identity" : "lottie-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/airbnb/lottie-spm.git",
+      "state" : {
+        "revision" : "0aff16288f8dc1e3dab35cbf5cf45979673fd3df",
+        "version" : "4.6.1"
       }
     },
     {

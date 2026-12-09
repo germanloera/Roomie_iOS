@@ -23,15 +23,9 @@ public struct HomeScreen: View {
         switch startupViewmodel.session{
          
         case .loading:
-            VStack(spacing: 16) {
-             
-                ProgressView()
-                
-                
-                ProgressView("Loading data...")
-                    .tint(.blue)
-                    .controlSize(.large)
-            }
+          
+                LoadingScreen().bg()
+            
         case .authenticated(_,_, let userData):
             HomeTabs(userType: userData.role)
         case .guest:

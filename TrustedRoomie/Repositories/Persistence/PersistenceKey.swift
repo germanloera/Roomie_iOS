@@ -28,6 +28,10 @@ nonisolated public enum PersistenceKeys {
         PersistenceKey("db.user_history.\(userId)")
     }
 
+    public static func userReviews(userId: String) -> PersistenceKey<[Review]> {
+        PersistenceKey("db.user_reviews.\(userId)")
+    }
+    
     public static var availableListings: PersistenceKey<[Listing]> {
         PersistenceKey("db.available_listings")
     }

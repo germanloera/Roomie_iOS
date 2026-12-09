@@ -40,7 +40,7 @@ public struct ProfileSessionStartedState: View {
                     
                     ProfileHistory(history: profileVM.history)
                     
-                    ProfileReviewsSection()
+                    ProfileReviewsSection(reviews: profileVM.reviews)
                 }
                 .padding(.bottom, 20)
               

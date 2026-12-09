@@ -31,13 +31,18 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getAmenities(id: String) async throws  -> [ListingAmenity]
     func getNearbyPlaces(id: String) async throws  -> [ListingNearbyPlace]
     func getRules(id: String) async throws  -> [ListingRule]
+    func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review]
     
+    func getNotifications(userId: String) async throws -> [Notification]
+    func markAllAsRead(userId: String) async throws
+    func markAsRead(notificationId: String) async throws
+  
     //func savePhotos(photos: [ListingPhoto])
 }
 
 public extension SupabaseRepositoryProtocol {
     func getCurrentUserData() async throws -> User {
-        try await getCurrentUserData(policy: .remoteOnly(saveLocally: false))
+        try await getCurrentUserData(policy: .remoteOnly(saveLocally: true))
     }
 
     func getEmergencyContacts(userId: String) async throws -> [EmergencyContact] {

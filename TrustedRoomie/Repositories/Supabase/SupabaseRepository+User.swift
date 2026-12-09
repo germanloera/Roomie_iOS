@@ -123,4 +123,22 @@ public extension SupabaseRepository {
             return history
         }
     }
+    
+    /// Contiene todas las reviews del usuario
+    func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review]{
+        let provider = self.provider
+        return try await persistence.resolve(forKey: PersistenceKeys.userReviews(userId: userId)) {
+            let client = await provider.awaitClient()
+            let reviews : [Review] = try await client.from("reviews")
+                .select()
+                .eq("target_user_id", value: userId)
+                .execute()
+                .value
+            return reviews
+            
+        }
+        
+        
+        
+    }
 }

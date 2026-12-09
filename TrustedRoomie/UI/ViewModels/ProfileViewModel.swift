@@ -22,6 +22,7 @@ public final class ProfileViewModel {
     public var contact2 = EmergencyContact()
     public var emergencyContact: [EmergencyContact] = []
     public var history: [TenantResidenceHistory] = []
+    public var reviews: [Review] = []
     public var isLoading = false
     
     private let supabaseRepository: any SupabaseRepositoryProtocol
@@ -80,31 +81,19 @@ public final class ProfileViewModel {
         user.email = email
     }
     
-    /// Refresca los datos del usuario actual y sus contactos de emergencia desde Supabase.
-    public func refreshUser() async {
-        isLoading = true
-        
-        do {
-            let updatedData = try await supabaseRepository.getCurrentUserData()
-            
-            if let userId = updatedData.id {
-                let contacts = try await supabaseRepository.getEmergencyContacts(userId: userId)
-                let history = try await supabaseRepository.getUserHistory(userId: userId)
-           
-            self.user = updatedData
-            self.emergencyContact = contacts
-            contact1 = contacts.first ?? contact1
-            contact2 = contacts.last ?? contact2
-            self.history = history
-            
-            }
-            isLoading = false
-        } catch {
-            e("ProfileViewModel -> refreshUser ", error: error)
-            isLoading = false
-            
-        }
+ 
+    
+
+    
+    deinit {
+        sessionTaskHolder.cancel()
     }
+    
+    
+}
+
+/// Estension para la actualizacion de la informacion del usuario
+extension ProfileViewModel{
     
     /// Guarda los datos personales del usuario y los contactos de emergencia en Supabase.
     public func save(onSuccess: (() -> Void)? = nil)  {
@@ -135,9 +124,46 @@ public final class ProfileViewModel {
         try await authRepository.signOut()
     }
     
-    deinit {
-        sessionTaskHolder.cancel()
+    
+    
+    
+    
+}
+
+/// Extension para desplegar en informacion del usuario en la pantalla de perfil
+extension ProfileViewModel{
+    
+    /// Refresca los datos del usuario actual y sus contactos de emergencia desde Supabase.
+    public func refreshUser() async {
+        isLoading = true
+        
+        do {
+            let updatedData = try await supabaseRepository.getCurrentUserData()
+            
+            if let userId = updatedData.id {
+                let contacts = try await supabaseRepository.getEmergencyContacts(userId: userId)
+                let history = try await supabaseRepository.getUserHistory(userId: userId)
+                let reviews = try await supabaseRepository.getUserReviews(userId: userId, policy: .cacheFirst(saveOnRemoteFetch: true))
+                
+                
+                self.user = updatedData
+                self.emergencyContact = contacts
+                contact1 = contacts.first ?? contact1
+                contact2 = contacts.last ?? contact2
+                self.history = history
+                self.reviews = reviews
+                
+            }
+            isLoading = false
+        } catch {
+            e("ProfileViewModel -> refreshUser ", error: error)
+            isLoading = false
+            
+        }
     }
+    
+    
+    
     
     
 }
