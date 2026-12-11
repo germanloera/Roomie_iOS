@@ -239,6 +239,9 @@ public extension ListingViewModel{
                 
                 i("Saving listing")
                 self.listing = try await self.repository.saveListing(listing: self.listing, saveLocally: false)
+                
+                
+                
                 i("SAved listing")
                 
                 await saveAmenities()

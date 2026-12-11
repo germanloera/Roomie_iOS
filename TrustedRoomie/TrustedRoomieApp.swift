@@ -9,9 +9,14 @@ import SwiftUI
 import Orchard
 
 @main struct MyApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var sessionManager = UserSessionManager.shared
+    @State private var hasCompletedInitialStartup = false
+
     init() {
         Task {
             await SupabaseProvider.shared.initialize()
+            await UserSessionManager.shared.refreshIfAuthenticated()
         }
         Orchard.loggers.append(ConsoleLogger())
     }
@@ -19,6 +24,22 @@ import Orchard
     var body: some Scene {
         WindowGroup {
             NavigationScreen().bg()
+                .environment(sessionManager)
+                .task {
+                    await SupabaseProvider.shared.initialize()
+                    await sessionManager.refreshIfAuthenticated()
+                    hasCompletedInitialStartup = true
+                }
+                .onChange(of: scenePhase) { oldPhase, newPhase in
+                    guard hasCompletedInitialStartup,
+                          newPhase == .active,
+                          oldPhase != .active else {
+                        return
+                    }
+                    Task {
+                        await sessionManager.refreshIfAuthenticated()
+                    }
+                }
         }
     }
 }

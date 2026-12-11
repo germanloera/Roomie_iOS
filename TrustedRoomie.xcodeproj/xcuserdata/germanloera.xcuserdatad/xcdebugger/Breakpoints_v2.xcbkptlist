@@ -560,8 +560,52 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "71"
             endingLineNumber = "71"
-            landmarkName = "SupabaseRepository"
-            landmarkType = "21">
+            landmarkName = "getCurrentUserData(policy:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "5CE3ACBE-1041-4C4D-9F4F-4AADCD4D0128 - 111de714f5888cb"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) await resume partial function for TrustedRoomie.SupabaseRepository.getCurrentUserData(policy: TrustedRoomie.PersistencePolicy) async throws -&gt; TrustedRoomie.User"
+                  moduleName = "TrustedRoomie.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/Repositories/Supabase/SupabaseRepository+User.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "71"
+                  endingLineNumber = "71">
+               </Location>
+               <Location
+                  uuid = "5CE3ACBE-1041-4C4D-9F4F-4AADCD4D0128 - cd523cc31510be94"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(7) suspend resume partial function for closure #1 nonisolated(nonsending) @Sendable () async throws -&gt; TrustedRoomie.User in TrustedRoomie.SupabaseRepository.getCurrentUserData(policy: TrustedRoomie.PersistencePolicy) async throws -&gt; TrustedRoomie.User"
+                  moduleName = "TrustedRoomie.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/Repositories/Supabase/SupabaseRepository+User.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "71"
+                  endingLineNumber = "71">
+               </Location>
+               <Location
+                  uuid = "5CE3ACBE-1041-4C4D-9F4F-4AADCD4D0128 - 7b192210e0045893"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(8) suspend resume partial function for closure #1 nonisolated(nonsending) @Sendable () async throws -&gt; TrustedRoomie.User in TrustedRoomie.SupabaseRepository.getCurrentUserData(policy: TrustedRoomie.PersistencePolicy) async throws -&gt; TrustedRoomie.User"
+                  moduleName = "TrustedRoomie.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Volumes/X10/Mac/Repo/TrustedRoomie/TrustedRoomie/Repositories/Supabase/SupabaseRepository+User.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "71"
+                  endingLineNumber = "71">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -752,8 +796,8 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "29"
             endingLineNumber = "29"
-            landmarkName = "getCurrentUserData(policy:)"
-            landmarkType = "7">
+            landmarkName = "UserUpdatePayload"
+            landmarkType = "14">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -960,8 +1004,8 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "29"
             endingLineNumber = "29"
-            landmarkName = "body"
-            landmarkType = "24">
+            landmarkName = "NotificationsTabContent"
+            landmarkType = "14">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -974,9 +1018,9 @@
             filePath = "TrustedRoomie/UI/ViewModels/NotificationsViewModel.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "66"
-            endingLineNumber = "66"
-            landmarkName = "markAllAsRead()"
+            startingLineNumber = "65"
+            endingLineNumber = "65"
+            landmarkName = "markAsRead(id:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -990,10 +1034,10 @@
             filePath = "TrustedRoomie/UI/ViewModels/NotificationsViewModel.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "64"
-            endingLineNumber = "64"
-            landmarkName = "markAllAsRead()"
-            landmarkType = "7">
+            startingLineNumber = "63"
+            endingLineNumber = "63"
+            landmarkName = "NotificationsViewModel"
+            landmarkType = "3">
             <Locations>
                <Location
                   uuid = "B54ECE52-C3DD-4920-9072-C5CBF134396C - 1a9dcb52ea3003df"
@@ -1038,6 +1082,22 @@
                   endingLineNumber = "64">
                </Location>
             </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "E8FB89FD-1870-49B4-BFA1-1FD4C992A1B0"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "TrustedRoomie/Repositories/Supabase/SupabaseRepository.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "41"
+            endingLineNumber = "41"
+            landmarkName = "SupabaseRepositoryProtocol"
+            landmarkType = "5">
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

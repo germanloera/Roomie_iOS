@@ -27,14 +27,17 @@ public final class ProfileViewModel {
     
     private let supabaseRepository: any SupabaseRepositoryProtocol
     private let authRepository: any AuthRepository
+    private let sessionManager: UserSessionManager
     @ObservationIgnored private let sessionTaskHolder = TaskHolder()
     
     public init(
         supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
-        authRepository: any AuthRepository = AuthRepositoryImpl.shared
+        authRepository: any AuthRepository = AuthRepositoryImpl.shared,
+        sessionManager: UserSessionManager = .shared
     ) {
         self.supabaseRepository = supabaseRepository
         self.authRepository = authRepository
+        self.sessionManager = sessionManager
         
         startObservingSession()
     }
@@ -147,6 +150,7 @@ extension ProfileViewModel{
                 
                 
                 self.user = updatedData
+                sessionManager.updateLocalUser(updatedData)
                 self.emergencyContact = contacts
                 contact1 = contacts.first ?? contact1
                 contact2 = contacts.last ?? contact2

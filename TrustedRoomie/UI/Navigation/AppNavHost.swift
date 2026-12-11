@@ -29,6 +29,7 @@ public struct AppNavHost: View {
         .environment(PermissionManager.shared)
         .environment(LocationRepository.shared)
         .environment(FilePickerRepository.shared)
+        .environment(UserSessionManager.shared)
     }
 }
 

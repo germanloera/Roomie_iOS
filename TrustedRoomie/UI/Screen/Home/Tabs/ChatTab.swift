@@ -12,15 +12,12 @@ import SwiftUI
 @MainActor
 public struct ChatTab: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @State private var vm = ChatViewModel()
 
-    public var conversationCount: Int
-
-    public init(conversationCount: Int = 10) {
-        self.conversationCount = conversationCount
-    }
+   
 
     public var body: some View {
-        ChatTabContent(conversationCount: conversationCount)
+        ChatTabContent(chatRooms: vm.chatRooms)
     }
 }
 
@@ -28,51 +25,34 @@ public struct ChatTab: View {
 /// Equivalente en SwiftUI al composable `ChatTabContent` de Jetpack Compose.
 public struct ChatTabContent: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
-    public var conversationCount: Int
-    public var onConversationTap: ((Int) -> Void)?
-
+    public var chatRooms : [Chat] = []
+    
+    
+    
     public init(
-        conversationCount: Int = 10,
-        onConversationTap: ((Int) -> Void)? = nil
+        chatRooms : [Chat]
     ) {
-        self.conversationCount = conversationCount
-        self.onConversationTap = onConversationTap
+        self.chatRooms = chatRooms
     }
-
+    
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
-                    ForEach(0..<conversationCount, id: \.self) { index in
+                    ForEach(self.chatRooms, id: \.self) { item in
                         ChatTenantConversationCard(
                             onTap: {
-                                if let onConversationTap {
-                                    onConversationTap(index)
-                                } else {
-                                    router?.navigate(to: HomeRoute.Messages())
-                                    // router?.navigate(to: AppDestinations.Messages) // La ruta Messages aún no existe en NavigationRouter
-                                }
+                                router?.navigate(to: HomeRoute.Messages())
                             }
                         )
                     }
                 }
                 .padding(.bottom, 20)
-                
             }
             .scrollIndicators(.hidden)
         }
         .screenFrame()
         .bg()
-
+        
     }
-}
-
-// Typealiases para compatibilidad con el nombre del archivo Kotlin (`Chats.kt`).
-public typealias ChatsTab = ChatTab
-public typealias Chats = ChatTab
-
-#Preview {
-    ChatTab()
-        .environment(NavigationRouter())
 }

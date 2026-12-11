@@ -13,8 +13,10 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     var persistence: any PersistenceRepositoryProtocol { get }
 
     func getCurrentUserData(policy: PersistencePolicy) async throws -> User
+    func hasActiveAuthenticatedSession() async -> Bool
     func getEmergencyContacts(userId: String, policy: PersistencePolicy) async throws -> [EmergencyContact]
-    func updateUserData(_ newData: User, saveLocally: Bool) async throws
+    @discardableResult
+    func updateUserData(_ newData: User, saveLocally: Bool) async throws -> User
     func updateEmergencyContact(_ contacts: [EmergencyContact], saveLocally: Bool) async throws
     func getAvailableListing(policy: PersistencePolicy) async throws -> [Listing]
     func getUserHistory(userId: String, policy: PersistencePolicy) async throws -> [TenantResidenceHistory]
@@ -36,6 +38,9 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getNotifications(userId: String) async throws -> [Notification]
     func markAllAsRead(userId: String) async throws
     func markAsRead(notificationId: String) async throws
+    
+    
+    func loadUserConversations(userId: String) async throws -> [Chat]
   
     //func savePhotos(photos: [ListingPhoto])
 }
@@ -49,7 +54,8 @@ public extension SupabaseRepositoryProtocol {
         try await getEmergencyContacts(userId: userId, policy: .remoteOnly(saveLocally: false))
     }
 
-    func updateUserData(_ newData: User) async throws {
+    @discardableResult
+    func updateUserData(_ newData: User) async throws -> User {
         try await updateUserData(newData, saveLocally: false)
     }
 

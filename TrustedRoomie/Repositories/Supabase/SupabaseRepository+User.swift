@@ -13,9 +13,38 @@ private struct UserUpdatePayload: Encodable {
     let name: String
     let nickname: String?
     let phone: String?
+    let contactVisible: Bool
+    let pushNotificationsEnabled: Bool
+    let emailNotificationsEnabled: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case email
+        case name
+        case nickname
+        case phone
+        case contactVisible = "contact_visible"
+        case pushNotificationsEnabled = "push_notifications_enabled"
+        case emailNotificationsEnabled = "email_notifications_enabled"
+    }
 }
 
 public extension SupabaseRepository {
+    /// Verifica de forma segura si Supabase está listo y existe una sesión autenticada (no anónima).
+    func hasActiveAuthenticatedSession() async -> Bool {
+        let state = await provider.initialize()
+        guard case .ready = state else {
+            return false
+        }
+        let client = await provider.awaitClient()
+        if let currentSession = client.auth.currentSession {
+            return !currentSession.user.isAnonymous
+        }
+        if let session = try? await client.auth.session {
+            return !session.user.isAnonymous
+        }
+        return false
+    }
+
     /// Consulta la tabla `users` para obtener los datos del usuario actual (registro único),
     /// o los recupera de persistencia local según `policy`.
     func getCurrentUserData(policy: PersistencePolicy) async throws -> User {
@@ -68,25 +97,44 @@ public extension SupabaseRepository {
         }
     }
 
-    /// Actualiza los datos personales del usuario en la tabla `users`
-    /// y opcionalmente los guarda en persistencia local.
-    func updateUserData(_ newData: User, saveLocally: Bool) async throws {
+    /// Actualiza los datos personales y preferencias del usuario en la tabla `users`,
+    /// retorna el registro actualizado desde base de datos y opcionalmente lo guarda en persistencia local.
+    @discardableResult
+    func updateUserData(_ newData: User, saveLocally: Bool) async throws -> User {
         let client = await provider.awaitClient()
+        let targetUserId: String
+        if let id = newData.id, !id.isEmpty {
+            targetUserId = id.lowercased()
+        } else if let currentUser = client.auth.currentUser {
+            targetUserId = currentUser.id.uuidString.lowercased()
+        } else {
+            let session = try await client.auth.session
+            targetUserId = session.user.id.uuidString.lowercased()
+        }
+
         let payload = UserUpdatePayload(
             email: newData.email,
             name: newData.name,
             nickname: newData.nickname,
-            phone: newData.phone
+            phone: newData.phone,
+            contactVisible: newData.contactVisible,
+            pushNotificationsEnabled: newData.pushNotificationsEnabled,
+            emailNotificationsEnabled: newData.emailNotificationsEnabled
         )
-        try await client
+        let updatedUser: User = try await client
             .from("users")
             .update(payload)
-            .eq("id", value: newData.id)
+            .eq("id", value: targetUserId)
+            .select()
+            .single()
             .execute()
+            .value
 
         if saveLocally {
-            try await persistence.save(newData, forKey: PersistenceKeys.currentUser)
+            try await persistence.save(updatedUser, forKey: PersistenceKeys.currentUser)
         }
+
+        return updatedUser
     }
 
     /// Realiza un upsert de los contactos de emergencia en la tabla `emergency_contacts`

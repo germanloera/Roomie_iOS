@@ -10,62 +10,53 @@ import Combine
 
 @Observable
 @MainActor
-public final class NotificationsViewModel : ObservableObject{
+public final class NotificationsViewModel: ObservableObject {
     private let supabaseRepository: any SupabaseRepositoryProtocol
-    private let authRepository: any AuthRepository
-    public var user: User = User()
-    
-    public var notifications : [Notification] = []
-    
-    
+    private let sessionManager: UserSessionManager
+
+    public var currentUser: User? {
+        sessionManager.currentUser
+    }
+
+    public var notifications: [Notification] = []
+
     public init(
         supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
-        authRepository: any AuthRepository = AuthRepositoryImpl.shared
+        sessionManager: UserSessionManager = UserSessionManager.shared
     ) {
         self.supabaseRepository = supabaseRepository
-        self.authRepository = authRepository
-        getCurrentUserData()
-        
+        self.sessionManager = sessionManager
     }
-    
-    func getCurrentUserData(){
-        Task{
-            do{
-                self.user = try await supabaseRepository.getCurrentUserData()
-            }catch{
-                e(error)
-            }
-            
+
+    func loadNotifications() async {
+        do {
+            let user = try await sessionManager.getCurrentUser()
+            guard let userId = user.id, !userId.isEmpty else { return }
+            let notif = try await supabaseRepository.getNotifications(userId: userId)
+            self.notifications = notif
+        } catch {
+            e(error)
         }
     }
-    
-    func updateNotifications(userId: String){
-        Task{
-            
-            do{
-                
+
+    func updateNotifications(userId: String) {
+        Task {
+            do {
                 let notif = try await supabaseRepository.getNotifications(userId: userId)
-                notifications.append(contentsOf: notif)
-                
-            }catch{
+                notifications = notif
+            } catch {
                 e(error)
             }
         }
-        
-        
     }
-    
-    
-    func markAllAsRead(){
-        if let userId = self.user.id {
-            if !userId.isEmpty{
-                Task{
-                    do{
-                        try await supabaseRepository.markAllAsRead(userId: userId)
-                    }catch{
-                        e(error)
-                    }
-                }
+
+    func markAllAsRead() {
+        guard let userId = sessionManager.userId, !userId.isEmpty else { return }
+        Task {
+            do {
+                try await supabaseRepository.markAllAsRead(userId: userId)
+            } catch {
+                e(error)
             }
         }
     }

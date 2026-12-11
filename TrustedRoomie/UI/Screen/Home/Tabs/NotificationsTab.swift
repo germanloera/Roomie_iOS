@@ -13,24 +13,13 @@ import SwiftUI
 public struct NotificationsTab: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @Environment(NotificationsViewModel.self) private var vm: NotificationsViewModel?
-    @State private var profileVM = ProfileViewModel()
-
 
     public var body: some View {
-        NotificationsTabContent(
-
-        ).screenFrame().bg()
-            .onAppear{
-                
-                Task{
-                    
-                    await self.profileVM.refreshUser()
-                    if let userid = profileVM.user.id{
-                        vm?.updateNotifications(userId: userid)
-                    }
-                    
-                }
-                
+        NotificationsTabContent()
+            .screenFrame()
+            .bg()
+            .task {
+                await vm?.loadNotifications()
             }
     }
 }
