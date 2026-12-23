@@ -13,6 +13,7 @@ public struct ChatMessageBox: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
     public var placeholder: LocalizedText
+    public var isSendEnabled: Bool
     public var onSend: ((String) -> Void)?
     public var onTextChanged: ((String) -> Void)?
 
@@ -24,12 +25,14 @@ public struct ChatMessageBox: View {
     public init(
         placeholder: LocalizedText = "chats.input_placeholder",
         text: Binding<String>,
+        isSendEnabled: Bool = true,
         onTextChanged: ((String) -> Void)? = nil,
         onSend: ((String) -> Void)? = nil
     ) {
         self.placeholder = placeholder
         self._bindingText = text
         self.isExternalBinding = true
+        self.isSendEnabled = isSendEnabled
         self.onTextChanged = onTextChanged
         self.onSend = onSend
     }
@@ -44,6 +47,7 @@ public struct ChatMessageBox: View {
         self.placeholder = placeholder
         self._bindingText = .constant("")
         self.isExternalBinding = false
+        self.isSendEnabled = true
         self._internalText = State(initialValue: text)
         self.onTextChanged = onTextChanged
         self.onSend = onSend
@@ -100,7 +104,7 @@ public struct ChatMessageBox: View {
 
     private func handleSend() {
         let trimmed = currentTextBinding.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard isSendEnabled, !trimmed.isEmpty else { return }
         onSend?(trimmed)
         currentTextBinding.wrappedValue = ""
     }
@@ -141,6 +145,9 @@ public struct ChatMessageBox: View {
                 .frame(width: 40, height: 40)
             }
             .buttonStyle(.plain)
+            .disabled(!isSendEnabled)
+            .opacity(isSendEnabled ? 1 : 0.5)
+            .accessibilityLabel(Text("chats.send"))
         }
         .frame(maxWidth: .infinity)
         .padding(.leading, 5)

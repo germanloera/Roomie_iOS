@@ -13,6 +13,7 @@ import Observation
 @MainActor
 public struct ListingDetailScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
     @StateObject private var vm = ListingViewModel()
 
     public var onBackTap: (() -> Void)?
@@ -56,10 +57,34 @@ public struct ListingDetailScreen: View {
             .header(title: listing.name) {
                 
             }
-            ContactButton(onContactTap: onContactTap)
+            contactBar
+        }
+        .errorAlert(Binding(get: { vm.contactError }, set: { vm.contactError = $0 }))
+        .onDisappear {
+            vm.endContact()
         }
         .task(id: selectedId) {
             vm.loadListingInfo(id: selectedId)
+        }
+    }
+
+    /// Solo REGISTERED puede contactar. Sin sesión se invita a entrar; los demás roles no ven el botón.
+    @ViewBuilder
+    private var contactBar: some View {
+        switch sessionManager?.session {
+        case .guest, .anonymous, .error:
+            ContactButton(onContactTap: onContactTap)
+        case .authenticated where sessionManager?.userRole == .registered:
+            ContactButton(
+                buttonText: "listing.detail.contact",
+                helperText: "",
+                iconName: "message",
+                isLoading: vm.isContacting
+            ) {
+                vm.contact(listingId: selectedId, router: router)
+            }
+        default:
+            EmptyView()
         }
     }
 }
@@ -77,6 +102,7 @@ public struct ContactButton: View {
     public var helperText: LocalizedText
     public var iconName: String
     public var buttonColor: Color
+    public var isLoading: Bool
     public var onContactTap: (() -> Void)?
 
     public init(
@@ -84,12 +110,14 @@ public struct ContactButton: View {
         helperText: LocalizedText = "listing.detail.contact_helper",
         iconName: String = "lock_white",
         buttonColor: Color = Color.roomie.clay,
+        isLoading: Bool = false,
         onContactTap: (() -> Void)? = nil
     ) {
         self.buttonText = buttonText
         self.helperText = helperText
         self.iconName = iconName
         self.buttonColor = buttonColor
+        self.isLoading = isLoading
         self.onContactTap = onContactTap
     }
 
@@ -127,12 +155,15 @@ public struct ContactButton: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
+                .formSubmitState(isEnabled: !isLoading, isSubmitting: isLoading)
 
-                helperText.text
-                    .font(.dmSans(.regular, size: 11))
-                    .lineSpacing(16.5 - 11)
-                    .foregroundStyle(Color.roomie.mute)
-                    .multilineTextAlignment(.center)
+                if !helperText.isEmpty {
+                    helperText.text
+                        .font(.dmSans(.regular, size: 11))
+                        .lineSpacing(16.5 - 11)
+                        .foregroundStyle(Color.roomie.mute)
+                        .multilineTextAlignment(.center)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)

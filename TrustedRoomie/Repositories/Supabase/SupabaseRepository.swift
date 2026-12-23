@@ -41,7 +41,12 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func markAsRead(notificationId: String) async throws
     
     
-    func loadUserConversations(userId: String) async throws -> [Chat]
+    func getMyChats() async throws -> [ChatSummary]
+    func startListingChat(listingId: String) async throws -> String
+    func markChatRead(chatId: String) async throws
+    func getMessages(chatId: String) async throws -> [ChatMessage]
+    func sendMessage(id: String, chatId: String, senderId: String, text: String) async throws -> ChatMessage
+    func chatEvents(chatId: String?) -> AsyncStream<ChatEvent>
 
     func getUpcomingEvents(propertyId: String) async throws -> [Event]
     func getUncompletedTasks(propertyId: String) async throws -> [HouseTask]

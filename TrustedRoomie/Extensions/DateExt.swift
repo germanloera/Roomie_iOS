@@ -20,3 +20,24 @@ extension String {
         return date.formatted(style)
     }
 }
+
+nonisolated extension String {
+    /// Interpreta un `timestamptz` de Postgres, con o sin fracciones de segundo.
+    var serverDate: Date? {
+        try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(self)
+    }
+
+    /// Hora local de un `timestamptz`, p. ej. "9:15". Vacío si no se puede interpretar.
+    var localTime: String {
+        serverDate?.formatted(date: .omitted, time: .shortened) ?? ""
+    }
+
+    /// Hora si es de hoy; si no, la fecha corta. Vacío si no se puede interpretar.
+    var localTimeOrDate: String {
+        guard let date = serverDate else { return "" }
+        if Calendar.current.isDateInToday(date) { return localTime }
+        let isThisYear = Calendar.current.isDate(date, equalTo: .now, toGranularity: .year)
+        let style = Date.FormatStyle.dateTime.day().month(.abbreviated)
+        return date.formatted(isThisYear ? style : style.year())
+    }
+}

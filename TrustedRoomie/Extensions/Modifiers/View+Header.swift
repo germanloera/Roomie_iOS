@@ -56,7 +56,7 @@ extension View {
         self.navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    TopBarCenter(title: "Mensajes")
+                    TopBarCenter(title: L10n.string("chats.title"))
                 }
                 ToolbarItem(placement: .confirmationAction) {}
             }
