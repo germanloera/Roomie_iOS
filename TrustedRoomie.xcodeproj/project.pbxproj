@@ -7,14 +7,26 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		000000000000000200000023 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000013 /* FirebaseMessaging */; };
 		000000000000000200000021 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000011 /* Supabase */; };
 		000000000000000200000022 /* FlagsmithClient in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000012 /* FlagsmithClient */; };
 		4AEFFBB330BA7A84004D22E9 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 4AEFFBB230BA7A84004D22E9 /* Lottie */; };
 		4AEFFBBC30BA7A83004D22E9 /* Orchard in Frameworks */ = {isa = PBXBuildFile; productRef = 4AEFFBBB30BA7A83004D22E9 /* Orchard */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		000000000000000300000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000100000000;
+			remoteInfo = TrustedRoomie;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* TrustedRoomie.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TrustedRoomie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000300000001 /* TrustedRoomieTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrustedRoomieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -22,6 +34,15 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+				Info/export_schema.sql,
+				Info/schema.sql,
+				Info/seed_01_tenants.sql,
+				Info/seed_02_data.sql,
+				Info/seed_03_rls_dev.sql,
+				Info/test_accounts.csv,
+				Info/test_accounts_personal_info.csv,
+				Info/test_accounts_properties.csv,
+				TrustedRoomie.entitlements,
 			);
 			target = 000000000000000100000000 /* TrustedRoomie */;
 		};
@@ -36,6 +57,11 @@
 			path = TrustedRoomie;
 			sourceTree = "<group>";
 		};
+		000000000000000300000002 /* TrustedRoomieTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TrustedRoomieTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -46,6 +72,12 @@
 				4AEFFBBC30BA7A83004D22E9 /* Orchard in Frameworks */,
 				000000000000000200000021 /* Supabase in Frameworks */,
 				000000000000000200000022 /* FlagsmithClient in Frameworks */,
+				000000000000000200000023 /* FirebaseMessaging in Frameworks */,
+			);
+		};
+		000000000000000300000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -55,6 +87,7 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000010 /* TrustedRoomie */,
+				000000000000000300000002 /* TrustedRoomieTests */,
 				000000000000000000000020 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -63,6 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000120 /* TrustedRoomie.app */,
+				000000000000000300000001 /* TrustedRoomieTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -87,12 +121,34 @@
 			packageProductDependencies = (
 				000000000000000200000011 /* Supabase */,
 				000000000000000200000012 /* FlagsmithClient */,
+				000000000000000200000013 /* FirebaseMessaging */,
 				4AEFFBBB30BA7A83004D22E9 /* Orchard */,
 				4AEFFBB230BA7A84004D22E9 /* Lottie */,
 			);
 			productName = MyApp;
 			productReference = 000000000000000000000120 /* TrustedRoomie.app */;
 			productType = "com.apple.product-type.application";
+		};
+		000000000000000300000000 /* TrustedRoomieTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000300000006 /* Build configuration list for PBXNativeTarget "TrustedRoomieTests" */;
+			buildPhases = (
+				000000000000000300000003 /* Sources */,
+				000000000000000300000004 /* Frameworks */,
+				000000000000000300000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000300000010 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				000000000000000300000002 /* TrustedRoomieTests */,
+			);
+			name = TrustedRoomieTests;
+			productName = TrustedRoomieTests;
+			productReference = 000000000000000300000001 /* TrustedRoomieTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -106,6 +162,10 @@
 				TargetAttributes = {
 					000000000000000100000000 = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					000000000000000300000000 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 000000000000000100000000;
 					};
 				};
 			};
@@ -122,6 +182,7 @@
 			packageReferences = (
 				000000000000000200000001 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 				000000000000000200000002 /* XCRemoteSwiftPackageReference "flagsmith-ios-client" */,
+				000000000000000200000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				4AEFFBBA30BA7A83004D22E9 /* XCRemoteSwiftPackageReference "Orchard" */,
 				4AEFFBB130BA7A84004D22E9 /* XCRemoteSwiftPackageReference "lottie-spm" */,
 			);
@@ -131,12 +192,18 @@
 			projectRoot = "";
 			targets = (
 				000000000000000100000000 /* TrustedRoomie */,
+				000000000000000300000000 /* TrustedRoomieTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		000000000000000140000000 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		000000000000000300000005 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -149,7 +216,20 @@
 			files = (
 			);
 		};
+		000000000000000300000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		000000000000000300000010 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000100000000 /* TrustedRoomie */;
+			targetProxy = 000000000000000300000009 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		000000000000000011000000 /* Debug configuration for PBXProject "TrustedRoomie" */ = {
@@ -289,6 +369,7 @@
 		000000000000000111000000 /* Debug configuration for PBXNativeTarget "TrustedRoomie" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = TrustedRoomie/TrustedRoomie.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
@@ -324,7 +405,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomie;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomies;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -344,6 +425,7 @@
 		000000000000000112000000 /* Release configuration for PBXNativeTarget "TrustedRoomie" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = TrustedRoomie/TrustedRoomie.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
@@ -379,7 +461,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomie;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomies;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -393,6 +475,42 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
 				XROS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Release;
+		};
+		000000000000000300000007 /* Debug configuration for PBXNativeTarget "TrustedRoomieTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomies.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TrustedRoomie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TrustedRoomie";
+			};
+			name = Debug;
+		};
+		000000000000000300000008 /* Release configuration for PBXNativeTarget "TrustedRoomieTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomies.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TrustedRoomie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TrustedRoomie";
 			};
 			name = Release;
 		};
@@ -415,9 +533,25 @@
 			);
 			defaultConfigurationName = Release;
 		};
+		000000000000000300000006 /* Build configuration list for PBXNativeTarget "TrustedRoomieTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000300000007 /* Debug configuration for PBXNativeTarget "TrustedRoomieTests" */,
+				000000000000000300000008 /* Release configuration for PBXNativeTarget "TrustedRoomieTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		000000000000000200000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.3.0;
+			};
+		};
 		000000000000000200000001 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/supabase/supabase-swift.git";
@@ -453,6 +587,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		000000000000000200000013 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000200000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
 		000000000000000200000011 /* Supabase */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000200000001 /* XCRemoteSwiftPackageReference "supabase-swift" */;

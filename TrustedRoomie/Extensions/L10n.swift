@@ -117,6 +117,13 @@ public enum L10n {
         }
     }
 
+    // MARK: - Notificaciones
+    public enum Notifications {
+        public static func openInbox(unread: Int) -> String {
+            String(localized: "notifications.open_inbox \(unread)")
+        }
+    }
+
     // MARK: - Roomies
     public enum Roomies {
         public static func membersCount(_ count: Int) -> String {

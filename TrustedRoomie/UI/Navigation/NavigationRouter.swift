@@ -24,6 +24,21 @@ public final class NavigationRouter {
         path.append(destination)
     }
 
+    /// Navega a `destination` salvo que ya sea la pantalla de arriba.
+    public func navigateOnce<R: Hashable>(to destination: R) {
+        guard !isOnTop(destination) else { return }
+        path.append(destination)
+    }
+
+    /// `NavigationPath` no deja leer sus elementos, pero sí compararse con otra.
+    public func isOnTop<R: Hashable>(_ destination: R) -> Bool {
+        guard !path.isEmpty else { return false }
+        var expected = path
+        expected.removeLast()
+        expected.append(destination)
+        return expected == path
+    }
+
     /// Regresa a la pantalla anterior (pop).
     public func pop() {
         guard !path.isEmpty else { return }

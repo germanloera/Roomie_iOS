@@ -13,10 +13,8 @@ import SwiftUI
 public struct NotificationsScreen: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    @StateObject private var vm = NotificationsViewModel()
-
-    @State private var pushNotificationsEnabled: Bool = false
-    @State private var emailNotificationsEnabled: Bool = false
+    @Environment(PermissionManager.self) private var permissions: PermissionManager?
+    @State private var vm = NotificationSettingsViewModel()
 
     public var onBackTap: (() -> Void)?
 
@@ -47,16 +45,22 @@ public struct NotificationsScreen: View {
                             subtitle: "settings.notifications.push.subtitle",
                             iconName: "settings_icon",
                             iconBackground: .clear,
-                            isOn: $pushNotificationsEnabled
+                            isOn: Binding(get: { vm.pushEnabled }, set: { vm.setPush($0) })
                         )
+                        .disabled(!vm.canEdit)
+
+                        if permissions?.notificationsStatus == .denied {
+                            permissionDenied
+                        }
 
                         SwitchItem(
                             title: "settings.notifications.email",
                             subtitle: "settings.notifications.email.subtitle",
                             iconName: "settings_icon",
                             iconBackground: .clear,
-                            isOn: $emailNotificationsEnabled
+                            isOn: Binding(get: { vm.emailEnabled }, set: { vm.setEmail($0) })
                         )
+                        .disabled(!vm.canEdit)
 
                         HStack(alignment: .top, spacing: 8) {
                             Image("shield_check")
@@ -92,6 +96,26 @@ public struct NotificationsScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
+        .errorAlert($vm.errorMessage)
+        .task { await vm.load() }
+    }
+
+    /// iOS solo permite pedir el permiso una vez; después se cambia en Ajustes.
+    private var permissionDenied: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("settings.notifications.permission_denied")
+                .font(.dmSans(.regular, size: 12))
+                .foregroundStyle(Color.roomie.mute)
+
+            Button("permissions.settings_alert.open_settings") {
+                permissions?.openAppSettings()
+            }
+            .font(.dmSans(.semiBold, size: 14))
+            .foregroundStyle(Color.roomie.pine)
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

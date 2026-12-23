@@ -13,6 +13,7 @@ import Observation
 @MainActor
 public struct HomeScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
     @State private var startupViewmodel = StartupViewModel()
 
 
@@ -27,7 +28,8 @@ public struct HomeScreen: View {
                 LoadingScreen().bg()
             
         case .authenticated(_,_, let userData):
-            HomeTabs(userType: userData.role)
+            // `userData` puede ser el usuario de reserva si falló la primera carga.
+            HomeTabs(userType: sessionManager?.currentUser?.role ?? userData.role)
         case .guest:
             HomeTabs(userType: .new)
         default:

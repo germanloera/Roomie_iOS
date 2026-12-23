@@ -27,6 +27,8 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
     private let supabase: SupabaseProvider
     private let repo: SupabaseRepository
     private let persistence: any PersistenceRepositoryProtocol
+    /// Nil: usa `PushTokenManager.shared`, que solo existe en el hilo principal.
+    private let pushDevice: (any PushDeviceRegistering)?
 
     private let sessionSubject = CurrentValueSubject<UserSession, Never>(.loading)
     private var observationTask: Task<Void, Never>?
@@ -50,11 +52,13 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
     public init(
         supabase: SupabaseProvider = .shared,
         repo: SupabaseRepository = .shared,
-        persistence: any PersistenceRepositoryProtocol = PersistenceRepository.shared
+        persistence: any PersistenceRepositoryProtocol = PersistenceRepository.shared,
+        pushDevice: (any PushDeviceRegistering)? = nil
     ) {
         self.supabase = supabase
         self.repo = repo
         self.persistence = persistence
+        self.pushDevice = pushDevice
         startObservingSession()
     }
 
@@ -161,16 +165,29 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
     }
 
     public func signOut() async throws {
+        let client = await supabase.awaitClient()
+        let device = await resolvePushDevice()
+        // Antes de cerrar la sesión: después ya no hay permiso para eliminar el dispositivo.
+        await device.unregister()
         do {
-            let client = await supabase.awaitClient()
-            try await client.auth.signOut()
+            // `.local`: cierra solo este dispositivo; el valor por defecto (`.global`) los cierra todos.
+            try await client.auth.signOut(scope: .local)
             try await persistence.clearAll()
         } catch {
             // Siempre limpiamos la persistencia local aunque falle el signOut remoto;
             // si la sesión permanece abierta, la próxima consulta recargará desde BD.
             try? await persistence.clearAll()
+            // La sesión sigue abierta: el dispositivo debe seguir recibiendo avisos.
+            if let user = client.auth.currentUser, !user.isAnonymous {
+                await device.onSignedIn(userId: user.id.uuidString)
+            }
             throw error
         }
+    }
+
+    private func resolvePushDevice() async -> any PushDeviceRegistering {
+        if let pushDevice { return pushDevice }
+        return await MainActor.run { PushTokenManager.shared }
     }
 
     deinit {

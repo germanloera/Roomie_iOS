@@ -24,6 +24,19 @@ public extension SupabaseRepository {
         return properties
         
     }
+
+    /// Anuncio con los datos de su propiedad, o nil si ya no existe.
+    func getListing(id: String) async throws -> ListingWithProperty? {
+        let client = await provider.awaitClient()
+        let result: [ListingWithProperty] = try await client
+            .from("listings_with_properties")
+            .select()
+            .eq("id", value: id.lowercased())
+            .limit(1)
+            .execute()
+            .value
+        return result.first
+    }
     
      
     func getSharedServices(id: String) async throws  -> [ListingSharedService]{

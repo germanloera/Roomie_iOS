@@ -1,0 +1,111 @@
+//
+//  FakeSupabaseRepository.swift
+//  TrustedRoomieTests
+//
+
+import Foundation
+@testable import TrustedRoomie
+
+/// Doble del repositorio: guarda lo que se le pide y falla cuando se le indica.
+@MainActor
+final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
+    struct Failure: Error {}
+
+    let provider = SupabaseProvider.shared
+    let persistence: any PersistenceRepositoryProtocol = PersistenceRepository.shared
+
+    var userId: String? = "user-1"
+    var inbox: [TrustedRoomie.Notification] = []
+    var fails = false
+    private(set) var calls: [String] = []
+    /// Se ejecuta durante la consulta de la bandeja, antes de responder.
+    var whileLoadingInbox: (() async -> Void)?
+    /// Se ejecuta durante cada escritura, antes de responder.
+    var whileSaving: (() async -> Void)?
+
+    private func record(_ call: String) async throws {
+        calls.append(call)
+        await whileSaving?()
+        if fails { throw Failure() }
+    }
+
+    // MARK: - Avisos
+
+    func currentUserId() async -> String? { userId }
+
+    func getNotifications(userId: String) async throws -> [TrustedRoomie.Notification] {
+        let response = inbox
+        await whileLoadingInbox?()
+        if fails { throw Failure() }
+        return response
+    }
+
+    func markAsRead(notificationId: String) async throws { try await record("read \(notificationId)") }
+    func markAllAsRead(userId: String) async throws { try await record("readAll \(userId)") }
+    func markChatNotificationsAsRead(userId: String, chatId: String) async throws {
+        try await record("readChat \(chatId)")
+    }
+    func deleteNotification(id: String) async throws { try await record("delete \(id)") }
+    func registerDeviceToken(_ token: String) async throws { try await record("register \(token)") }
+    func unregisterDeviceToken(_ token: String) async throws { try await record("unregister \(token)") }
+
+    func updateNotificationPreferences(userId: String, push: Bool, email: Bool) async throws -> User {
+        try await record("preferences \(push) \(email)")
+        return User(
+            id: userId,
+            pushNotificationsEnabled: push,
+            emailNotificationsEnabled: email,
+            createdAt: "2026-12-01T00:00:00+00:00"
+        )
+    }
+
+    // MARK: - Chat
+
+    func getMyChats() async throws -> [ChatSummary] { [] }
+    func getMessages(chatId: String) async throws -> [ChatMessage] { [] }
+    func markChatRead(chatId: String) async throws {}
+    func chatEvents(chatId: String?) -> AsyncStream<ChatEvent> { AsyncStream { _ in } }
+
+    // MARK: - Sin uso en estas pruebas
+
+    func hasActiveAuthenticatedSession() async -> Bool { false }
+    func getCurrentUserData(policy: PersistencePolicy) async throws -> User { throw Failure() }
+    func getEmergencyContacts(userId: String, policy: PersistencePolicy) async throws -> [EmergencyContact] { throw Failure() }
+    func updateUserData(_ newData: User, saveLocally: Bool) async throws -> User { throw Failure() }
+    func markUserAsLeaseholder(userId: String) async throws { throw Failure() }
+    func updateEmergencyContact(_ contacts: [EmergencyContact], saveLocally: Bool) async throws { throw Failure() }
+    func getAvailableListing(policy: PersistencePolicy) async throws -> [Listing] { throw Failure() }
+    func getUserHistory(userId: String, policy: PersistencePolicy) async throws -> [TenantResidenceHistory] { throw Failure() }
+    func saveProperty(property: Property, saveLocally: Bool) async throws -> Property { throw Failure() }
+    func saveListing(listing: Listing, saveLocally: Bool) async throws -> Listing { throw Failure() }
+    func saveSharedServices(services: [ListingSharedService]) async throws { throw Failure() }
+    func saveListingRules(rules: [ListingRule]) async throws { throw Failure() }
+    func saveNearbyPlaces(places: [ListingNearbyPlace]) async throws { throw Failure() }
+    func saveAmenities(amenities: [ListingAmenity]) async throws { throw Failure() }
+    func getNearbyProperties() async throws -> [ListingWithProperty] { throw Failure() }
+    func getListing(id: String) async throws -> ListingWithProperty? { throw Failure() }
+    func getSharedServices(id: String) async throws -> [ListingSharedService] { throw Failure() }
+    func getAmenities(id: String) async throws -> [ListingAmenity] { throw Failure() }
+    func getNearbyPlaces(id: String) async throws -> [ListingNearbyPlace] { throw Failure() }
+    func getRules(id: String) async throws -> [ListingRule] { throw Failure() }
+    func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review] { throw Failure() }
+    func startListingChat(listingId: String) async throws -> String { throw Failure() }
+    func sendMessage(id: String, chatId: String, senderId: String, text: String) async throws -> ChatMessage { throw Failure() }
+    func getUpcomingEvents(propertyId: String) async throws -> [Event] { throw Failure() }
+    func getUncompletedTasks(propertyId: String) async throws -> [HouseTask] { throw Failure() }
+    func getUpcomingPayments(propertyId: String) async throws -> [SharedPayment] { throw Failure() }
+    func getIncidents(propertyId: String) async throws -> [Incident] { throw Failure() }
+    func getInvitations(listingId: String) async throws -> [Invitation] { throw Failure() }
+    func getLeaseHolderCurrentListing(userId: String) async throws -> Listing? { throw Failure() }
+    func getUserOccupancy(userId: String) async throws -> HouseOccupant? { throw Failure() }
+    func addTitularOccupant(propertyId: String, userId: String) async throws { throw Failure() }
+    func getPropertySummary(id: String) async throws -> PropertySummary { throw Failure() }
+    func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant] { throw Failure() }
+    func getPastOccupants(propertyId: String) async throws -> [HouseOccupant] { throw Failure() }
+    func getPendingExitRequest(propertyId: String, tenantUserId: String) async throws -> ExitRequest? { throw Failure() }
+    func createExitRequest(_ request: NewExitRequest) async throws { throw Failure() }
+    func markOccupantExitProposed(occupantId: String) async throws { throw Failure() }
+    func getReviewsWritten(propertyId: String, authorUserId: String) async throws -> [Review] { throw Failure() }
+    func getAverageStars(userId: String) async throws -> Double? { throw Failure() }
+    func createReview(_ review: NewReview) async throws { throw Failure() }
+}

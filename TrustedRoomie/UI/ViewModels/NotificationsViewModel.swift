@@ -2,74 +2,73 @@
 //  NotificationsViewModel.swift
 //  TrustedRoomie
 //
-//  Created by German Loera on 12/8/26.
-//
 
+import Foundation
 import Observation
-import Combine
 
+/// Bandeja de notificaciones. Los datos viven en `NotificationRepository`.
+/// Equivalente en SwiftUI a `NotificationsViewModel` de Jetpack Compose (`ui.vm`).
 @Observable
 @MainActor
-public final class NotificationsViewModel: ObservableObject {
-    private let supabaseRepository: any SupabaseRepositoryProtocol
-    private let sessionManager: UserSessionManager
+public final class NotificationsViewModel {
+    private let repository: any NotificationRepository
+    private let router: NotificationRouter
 
-    public var currentUser: User? {
-        sessionManager.currentUser
-    }
+    public private(set) var isLoading = false
+    public private(set) var loadFailed = false
+    public var errorMessage: String?
 
-    public var notifications: [Notification] = []
+    public var notifications: [Notification] { repository.notifications }
+    public var unreadCount: Int { repository.unreadCount }
 
     public init(
-        supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
-        sessionManager: UserSessionManager = UserSessionManager.shared
+        repository: (any NotificationRepository)? = nil,
+        router: NotificationRouter? = nil
     ) {
-        self.supabaseRepository = supabaseRepository
-        self.sessionManager = sessionManager
+        self.repository = repository ?? NotificationRepositoryImpl.shared
+        self.router = router ?? .shared
     }
 
-    func loadNotifications() async {
+    public func load() async {
+        isLoading = true
+        defer { isLoading = false }
         do {
-            let user = try await sessionManager.getCurrentUser()
-            guard let userId = user.id, !userId.isEmpty else { return }
-            let notif = try await supabaseRepository.getNotifications(userId: userId)
-            self.notifications = notif
+            try await repository.refresh()
+            loadFailed = false
         } catch {
-            e(error)
+            // Al salir de la pantalla se cancela la carga
+            guard !Task.isCancelled else { return }
+            e("NotificationsViewModel -> load", error: error)
+            loadFailed = true
         }
     }
 
-    func updateNotifications(userId: String) {
-        Task {
-            do {
-                let notif = try await supabaseRepository.getNotifications(userId: userId)
-                notifications = notif
-            } catch {
-                e(error)
-            }
-        }
+    /// Abre su destino. `NotificationHost` se encarga de navegar y marcarla como leída.
+    public func open(_ notification: Notification) {
+        router.open(PushMessage(notification))
     }
 
-    func markAllAsRead() {
-        guard let userId = sessionManager.userId, !userId.isEmpty else { return }
+    public func markAsRead(id: String) {
+        perform { try await self.repository.markAsRead(id: id) }
+    }
+
+    public func markAllAsRead() {
+        perform { try await self.repository.markAllAsRead() }
+    }
+
+    public func delete(id: String) {
+        perform { try await self.repository.delete(id: id) }
+    }
+
+    /// El repositorio ya deshizo el cambio si falló.
+    private func perform(_ action: @escaping @MainActor () async throws -> Void) {
         Task {
             do {
-                try await supabaseRepository.markAllAsRead(userId: userId)
+                try await action()
             } catch {
-                e(error)
+                e("NotificationsViewModel", error: error)
+                errorMessage = L10n.string("notifications.error.update")
             }
         }
     }
-    
-    
-    func markAsRead(id: String){
-        Task{
-            do{
-                try await supabaseRepository.markAsRead(notificationId: id)
-            }catch{
-                e(error)
-            }
-        }
-    }
-    
 }

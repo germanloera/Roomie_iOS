@@ -17,6 +17,8 @@ public struct AppNavHost: View {
     @State private var router = NavigationRouter()
     /// Compartido entre la tab Roomies y sus pantallas de salida y reseña, que se abren desde este NavigationStack.
     @State private var roomiesViewModel = RoomiesViewModel()
+    /// Compartido entre la pestaña, la campana y la pantalla de avisos.
+    @State private var notificationsViewModel = NotificationsViewModel()
 
     public var body: some View {
         NavigationStack(path: $router.path) {
@@ -27,8 +29,10 @@ public struct AppNavHost: View {
                 .SettingsGraph()
         }
         .BottomSheetGraph()
+        .notificationHost()
         .environment(router)
         .environment(roomiesViewModel)
+        .environment(notificationsViewModel)
         .environment(PermissionManager.shared)
         .environment(LocationRepository.shared)
         .environment(FilePickerRepository.shared)
