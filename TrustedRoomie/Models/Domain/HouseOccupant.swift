@@ -7,6 +7,17 @@
 
 import Foundation
 
+/// Datos del usuario embebidos en las consultas de ocupantes: `users!user_id(name, nickname)`.
+nonisolated public struct OccupantUser: Codable, Hashable, Sendable {
+    public var name: String
+    public var nickname: String?
+
+    public init(name: String = "", nickname: String? = nil) {
+        self.name = name
+        self.nickname = nickname
+    }
+}
+
 /// Entidad de ocupante de la casa correspondiente a la tabla `house_occupants` en Supabase.
 nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendable {
     public var id: String
@@ -19,6 +30,15 @@ nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendab
     public var exitReason: String?
     public var createdAt: String
     public var updatedAt: String
+    /// Solo presente cuando la consulta embebe al usuario.
+    public var user: OccupantUser?
+
+    /// Apodo del ocupante, o su nombre si no tiene.
+    @MainActor
+    public var displayName: String {
+        guard let user else { return "" }
+        return user.nickname.isBlank ? user.name : user.nickname.orEmpty
+    }
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -31,6 +51,7 @@ nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendab
         case exitReason = "exit_reason"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case user = "users"
     }
 
     public init(
@@ -43,7 +64,8 @@ nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendab
         exitDate: String? = nil,
         exitReason: String? = nil,
         createdAt: String = "",
-        updatedAt: String = ""
+        updatedAt: String = "",
+        user: OccupantUser? = nil
     ) {
         self.id = id
         self.propertyId = propertyId
@@ -55,6 +77,7 @@ nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendab
         self.exitReason = exitReason
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.user = user
     }
 
     public func copy(
@@ -67,7 +90,8 @@ nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendab
         exitDate: String? = nil,
         exitReason: String? = nil,
         createdAt: String? = nil,
-        updatedAt: String? = nil
+        updatedAt: String? = nil,
+        user: OccupantUser? = nil
     ) -> HouseOccupant {
         HouseOccupant(
             id: id ?? self.id,
@@ -79,7 +103,8 @@ nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendab
             exitDate: exitDate ?? self.exitDate,
             exitReason: exitReason ?? self.exitReason,
             createdAt: createdAt ?? self.createdAt,
-            updatedAt: updatedAt ?? self.updatedAt
+            updatedAt: updatedAt ?? self.updatedAt,
+            user: user ?? self.user
         )
     }
 }

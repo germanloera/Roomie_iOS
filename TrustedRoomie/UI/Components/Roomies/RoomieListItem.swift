@@ -17,22 +17,43 @@ public struct RoomieListItem: View {
     public var sinceDate: String
     public var chipText: String
     public var onChipTap: (() -> Void)?
+    /// Acción al tocar toda la tarjeta. Si es nil, la fila no es interactiva.
+    public var onTap: (() -> Void)?
 
     public init(
         initial: String = "M",
         name: String = "Diego Fernández",
         sinceDate: String = "Desde mar 2025",
         chipText: String = "Reseñar",
-        onChipTap: (() -> Void)? = nil
+        onChipTap: (() -> Void)? = nil,
+        onTap: (() -> Void)? = nil
     ) {
         self.initial = initial
         self.name = name
         self.sinceDate = sinceDate
         self.chipText = chipText
         self.onChipTap = onChipTap
+        self.onTap = onTap
     }
 
     public var body: some View {
+        if let onTap {
+            Button(action: onTap) { card }
+                .buttonStyle(.plain)
+        } else {
+            card
+        }
+    }
+
+    private var chip: some View {
+        Chip(
+            text: chipText,
+            color: Color.roomie.pineContainer,
+            textColor: Color.roomie.onPineContainer
+        )
+    }
+
+    private var card: some View {
         BaseCard {
             HStack(alignment: .center, spacing: 8) {
                 // Avatar circular con inicial
@@ -62,17 +83,13 @@ public struct RoomieListItem: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                // Chip de acción para reseñar
-                Button {
-                    onChipTap?()
-                } label: {
-                    Chip(
-                        text: chipText,
-                        color: Color.roomie.pineContainer,
-                        textColor: Color.roomie.onPineContainer
-                    )
+                // Chip de acción, o solo informativo si no tiene acción
+                if let onChipTap {
+                    Button(action: onChipTap) { chip }
+                        .buttonStyle(.plain)
+                } else {
+                    chip
                 }
-                .buttonStyle(.plain)
             }
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)

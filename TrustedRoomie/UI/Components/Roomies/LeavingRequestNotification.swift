@@ -50,9 +50,11 @@ public struct LeavingRequestNotification: View {
                 .font(.dmSans(.regular, size: 12))
                 .lineSpacing(16 - 12)
                 .foregroundStyle(Color.roomie.mute)
-                .padding(.bottom, 10)
+                .padding(.bottom, chipText.isEmpty ? 0 : 10)
 
-            YellowChip(text: chipText)
+            if !chipText.isEmpty {
+                YellowChip(text: chipText)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
