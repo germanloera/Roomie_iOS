@@ -137,6 +137,17 @@ public extension SupabaseRepository {
         return updatedUser
     }
 
+    /// Cambia el rol del usuario a `LEASEHOLDER`. Si ya lo es, no modifica nada.
+    func markUserAsLeaseholder(userId: String) async throws {
+        let client = await provider.awaitClient()
+        try await client
+            .from("users")
+            .update(["role": UserRole.leaseholder.rawValue])
+            .eq("id", value: userId.lowercased())
+            .neq("role", value: UserRole.leaseholder.rawValue)
+            .execute()
+    }
+
     /// Realiza un upsert de los contactos de emergencia en la tabla `emergency_contacts`
     /// y opcionalmente los guarda en persistencia local.
     func updateEmergencyContact(_ contacts: [EmergencyContact], saveLocally: Bool) async throws {

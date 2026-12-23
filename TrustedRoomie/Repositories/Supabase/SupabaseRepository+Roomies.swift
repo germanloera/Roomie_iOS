@@ -47,6 +47,16 @@ public extension SupabaseRepository {
         return occupancies.first
     }
 
+    /// Registra al usuario como titular de la propiedad. Si ya tiene una ocupación vigente no hace nada:
+    /// la app supone que cada usuario vive en una sola propiedad.
+    func addTitularOccupant(propertyId: String, userId: String) async throws {
+        guard try await getUserOccupancy(userId: userId) == nil else { return }
+
+        let client = await provider.awaitClient()
+        let occupant = NewHouseOccupant(propertyId: propertyId, userId: userId, role: .leaseholder)
+        try await client.from("house_occupants").insert(occupant).execute()
+    }
+
     func getPropertySummary(id: String) async throws -> PropertySummary {
         let client = await provider.awaitClient()
         return try await client

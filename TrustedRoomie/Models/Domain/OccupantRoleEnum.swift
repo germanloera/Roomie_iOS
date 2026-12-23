@@ -12,4 +12,13 @@ nonisolated public enum OccupantRoleEnum: String, Codable, CaseIterable, Sendabl
     case registered = "REGISTERED"
     case tenant = "TENANT"
     case leaseholder = "LEASEHOLDER"
+
+    /// Solo `LEASEHOLDER` es estable en la base; un valor desconocido se lee como inquilino en vez de fallar.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let rawValue = try container.decode(String.self)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .uppercased()
+        self = OccupantRoleEnum(rawValue: rawValue) ?? .tenant
+    }
 }

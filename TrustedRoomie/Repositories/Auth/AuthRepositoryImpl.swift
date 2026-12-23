@@ -149,6 +149,17 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
         }
     }
 
+    public func refreshSessionUser() async throws -> User {
+        let user = try await repo.getCurrentUserData()
+
+        // Auth entrega el UUID en mayúsculas y la base de datos en minúsculas.
+        if case .authenticated(let userId, let email, _) = sessionSubject.value,
+           user.id?.caseInsensitiveCompare(userId) == .orderedSame {
+            sessionSubject.send(.authenticated(userId: userId, email: email, userData: user))
+        }
+        return user
+    }
+
     public func signOut() async throws {
         do {
             let client = await supabase.awaitClient()

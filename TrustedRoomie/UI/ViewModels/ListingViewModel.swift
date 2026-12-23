@@ -249,6 +249,10 @@ public extension ListingViewModel{
                 await savePlaces()
                 await saveServices()
                 
+                // La ocupación va primero para que exista cuando aparezcan las tabs de titular.
+                await saveTitularOccupant()
+                await saveLeaseholderRole()
+                
                 router?.back()
             } catch {
                 self.errorMessage = error.localizedDescription
@@ -318,6 +322,39 @@ public extension ListingViewModel{
             }
         }
         
+    }
+    
+    private func saveTitularOccupant() async {
+        guard let propertyId = self.property.id, let userId = self.user.id else {
+            e("saveTitularOccupant Error: falta el id de la propiedad o del usuario")
+            return
+        }
+        do{
+            try await self.repository.addTitularOccupant(propertyId: propertyId, userId: userId)
+        }catch{
+            e("saveTitularOccupant Error")
+            e(error)
+        }
+    }
+    
+    /// Al publicar, el usuario pasa a `LEASEHOLDER`; si ya lo era, se queda como está.
+    private func saveLeaseholderRole() async {
+        guard self.user.role != .leaseholder else { return }
+        guard let userId = self.user.id else {
+            e("saveLeaseholderRole Error: falta el id del usuario")
+            return
+        }
+        do{
+            try await self.repository.markUserAsLeaseholder(userId: userId)
+            self.user = try await self.authRepository.refreshSessionUser()
+            // RLS puede ignorar el UPDATE sin lanzar error, por eso se revisa el rol guardado.
+            if self.user.role != .leaseholder {
+                e("saveLeaseholderRole Error: el rol sigue siendo \(self.user.role.rawValue)")
+            }
+        }catch{
+            e("saveLeaseholderRole Error")
+            e(error)
+        }
     }
     
     

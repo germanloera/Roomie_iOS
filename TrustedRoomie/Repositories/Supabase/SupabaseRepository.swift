@@ -17,6 +17,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getEmergencyContacts(userId: String, policy: PersistencePolicy) async throws -> [EmergencyContact]
     @discardableResult
     func updateUserData(_ newData: User, saveLocally: Bool) async throws -> User
+    func markUserAsLeaseholder(userId: String) async throws
     func updateEmergencyContact(_ contacts: [EmergencyContact], saveLocally: Bool) async throws
     func getAvailableListing(policy: PersistencePolicy) async throws -> [Listing]
     func getUserHistory(userId: String, policy: PersistencePolicy) async throws -> [TenantResidenceHistory]
@@ -50,6 +51,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getLeaseHolderCurrentListing(userId: String) async throws -> Listing?
 
     func getUserOccupancy(userId: String) async throws -> HouseOccupant?
+    func addTitularOccupant(propertyId: String, userId: String) async throws
     func getPropertySummary(id: String) async throws -> PropertySummary
     func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant]
     func getPastOccupants(propertyId: String) async throws -> [HouseOccupant]

@@ -21,6 +21,18 @@ public struct HomeTabs: View {
     }
 
     public var body: some View {
+        // El contenedor conserva su identidad al cambiar de rol; las ramas del `switch` no.
+        ZStack {
+            tabs
+        }
+        .onChange(of: currentUserType) {
+            // Los ids significan otra cosa según el rol: 3 es Perfil para REGISTERED y Roomies para LEASEHOLDER.
+            selection = 0
+        }
+    }
+
+    @ViewBuilder
+    private var tabs: some View {
 
         switch currentUserType {
         case .new:
