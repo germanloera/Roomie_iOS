@@ -35,6 +35,7 @@
 			membershipExceptions = (
 				Info.plist,
 				Info/export_schema.sql,
+				Info/fix_guest_listings_view.sql,
 				Info/schema.sql,
 				Info/seed_01_tenants.sql,
 				Info/seed_02_data.sql,

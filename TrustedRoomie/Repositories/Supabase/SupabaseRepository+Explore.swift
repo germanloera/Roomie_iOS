@@ -8,21 +8,25 @@ import Supabase
 import Foundation
 
 public extension SupabaseRepository {
-    
-    func getNearbyProperties() async throws -> [ListingWithProperty]{
-        
+
+    /// Anuncios disponibles que cumplen la búsqueda. Sin coordenadas no se pueden ubicar en el mapa.
+    func getNearbyProperties(_ search: ListingSearch) async throws -> [ListingWithProperty] {
         let client = await provider.awaitClient()
-        
-        let properties: [ListingWithProperty] =
-        try await client
+        var query = client
             .from("listings_with_properties")
             .select()
-        // .eq("user_id", value: userId)
-            .execute()
-            .value
-        
-        return properties
-        
+            .eq("status", value: ListingStatusEnum.disponible.rawValue)
+            .not("latitude", operator: .is, value: "null")
+            .not("longitude", operator: .is, value: "null")
+
+        if let bounds = search.bounds {
+            query = query
+                .gte("latitude", value: bounds.south)
+                .lte("latitude", value: bounds.north)
+                .gte("longitude", value: bounds.west)
+                .lte("longitude", value: bounds.east)
+        }
+        return try await query.execute().value
     }
 
     /// Anuncio con los datos de su propiedad, o nil si ya no existe.

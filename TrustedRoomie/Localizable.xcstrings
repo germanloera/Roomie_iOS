@@ -1949,6 +1949,40 @@
         }
       }
     },
+    "explore.empty_area" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No rooms available in this area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay habitaciones disponibles en esta zona"
+          }
+        }
+      }
+    },
+    "explore.enable_location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar ubicación"
+          }
+        }
+      }
+    },
     "explore.filter_button" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2017,6 +2051,40 @@
         }
       }
     },
+    "explore.search_area" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search this area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en esta zona"
+          }
+        }
+      }
+    },
+    "explore.search_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't load the rooms"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos cargar las habitaciones"
+          }
+        }
+      }
+    },
     "explore.search_placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2030,6 +2098,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar habitaciones o zonas..."
+          }
+        }
+      }
+    },
+    "explore.searching" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching..."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando..."
           }
         }
       }

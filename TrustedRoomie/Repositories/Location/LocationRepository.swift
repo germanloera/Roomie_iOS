@@ -19,14 +19,27 @@ public final class LocationRepository: LocationRepositoryProtocol {
     public private(set) var lastError: LocationError?
 
     private let locationService: LocationService
+    @ObservationIgnored private var inFlightUpdate: Task<LocationModel, any Error>?
 
     public init(locationService: LocationService = .shared) {
         self.locationService = locationService
     }
 
     /// Fuerza la actualización de la coordenada actual con alta precisión.
+    ///
+    /// Las llamadas simultáneas comparten la petición: `LocationService` cancela la anterior al recibir otra.
     @discardableResult
     public func updateLocation() async throws -> LocationModel {
+        if let inFlightUpdate { return try await inFlightUpdate.value }
+        let update = Task {
+            defer { inFlightUpdate = nil }
+            return try await requestLocation()
+        }
+        inFlightUpdate = update
+        return try await update.value
+    }
+
+    private func requestLocation() async throws -> LocationModel {
         isLoading = true
         lastError = nil
 

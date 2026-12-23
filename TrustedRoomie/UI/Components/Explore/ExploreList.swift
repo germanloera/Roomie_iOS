@@ -45,7 +45,7 @@ public struct ExploreList: View {
                 Spacer()
 
                 PublishAdd(
-                    text: "explore.view_map",
+                    text: L10n.string("explore.view_map"),
                     iconName: "ic_explore"
                 ) {
                     if let onMapTap {
@@ -72,6 +72,25 @@ public struct ExploreList: View {
                         ) {
                             router?.navigate(to:  OnboardingRoute.Login)
                         }
+                    }
+                    if vm.showsEmptyMessage {
+                        Text("explore.empty_area")
+                            .font(.dmSans(.regular, size: 14))
+                            .foregroundStyle(Color.roomie.mute)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 40)
+                    } else if vm.searchFailed {
+                        VStack(spacing: 12) {
+                            Text("explore.search_failed")
+                                .font(.dmSans(.regular, size: 14))
+                                .foregroundStyle(Color.roomie.mute)
+                                .multilineTextAlignment(.center)
+                            Button("common.retry") { vm.retry() }
+                                .tint(Color.roomie.pine)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 24)
                     }
                     // Lista de tarjetas de publicaciones
                     ForEach(vm.properties) { item in
