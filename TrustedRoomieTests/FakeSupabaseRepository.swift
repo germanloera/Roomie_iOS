@@ -66,6 +66,18 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func markChatRead(chatId: String) async throws {}
     func chatEvents(chatId: String?) -> AsyncStream<ChatEvent> { AsyncStream { _ in } }
 
+    // MARK: - Explorar
+
+    private(set) var searches: [ListingSearch] = []
+    /// Respuesta de la búsqueda; recibe el número de llamada, desde 0.
+    var onSearch: ((Int, ListingSearch) async throws -> [ListingWithProperty])?
+
+    func getNearbyProperties(_ search: ListingSearch) async throws -> [ListingWithProperty] {
+        searches.append(search)
+        guard let onSearch else { throw Failure() }
+        return try await onSearch(searches.count - 1, search)
+    }
+
     // MARK: - Sin uso en estas pruebas
 
     func hasActiveAuthenticatedSession() async -> Bool { false }
@@ -82,7 +94,6 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func saveListingRules(rules: [ListingRule]) async throws { throw Failure() }
     func saveNearbyPlaces(places: [ListingNearbyPlace]) async throws { throw Failure() }
     func saveAmenities(amenities: [ListingAmenity]) async throws { throw Failure() }
-    func getNearbyProperties() async throws -> [ListingWithProperty] { throw Failure() }
     func getListing(id: String) async throws -> ListingWithProperty? { throw Failure() }
     func getSharedServices(id: String) async throws -> [ListingSharedService] { throw Failure() }
     func getAmenities(id: String) async throws -> [ListingAmenity] { throw Failure() }

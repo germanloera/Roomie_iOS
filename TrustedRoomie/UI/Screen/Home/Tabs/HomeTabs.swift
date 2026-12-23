@@ -54,7 +54,7 @@ public struct HomeTabs: View {
                     Tab(item.text, systemImage: item.iconName, value: item.id) {
                         switch item.id {
                         case HomeTabsUnregistered.explore.id:
-                            ExploreTab()
+                            ExploreTab(mapTopPadding: 8)
                         case HomeTabsUnregistered.profile.id:
                             ProfileTab().screenSetup(config: ScreenConfig())
                         default: EmptyView()

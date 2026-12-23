@@ -21,7 +21,9 @@ import Observation
 struct ExploreTab: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @StateObject private var vm = ExploreTabViewModel()
-   
+
+    /// Espacio sobre los controles del mapa; por defecto, el del buscador de `MapTop`.
+    var mapTopPadding: CGFloat = 60
 
     public var body: some View {
         
@@ -30,11 +32,12 @@ struct ExploreTab: View {
                 switch vm.activeView {
                 case .map:
                     MapView(
+                        topPadding: mapTopPadding,
                         onListTap: {
                             vm.setTab(.list)
                         },
                         onCardTap: { id in
-                            router?.navigate(to: HomeRoute.ListingDetails(id: id, listing: vm.select(id: id)))
+                            router?.navigate(to: HomeRoute.ListingDetails(id: id, listing: vm.listing(id: id)))
                         
                         }
                         
@@ -46,7 +49,7 @@ struct ExploreTab: View {
                             vm.setTab(.map)
                         },
                         onCardTap: {id in
-                            router?.navigate(to: HomeRoute.ListingDetails(id: id, listing: vm.select(id: id)))
+                            router?.navigate(to: HomeRoute.ListingDetails(id: id, listing: vm.listing(id: id)))
                         }
                     )
             
@@ -56,6 +59,8 @@ struct ExploreTab: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .environmentObject(vm)
+        .task { vm.start() }
+        .onChange(of: vm.locationStatus) { vm.onLocationStatusChanged() }
        
     }
 }

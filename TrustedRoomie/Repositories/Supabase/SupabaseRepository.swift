@@ -29,7 +29,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func saveNearbyPlaces(places: [ListingNearbyPlace]) async throws
     func saveAmenities(amenities: [ListingAmenity]) async throws
     
-    func getNearbyProperties() async throws -> [ListingWithProperty]
+    func getNearbyProperties(_ search: ListingSearch) async throws -> [ListingWithProperty]
     func getListing(id: String) async throws -> ListingWithProperty?
     func getSharedServices(id: String) async throws -> [ListingSharedService]
     func getAmenities(id: String) async throws  -> [ListingAmenity]
