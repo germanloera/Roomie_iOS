@@ -13,40 +13,35 @@ import SwiftUI
 public struct LeaveRequest: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    @State private var selectedReasonIndex: Int = 0
-    @State private var comments: String = ""
+    @Environment(RoomiesViewModel.self) private var vm: RoomiesViewModel?
+    @State private var isVisible = false
 
-    public var initial: String
-    public var name: String
-    public var role: String
-    public var reasons: [String]
-    public var onBackTap: (() -> Void)?
-    public var onSendRequestTap: (() -> Void)?
-
-    public init(
-        initial: String = "DF",
-        name: String = "Diego Fernández",
-        role: String = "Inquilino",
-        reasons: [String] = [
-            "Cambio de ciudad",
-            "Cambio de trabajo",
-            "Fin de contrato",
-            "Presupuesto",
-            "Otro motivo",
-        ],
-        onBackTap: (() -> Void)? = nil,
-        onSendRequestTap: (() -> Void)? = nil
-    ) {
-        self.initial = initial
-        self.name = name
-        self.role = role
-        self.reasons = reasons
-        self.onBackTap = onBackTap
-        self.onSendRequestTap = onSendRequestTap
-    }
+    public init() {}
 
     public var body: some View {
-        VStack {
+        if let vm {
+            content(vm: vm)
+        }
+    }
+
+    private func roleText(_ role: OccupantRoleEnum?) -> String {
+        role == .leaseholder ? L10n.string("roomies.chip.titular") : L10n.string("roomies.chip.tenant")
+    }
+
+    private func send(_ vm: RoomiesViewModel) {
+        Task {
+            // Si el usuario ya salió de la pantalla mientras guardaba, no se cierra otra por error.
+            if await vm.submitLeave(), isVisible {
+                router?.back()
+            }
+        }
+    }
+
+    private func content(vm: RoomiesViewModel) -> some View {
+        @Bindable var vm = vm
+        let name = vm.selectedRoomie?.displayName ?? ""
+
+        return VStack {
             VStack(alignment: .leading, spacing: 10) {
                 // Tarjeta de información del inquilino
                 BaseCard {
@@ -56,7 +51,7 @@ public struct LeaveRequest: View {
                                 .fill(Color.roomie.warn)
                                 .frame(width: 30, height: 30)
 
-                            Text(initial)
+                            Text(name.initials())
                                 .font(.dmSans(.semiBold, size: 11.4))
                                 .lineSpacing(17.1 - 11.4)
                                 .foregroundStyle(Color.roomie.messageText)
@@ -69,7 +64,7 @@ public struct LeaveRequest: View {
                                 .lineSpacing(20 - 14)
                                 .foregroundStyle(Color.roomie.ink)
 
-                            Text(role)
+                            Text(roleText(vm.selectedRoomie?.role))
                                 .font(.dmSans(.regular, size: 12))
                                 .lineSpacing(16 - 12)
                                 .foregroundStyle(Color.roomie.mute)
@@ -82,7 +77,7 @@ public struct LeaveRequest: View {
                 // Tarjeta de aviso aclaratorio
                 VStack(alignment: .leading, spacing: 0) {
                     Text(
-                        "roomies.invite.notice"
+                        vm.isTitular ? "roomies.leave_request.titular_notice" : "roomies.invite.notice"
                     )
                     .font(.dmSans(.regular, size: 14))
                     .lineSpacing(20 - 14)
@@ -101,15 +96,13 @@ public struct LeaveRequest: View {
 
                 // Chips de selección de motivo (Flow / Wrapping)
                 WrappingHStack(horizontalSpacing: 8, verticalSpacing: 8) {
-                    ForEach(Array(reasons.enumerated()), id: \.offset) { index, reason in
+                    ForEach(LeaveReason.allCases) { reason in
                         ToggleChip(
-                            text: reason,
-                            selected: selectedReasonIndex == index,
-                            onToggle: { isSelected in
-                                if isSelected {
-                                    selectedReasonIndex = index
-                                }
-                            }
+                            isSelected: Binding(
+                                get: { vm.leaveReason == reason },
+                                set: { if $0 { vm.leaveReason = reason } }
+                            ),
+                            text: reason.label
                         )
                     }
                 }
@@ -118,7 +111,7 @@ public struct LeaveRequest: View {
                 InputWithLabel(
                     label: "roomies.leave_request.comments_label",
                     lines: 3,
-                    text: $comments
+                    text: $vm.leaveComment
                 )
 
                 // Mensaje informativo inferior
@@ -129,8 +122,12 @@ public struct LeaveRequest: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            LeaveRequestBottomBar(onLeaveTap: onSendRequestTap)
+            LeaveRequestBottomBar(onLeaveTap: { send(vm) })
+                .formSubmitState(isEnabled: vm.canSubmitLeave, isSubmitting: vm.isSubmitting)
         }
+        .errorAlert($vm.formErrorMessage)
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
     }
 }
 
@@ -205,4 +202,5 @@ private struct FlowLayout: Layout {
 #Preview {
     LeaveRequest()
         .environment(NavigationRouter())
+        .environment(RoomiesViewModel())
 }

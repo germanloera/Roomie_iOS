@@ -40,6 +40,32 @@ extension View {
         modifier(CardBackground(cornerRadius: cornerRadius, hasShadow: hasShadow))
     }
 
+    /// Alerta de error con el mismo formato que `ListingCreateEditScreen`. Se muestra mientras `message` no sea nil.
+    public func errorAlert(_ message: Binding<String?>) -> some View {
+        alert(
+            "Error",
+            isPresented: Binding(
+                get: { message.wrappedValue != nil },
+                set: { if !$0 { message.wrappedValue = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(message.wrappedValue ?? "")
+        }
+    }
+
+    /// Bloquea y atenúa el botón de un formulario si faltan datos o mientras guarda.
+    public func formSubmitState(isEnabled: Bool, isSubmitting: Bool) -> some View {
+        disabled(!isEnabled)
+            .opacity(isEnabled ? 1 : 0.6)
+            .overlay {
+                if isSubmitting {
+                    ProgressView()
+                }
+            }
+    }
+
     /// Aplica un borde punteado/discontinuo con esquinas redondeadas.
     /// Equivalente en SwiftUI a `Modifier.dashedBorder(...)` de Jetpack Compose.
     public func dashedBorder(

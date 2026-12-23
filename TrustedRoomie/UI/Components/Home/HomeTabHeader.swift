@@ -4,12 +4,24 @@ public struct HomeTabHeader: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
     var id: Int = -1
+    /// Título y subtítulo dinámicos; por ahora solo los usa Roomies.
+    var title: String?
+    var subtitle: String?
 
+    /// Solo los usa Home.
     var userName: String = ""
     var listingTitle: String = ""
 
-    init(id: Int = -1, userName: String = "", listingTitle: String = "") {
+    init(
+        id: Int = -1,
+        title: String? = nil,
+        subtitle: String? = nil,
+        userName: String = "",
+        listingTitle: String = ""
+    ) {
         self.id = id
+        self.title = title
+        self.subtitle = subtitle
         self.userName = userName
         self.listingTitle = listingTitle
     }
@@ -85,10 +97,21 @@ public struct HomeTabHeader: View {
                     .foregroundStyle(Color.roomie.ink)
 
             case HomeTabsTenantLeaseholder.roomies.id:
-                Text("navigation.tab.roomies")
-                    .font(.fraunces(.regular, size: 24))
-                    .lineSpacing(30 - 24)
-                    .foregroundStyle(Color.roomie.ink)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title ?? L10n.string("navigation.tab.roomies"))
+                        .font(.fraunces(.regular, size: 24))
+                        .lineSpacing(30 - 24)
+                        .lineLimit(1)
+                        .foregroundStyle(Color.roomie.ink)
+
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.dmSans(.regular, size: 12))
+                            .lineSpacing(16 - 12)
+                            .lineLimit(1)
+                            .foregroundStyle(Color.roomie.mute)
+                    }
+                }
 
             case HomeTabsTenantLeaseholder.profile.id, HomeTabsRegistered.profile.id:
 

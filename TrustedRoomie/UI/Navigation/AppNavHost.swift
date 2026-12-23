@@ -15,6 +15,8 @@ import SwiftUI
  */
 public struct AppNavHost: View {
     @State private var router = NavigationRouter()
+    /// Compartido entre la tab Roomies y sus pantallas de salida y reseña, que se abren desde este NavigationStack.
+    @State private var roomiesViewModel = RoomiesViewModel()
 
     public var body: some View {
         NavigationStack(path: $router.path) {
@@ -26,6 +28,7 @@ public struct AppNavHost: View {
         }
         .BottomSheetGraph()
         .environment(router)
+        .environment(roomiesViewModel)
         .environment(PermissionManager.shared)
         .environment(LocationRepository.shared)
         .environment(FilePickerRepository.shared)

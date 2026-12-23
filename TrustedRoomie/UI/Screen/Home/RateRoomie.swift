@@ -13,27 +13,31 @@ import SwiftUI
 public struct RateRoomie: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var title: String
-    public var subtitle: String
-    public var onBackTap: (() -> Void)?
-    public var onPublishReviewTap: (() -> Void)?
+    @Environment(RoomiesViewModel.self) private var vm: RoomiesViewModel?
+    @State private var isVisible = false
 
-    public init(
-        title: String = "Dejar reseña",
-        subtitle: String = "Reseña del inquilino",
-        onBackTap: (() -> Void)? = nil,
-        onPublishReviewTap: (() -> Void)? = nil
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        self.onBackTap = onBackTap
-        self.onPublishReviewTap = onPublishReviewTap
-    }
+    public init() {}
 
     public var body: some View {
-        VStack {
+        if let vm {
+            content(vm: vm)
+        }
+    }
+
+    private func content(vm: RoomiesViewModel) -> some View {
+        @Bindable var vm = vm
+        let name = vm.selectedRoomie?.displayName ?? ""
+
+        return VStack {
             VStack(alignment: .leading, spacing: 10) {
-                RateItem()
+                RateItem(
+                    initial: name.initials(),
+                    name: name,
+                    rating: Float(vm.reviewStars),
+                    placeholder: "roomies.rate.comment_placeholder",
+                    onRatingChanged: { vm.reviewStars = Int($0) },
+                    onCommentChanged: { vm.reviewComment = $0 }
+                )
 
                 Text(
                     "roomies.rate.disclaimer"
@@ -48,11 +52,20 @@ public struct RateRoomie: View {
                 text: "roomies.rate.submit",
                 color: Color.roomie.pine
             ) {
-                if let onPublishReviewTap {
-                    onPublishReviewTap()
-                } else {
-                    router?.back()
-                }
+                send(vm)
+            }
+            .formSubmitState(isEnabled: vm.canSubmitReview, isSubmitting: vm.isSubmitting)
+        }
+        .errorAlert($vm.formErrorMessage)
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
+    }
+
+    private func send(_ vm: RoomiesViewModel) {
+        Task {
+            // Si el usuario ya salió de la pantalla mientras guardaba, no se cierra otra por error.
+            if await vm.submitReview(), isVisible {
+                router?.back()
             }
         }
     }
@@ -61,4 +74,5 @@ public struct RateRoomie: View {
 #Preview {
     RateRoomie()
         .environment(NavigationRouter())
+        .environment(RoomiesViewModel())
 }

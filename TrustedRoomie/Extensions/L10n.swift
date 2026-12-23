@@ -117,6 +117,21 @@ public enum L10n {
         }
     }
 
+    // MARK: - Roomies
+    public enum Roomies {
+        public static func membersCount(_ count: Int) -> String {
+            String(localized: "roomies.header.members_count \(count)")
+        }
+
+        public static func since(_ date: String) -> String {
+            String(localized: "roomies.member.since \(date)")
+        }
+
+        public static func average(_ stars: Double) -> String {
+            String(localized: "roomies.leaving_request.average \(String(format: "%.1f", stars))")
+        }
+    }
+
     // MARK: - Listados y Propiedades
     public enum Listing {
         public static func pricePerMonth(_ price: String) -> String {
