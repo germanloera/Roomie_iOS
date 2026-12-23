@@ -78,6 +78,11 @@ public struct RoomiesTab: View {
             }
         }
         .errorAlert($vm.errorMessage)
+        .onAppear {
+            // El view model vive más que la tab: al publicar un lugar, la ocupación se crea después de su carga.
+            guard vm.occupancy == nil, !vm.isLoading else { return }
+            Task { await vm.refresh() }
+        }
     }
 
     private func headerSubtitle(_ vm: RoomiesViewModel) -> String? {

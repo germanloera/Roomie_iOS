@@ -22,6 +22,10 @@ public protocol AuthRepository: Sendable {
     /// Inicia sesión con correo y contraseña.
     func signIn(email: String, password: String) async -> AuthResult
 
+    /// Vuelve a leer el usuario de la base de datos y lo publica en `session`.
+    /// No publica nada si la sesión se cerró o cambió de usuario durante la lectura.
+    func refreshSessionUser() async throws -> User
+
     /// Cierra la sesión activa en Supabase.
     func signOut() async throws
 }

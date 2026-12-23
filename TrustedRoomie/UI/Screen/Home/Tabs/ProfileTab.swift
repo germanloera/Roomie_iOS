@@ -25,8 +25,13 @@ public struct ProfileTab: View {
                 ProfileEmptyState()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             } else {
-                ProfileSessionStartedState()
-                
+                VStack(spacing: 0) {
+                    // REGISTERED ya tiene el acceso a Configuración en su barra de navegación.
+                    if id == HomeTabsTenantLeaseholder.profile.id {
+                        HomeTabHeader(id: id)
+                    }
+                    ProfileSessionStartedState()
+                }
             }
             
         }
