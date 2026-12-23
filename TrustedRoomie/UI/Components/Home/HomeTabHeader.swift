@@ -54,7 +54,7 @@ public struct HomeTabHeader: View {
 
                 HStack {
                     Button {
-                        router?.navigate(to: HomeRoute.Messages())
+                        router?.navigate(to: HomeRoute.Chats)
 
                     } label: {
                         Image(systemName: "message")
