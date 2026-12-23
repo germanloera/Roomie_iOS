@@ -5,41 +5,105 @@
 //  Created by German Loera on 12/8/26.
 //
 
+import Foundation
 import Supabase
 
+private let inboxLimit = 50
+
 public extension SupabaseRepository {
-    
-    func getNotifications(userId: String) async throws -> [Notification]{
+
+    /// Cliente con una sesión válida. Sin ella, RLS no modifica ninguna fila y tampoco da error.
+    private func clientWithSession() async throws -> SupabaseClient {
         let client = await provider.awaitClient()
-        let result : [Notification] =
-        try await client
+        _ = try await client.auth.session
+        return client
+    }
+
+    /// Usuario en sesión, en minúsculas, o nil si no hay ninguno.
+    func currentUserId() async -> String? {
+        let client = await provider.awaitClient()
+        guard let user = client.auth.currentUser, !user.isAnonymous else { return nil }
+        return user.id.uuidString.lowercased()
+    }
+
+    // MARK: - Bandeja
+
+    /// Avisos más recientes del usuario, leídos y sin leer.
+    func getNotifications(userId: String) async throws -> [Notification] {
+        try await clientWithSession()
             .from("notifications")
             .select()
-            .eq("user_id", value: userId)
-            .eq("is_read", value: false)
+            .eq("user_id", value: userId.lowercased())
+            .order("created_at", ascending: false)
+            .order("id") // Orden fijo entre avisos creados a la vez
+            .limit(inboxLimit)
             .execute()
             .value
-        
+    }
 
-        return result
-    }
-    
-    
-     func markAllAsRead(userId: String) async throws {
-        let client = await provider.awaitClient()
-        try await client.from("notifications")
-             .update(["is_read": true])
-             .eq("user_id", value: userId)
-             .execute()
-    }
-    
     func markAsRead(notificationId: String) async throws {
-       let client = await provider.awaitClient()
-       try await client.from("notifications")
+        try await clientWithSession()
+            .from("notifications")
             .update(["is_read": true])
-            .eq("id", value: notificationId)
+            .eq("id", value: notificationId.lowercased())
             .execute()
-   }
-    
-}
+    }
 
+    func markAllAsRead(userId: String) async throws {
+        try await clientWithSession()
+            .from("notifications")
+            .update(["is_read": true])
+            .eq("user_id", value: userId.lowercased())
+            .eq("is_read", value: false)
+            .execute()
+    }
+
+    func markChatNotificationsAsRead(userId: String, chatId: String) async throws {
+        try await clientWithSession()
+            .from("notifications")
+            .update(["is_read": true])
+            .eq("user_id", value: userId.lowercased())
+            .eq("is_read", value: false)
+            .eq("target_params->>chat_id", value: chatId.lowercased())
+            .execute()
+    }
+
+    func deleteNotification(id: String) async throws {
+        try await clientWithSession()
+            .from("notifications")
+            .delete()
+            .eq("id", value: id.lowercased())
+            .execute()
+    }
+
+    // MARK: - Dispositivo
+
+    /// `token` es el Firebase Installation ID. Sin `p_platform`, el servidor lo guardaría como Android.
+    func registerDeviceToken(_ token: String) async throws {
+        try await clientWithSession()
+            .rpc("register_device_token", params: ["p_token": token, "p_platform": "ios"])
+            .execute()
+    }
+
+    func unregisterDeviceToken(_ token: String) async throws {
+        try await clientWithSession()
+            .rpc("unregister_device_token", params: ["p_token": token])
+            .execute()
+    }
+
+    // MARK: - Preferencias
+
+    /// Guarda solo las preferencias de avisos y devuelve el usuario actualizado.
+    func updateNotificationPreferences(userId: String, push: Bool, email: Bool) async throws -> User {
+        let user: User = try await clientWithSession()
+            .from("users")
+            .update(["push_notifications_enabled": push, "email_notifications_enabled": email])
+            .eq("id", value: userId.lowercased())
+            .select()
+            .single()
+            .execute()
+            .value
+        try? await persistence.save(user, forKey: PersistenceKeys.currentUser)
+        return user
+    }
+}

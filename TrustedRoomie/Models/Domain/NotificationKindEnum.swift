@@ -19,4 +19,10 @@ nonisolated public enum NotificationKindEnum: String, Codable, CaseIterable, Sen
     case review = "review"
     case incident = "incident"
     case general = "general"
+
+    /// Un tipo que esta versión no conoce se lee como general, para que no impida cargar la bandeja.
+    public init(from decoder: any Decoder) throws {
+        let rawValue = try decoder.singleValueContainer().decode(String.self)
+        self = NotificationKindEnum(rawValue: rawValue) ?? .general
+    }
 }

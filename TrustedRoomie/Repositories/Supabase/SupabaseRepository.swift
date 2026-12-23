@@ -30,6 +30,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func saveAmenities(amenities: [ListingAmenity]) async throws
     
     func getNearbyProperties() async throws -> [ListingWithProperty]
+    func getListing(id: String) async throws -> ListingWithProperty?
     func getSharedServices(id: String) async throws -> [ListingSharedService]
     func getAmenities(id: String) async throws  -> [ListingAmenity]
     func getNearbyPlaces(id: String) async throws  -> [ListingNearbyPlace]
@@ -39,7 +40,12 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getNotifications(userId: String) async throws -> [Notification]
     func markAllAsRead(userId: String) async throws
     func markAsRead(notificationId: String) async throws
-    
+    func markChatNotificationsAsRead(userId: String, chatId: String) async throws
+    func deleteNotification(id: String) async throws
+    func currentUserId() async -> String?
+    func registerDeviceToken(_ token: String) async throws
+    func unregisterDeviceToken(_ token: String) async throws
+    func updateNotificationPreferences(userId: String, push: Bool, email: Bool) async throws -> User
     
     func getMyChats() async throws -> [ChatSummary]
     func startListingChat(listingId: String) async throws -> String

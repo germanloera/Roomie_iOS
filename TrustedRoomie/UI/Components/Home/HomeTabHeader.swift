@@ -2,6 +2,7 @@ import SwiftUI
 
 public struct HomeTabHeader: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(NotificationsViewModel.self) private var notificationsVM: NotificationsViewModel?
 
     var id: Int = -1
     /// Título y subtítulo dinámicos; por ahora solo los usa Roomies.
@@ -25,6 +26,8 @@ public struct HomeTabHeader: View {
         self.userName = userName
         self.listingTitle = listingTitle
     }
+
+    private var unreadCount: Int { notificationsVM?.unreadCount ?? 0 }
 
     public var body: some View {
 
@@ -65,15 +68,19 @@ public struct HomeTabHeader: View {
                     .buttonStyle(.plain)
 
                     Button {
-                        router?.navigate(to: HomeRoute.NotificationRoute())
+                        router?.navigate(to: HomeRoute.NotificationRoute)
 
                     } label: {
                         Image(systemName: "bell")
                             .font(.system(size: 14, weight: .semibold))
                             .frame(width: 40.0, height: 40.0)
                             .glassEffect()
+                            .overlay(alignment: .topTrailing) {
+                                UnreadBadge(count: unreadCount)
+                            }
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(L10n.Notifications.openInbox(unread: unreadCount))
 
                 }
 

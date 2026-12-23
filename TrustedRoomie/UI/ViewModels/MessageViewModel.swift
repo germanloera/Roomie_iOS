@@ -25,15 +25,21 @@ public final class MessageViewModel {
 
     private let chatId: String
     private let repository: any SupabaseRepositoryProtocol
+    private let notificationRepository: any NotificationRepository
+    private let activeChat: ActiveChat
     @ObservationIgnored private var isVisible = false
     @ObservationIgnored private var isAppActive = true
 
     public init(
         chatId: String,
-        supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared
+        supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
+        notificationRepository: (any NotificationRepository)? = nil,
+        activeChat: ActiveChat? = nil
     ) {
         self.chatId = chatId.lowercased()
         self.repository = supabaseRepository
+        self.notificationRepository = notificationRepository ?? NotificationRepositoryImpl.shared
+        self.activeChat = activeChat ?? .shared
     }
 
     // MARK: - Carga y mensajes en vivo
@@ -42,7 +48,12 @@ public final class MessageViewModel {
     public func run(userId: String) async {
         self.userId = userId.lowercased()
         isVisible = true
-        defer { isVisible = false }
+        activeChat.enter(chatId)
+        defer {
+            isVisible = false
+            activeChat.leave(chatId)
+        }
+        clearNotifications()
 
         async let chat: Void = loadChat()
         async let history: Void = loadMessages()
@@ -64,6 +75,7 @@ public final class MessageViewModel {
         let wasActive = isAppActive
         isAppActive = isActive
         guard isActive, !wasActive, isVisible else { return }
+        clearNotifications()
         Task { await reload() }
     }
 
@@ -101,6 +113,18 @@ public final class MessageViewModel {
             try await repository.markChatRead(chatId: chatId)
         } catch {
             log(error, in: "markRead")
+        }
+    }
+
+    /// Marca como leídos los avisos de esta conversación y los retira del Centro de notificaciones.
+    private func clearNotifications() {
+        guard isAppActive else { return }
+        Task {
+            do {
+                try await notificationRepository.markChatAsRead(chatId: chatId)
+            } catch {
+                log(error, in: "clearNotifications")
+            }
         }
     }
 

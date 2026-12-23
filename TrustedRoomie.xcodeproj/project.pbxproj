@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		000000000000000200000023 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000013 /* FirebaseMessaging */; };
 		000000000000000200000021 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000011 /* Supabase */; };
 		000000000000000200000022 /* FlagsmithClient in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000012 /* FlagsmithClient */; };
 		4AEFFBB330BA7A84004D22E9 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 4AEFFBB230BA7A84004D22E9 /* Lottie */; };
@@ -41,6 +42,7 @@
 				Info/test_accounts.csv,
 				Info/test_accounts_personal_info.csv,
 				Info/test_accounts_properties.csv,
+				TrustedRoomie.entitlements,
 			);
 			target = 000000000000000100000000 /* TrustedRoomie */;
 		};
@@ -70,6 +72,7 @@
 				4AEFFBBC30BA7A83004D22E9 /* Orchard in Frameworks */,
 				000000000000000200000021 /* Supabase in Frameworks */,
 				000000000000000200000022 /* FlagsmithClient in Frameworks */,
+				000000000000000200000023 /* FirebaseMessaging in Frameworks */,
 			);
 		};
 		000000000000000300000004 /* Frameworks */ = {
@@ -118,6 +121,7 @@
 			packageProductDependencies = (
 				000000000000000200000011 /* Supabase */,
 				000000000000000200000012 /* FlagsmithClient */,
+				000000000000000200000013 /* FirebaseMessaging */,
 				4AEFFBBB30BA7A83004D22E9 /* Orchard */,
 				4AEFFBB230BA7A84004D22E9 /* Lottie */,
 			);
@@ -178,6 +182,7 @@
 			packageReferences = (
 				000000000000000200000001 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 				000000000000000200000002 /* XCRemoteSwiftPackageReference "flagsmith-ios-client" */,
+				000000000000000200000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				4AEFFBBA30BA7A83004D22E9 /* XCRemoteSwiftPackageReference "Orchard" */,
 				4AEFFBB130BA7A84004D22E9 /* XCRemoteSwiftPackageReference "lottie-spm" */,
 			);
@@ -364,6 +369,7 @@
 		000000000000000111000000 /* Debug configuration for PBXNativeTarget "TrustedRoomie" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = TrustedRoomie/TrustedRoomie.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
@@ -399,7 +405,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomie;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomies;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -419,6 +425,7 @@
 		000000000000000112000000 /* Release configuration for PBXNativeTarget "TrustedRoomie" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = TrustedRoomie/TrustedRoomie.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
@@ -454,7 +461,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomie;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomies;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -479,7 +486,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomie.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomies.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
@@ -497,7 +504,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomie.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ger.roomies.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
@@ -537,6 +544,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		000000000000000200000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.3.0;
+			};
+		};
 		000000000000000200000001 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/supabase/supabase-swift.git";
@@ -572,6 +587,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		000000000000000200000013 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000200000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
 		000000000000000200000011 /* Supabase */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000200000001 /* XCRemoteSwiftPackageReference "supabase-swift" */;

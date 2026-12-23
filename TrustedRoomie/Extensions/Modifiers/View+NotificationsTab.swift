@@ -13,20 +13,23 @@ private struct NotificationsTabModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarVisibility(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    TopBarCenter(title: "Notificaciones")
+                    TopBarCenter(title: L10n.string("navigation.tab.notifications"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        vm?.markAllAsRead()
-                    } label: {
-                        Text("notifications.mark_all_read")
-                            .font(.dmSans(.semiBold, size: 12))
-                            .foregroundStyle(Color.roomie.pine)
-                            .multilineTextAlignment(.center)
+                    if let vm, vm.unreadCount > 0 {
+                        Button {
+                            vm.markAllAsRead()
+                        } label: {
+                            Text("notifications.mark_all_read")
+                                .font(.dmSans(.semiBold, size: 12))
+                                .foregroundStyle(Color.roomie.pine)
+                                .multilineTextAlignment(.center)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
                 .hideBackgroundIfAvailable()
             }
@@ -34,14 +37,19 @@ private struct NotificationsTabModifier: ViewModifier {
 }
 
 extension View {
-    
+
+    /// Título y botón de marcar todas de la bandeja.
+    func notificationsToolbar() -> some View {
+        modifier(NotificationsTabModifier())
+    }
+
     @ViewBuilder
     public func notificationsTabModifier(
         config: ScreenConfig,
         tab: TabEnum,
         router: NavigationRouter
     ) -> some View {
-        self.modifier(NotificationsTabModifier())
+        notificationsToolbar()
     }
 }
 

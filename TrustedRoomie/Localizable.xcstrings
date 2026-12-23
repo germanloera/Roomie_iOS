@@ -2853,6 +2853,40 @@
         }
       }
     },
+    "listing.error.load" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load the listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar el anuncio"
+          }
+        }
+      }
+    },
+    "listing.error.not_found" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This listing is no longer available"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este anuncio ya no está disponible"
+          }
+        }
+      }
+    },
     "listing.manage.create_another" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3262,6 +3296,91 @@
         }
       }
     },
+    "notifications.action.mark_read" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como leída"
+          }
+        }
+      }
+    },
+    "notifications.empty.desc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your messages, payments and invitations will show up here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí verás tus mensajes, pagos e invitaciones."
+          }
+        }
+      }
+    },
+    "notifications.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notifications"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin notificaciones"
+          }
+        }
+      }
+    },
+    "notifications.error.load" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load notifications"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar las notificaciones"
+          }
+        }
+      }
+    },
+    "notifications.error.update" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the change. Please try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el cambio. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "notifications.mark_all_read" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3279,6 +3398,23 @@
         }
       }
     },
+    "notifications.open_inbox %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications, %lld unread"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones, %lld sin leer"
+          }
+        }
+      }
+    },
     "notifications.registered_disclaimer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3292,6 +3428,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Como usuario registrado recibes avisos de chat, invitaciones y respuestas a tus solicitudes."
+          }
+        }
+      }
+    },
+    "notifications.unread" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin leer"
           }
         }
       }
@@ -5096,6 +5249,23 @@
         }
       }
     },
+    "settings.notifications.error.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save your preferences. Please try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar tus preferencias. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "settings.notifications.messages" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5109,6 +5279,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensajes de chat de compañeros"
+          }
+        }
+      }
+    },
+    "settings.notifications.permission_denied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are turned off for this app in iOS Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están desactivadas para esta app en los Ajustes de iOS."
           }
         }
       }

@@ -39,6 +39,13 @@ public final class UserSessionManager {
         }
     }
 
+    /// Usuario leído de la base de datos, o nil si aún no hay sesión o solo está el de reserva
+    /// que se publica cuando falla la carga.
+    public var loadedUser: User? {
+        guard isAuthenticated, let currentUser, !currentUser.createdAt.isEmpty else { return nil }
+        return currentUser
+    }
+
     /// Correo del usuario autenticado.
     public var email: String? {
         if let email = currentUser?.email, !email.isEmpty {

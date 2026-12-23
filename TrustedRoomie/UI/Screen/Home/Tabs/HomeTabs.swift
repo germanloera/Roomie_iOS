@@ -10,7 +10,8 @@ import SwiftUI
 public struct HomeTabs: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter
     
-    @State private var notificationsVM = NotificationsViewModel()
+    @Environment(NotificationsViewModel.self) private var notificationsVM: NotificationsViewModel?
+    private let notificationRouter = NotificationRouter.shared
 
     @State private var selection: Int = 0
     @State private var tab: TabEnum = .map
@@ -28,7 +29,17 @@ public struct HomeTabs: View {
         .onChange(of: currentUserType) {
             // Los ids significan otra cosa según el rol: 3 es Perfil para REGISTERED y Roomies para LEASEHOLDER.
             selection = 0
+            openRequestedTab()
         }
+        .onChange(of: notificationRouter.requestedTab, initial: true) {
+            openRequestedTab()
+        }
+    }
+
+    /// Pestaña pedida por un aviso. Se ignora si es de otro rol.
+    private func openRequestedTab() {
+        guard let index = notificationRouter.takeRequestedTab(for: currentUserType) else { return }
+        selection = index
     }
 
     @ViewBuilder
@@ -72,11 +83,11 @@ public struct HomeTabs: View {
 
                         }
                     }
+                    .badge(item.id == HomeTabsRegistered.notifications.id ? notificationsVM?.unreadCount ?? 0 : 0)
                 }
             }
            .tabMoldifier(config: ScreenConfig(), tab: self.tab, router: router)
-           .environment(notificationsVM)
-            .onChange(of: selection){oldTab, newTab in
+            .onChange(of: selection, initial: true){oldTab, newTab in
                 switch  newTab {
                 case HomeTabsRegistered.explore.id:
                     tab = .map

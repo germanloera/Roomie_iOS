@@ -9,6 +9,7 @@ import SwiftUI
 import Orchard
 
 @main struct MyApp: App {
+    @UIApplicationDelegateAdaptor(NotificationAppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     @State private var sessionManager = UserSessionManager.shared
     @State private var hasCompletedInitialStartup = false
@@ -38,6 +39,9 @@ import Orchard
                     }
                     Task {
                         await sessionManager.refreshIfAuthenticated()
+                    }
+                    Task {
+                        await NotificationSessionSync.shared.onForeground()
                     }
                 }
         }

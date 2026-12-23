@@ -3,14 +3,15 @@ import SwiftUI
 public enum HomeRoute: Hashable, Identifiable {
     case Home(title: String = "")
     case ListingDetails(id: String = "", listing: ListingWithProperty)
+    /// Para cuando solo se conoce el id, como al abrir un aviso.
+    case ListingById(id: String)
     case Chats
     case Messages(chatId: String)
     case ProfilePublishPlace(title: String = "Publicar anuncio", subtitle: String = "Los cambios se reflejan al momento")
     case LeaveRequest(title: String = "Solicitar salida")
     case RateRoomie(title: String = "Dejar reseña", subtitle: String = "Reseña del inquilino")
     case SendInvite(title: String = "Enviar invitación", subtitle: String = "Confirma los acuerdos antes de enviarla")
-    case NotificationRoute(
-        title: String = "Noiitificaciones")
+    case NotificationRoute
 
     public var id: String {
         switch self {
@@ -18,6 +19,8 @@ public enum HomeRoute: Hashable, Identifiable {
             return "Home"
         case .ListingDetails:
             return "ListingDetails"
+        case .ListingById:
+            return "ListingById"
         case .Chats:
             return "Chats"
         case .Messages:
@@ -45,10 +48,13 @@ public extension View {
                 HomeScreen()//.bg() 
             case .ListingDetails(let id, let listing):
                 ListingDetailScreen(id: id, listing: listing)
+            case .ListingById(let id):
+                ListingLoaderScreen(id: id).id(id)
             case .Chats:
                 ChatTab().header(title: L10n.string("chats.title"))
             case .Messages(let chatId):
-                MessageScreen(chatId: chatId)
+                // Con `id`, otra conversación nunca hereda los mensajes de la anterior.
+                MessageScreen(chatId: chatId).id(chatId)
             case .ProfilePublishPlace(let title, let subtitle):
                 ListingCreateEditScreen(title: title, subTitle: subtitle, mode: .create)
             case .LeaveRequest(let title):
@@ -58,7 +64,7 @@ public extension View {
             case .SendInvite(let title, let subtitle):
                 SendInvite().screenSetup(config: ScreenConfig(title: title, subtitle: subtitle))
             case .NotificationRoute:
-                NotificationsTab().screenSetup(config: ScreenConfig())
+                NotificationsTab().notificationsToolbar()
             }
         }
     }
