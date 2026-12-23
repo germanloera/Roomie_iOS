@@ -31,11 +31,6 @@ public final class ListingViewModel : ObservableObject{
     
     public var isSaving: Bool = false
     public var errorMessage: String?
-
-    /// Sigue en `true` hasta que el detalle desaparece, para que otro toque durante la transición no abra dos chats.
-    public private(set) var isContacting = false
-    public var contactError: String?
-    @ObservationIgnored private let contactTaskHolder = TaskHolder()
     
     public init(
         supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
@@ -209,36 +204,6 @@ public extension ListingViewModel{
         }
     }
     
-}
-
-// MARK: - Contactar al titular
-public extension ListingViewModel{
-
-    /// Abre el chat del anuncio con su titular; el servidor lo crea si no existe.
-    func contact(listingId: String, router: NavigationRouter?) {
-        guard !isContacting, !listingId.isEmpty else { return }
-        isContacting = true
-        contactError = nil
-
-        contactTaskHolder.task = Task {
-            do {
-                let chatId = try await repository.startListingChat(listingId: listingId)
-                guard !Task.isCancelled else { return }
-                router?.navigate(to: HomeRoute.Messages(chatId: chatId))
-            } catch {
-                guard !Task.isCancelled else { return }
-                e("ListingViewModel -> contact", error: error)
-                contactError = (error as? ChatError)?.errorDescription ?? L10n.string("chats.error.contact")
-                isContacting = false
-            }
-        }
-    }
-
-    /// Al salir del detalle: si aún no hay respuesta, ya no se abre el chat.
-    func endContact() {
-        contactTaskHolder.cancel()
-        isContacting = false
-    }
 }
 
 /// MARK: - Save Listing Info

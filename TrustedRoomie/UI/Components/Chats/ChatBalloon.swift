@@ -68,15 +68,11 @@ public struct ChatBalloonRight: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
     public var text: String
-    /// Hora, o el estado del envío mientras no haya llegado.
     public var time: String
-    /// Reintenta un envío fallido; nil si no hay nada que reintentar.
-    public var onRetry: (() -> Void)?
 
-    public init(text: String = "", time: String = "", onRetry: (() -> Void)? = nil) {
+    public init(text: String = "", time: String = "") {
         self.text = text
         self.time = time
-        self.onRetry = onRetry
     }
 
     private var balloonShape: some Shape {
@@ -90,15 +86,6 @@ public struct ChatBalloonRight: View {
     }
 
     public var body: some View {
-        if let onRetry {
-            Button(action: onRetry) { balloon }
-                .buttonStyle(.plain)
-        } else {
-            balloon
-        }
-    }
-
-    private var balloon: some View {
         HStack {
             Spacer()
 

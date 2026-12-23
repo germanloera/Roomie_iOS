@@ -1199,23 +1199,6 @@
         }
       }
     },
-    "chats.available" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Available"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disponible"
-          }
-        }
-      }
-    },
     "chats.empty" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1233,91 +1216,6 @@
         }
       }
     },
-    "chats.error.contact" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't open the chat. Try again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo abrir el chat. Intenta de nuevo."
-          }
-        }
-      }
-    },
-    "chats.error.listing_unavailable" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This listing is no longer available."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este anuncio ya no está disponible."
-          }
-        }
-      }
-    },
-    "chats.error.load" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't load messages"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron cargar los mensajes"
-          }
-        }
-      }
-    },
-    "chats.error.too_long" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Messages can have up to 2000 characters."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El mensaje puede tener hasta 2000 caracteres."
-          }
-        }
-      }
-    },
-    "chats.failed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not sent. Tap to retry"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se envió. Toca para reintentar"
-          }
-        }
-      }
-    },
     "chats.input_placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1331,23 +1229,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escribe un mensaje..."
-          }
-        }
-      }
-    },
-    "chats.listing_prefix" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listing: "
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anuncio: "
           }
         }
       }
@@ -1386,40 +1267,6 @@
         }
       }
     },
-    "chats.send" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Send"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enviar"
-          }
-        }
-      }
-    },
-    "chats.sending" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sending…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enviando…"
-          }
-        }
-      }
-    },
     "chats.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1433,23 +1280,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensajes"
-          }
-        }
-      }
-    },
-    "chats.unread %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld unread"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld sin leer"
           }
         }
       }
@@ -1705,23 +1535,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pendiente"
-          }
-        }
-      }
-    },
-    "common.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Try again"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reintentar"
           }
         }
       }

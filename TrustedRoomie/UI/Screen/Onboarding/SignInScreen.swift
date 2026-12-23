@@ -15,9 +15,9 @@ public struct SignInScreen: View {
     @Environment(NavigationRouter.self) private var router
     @State private var onboardingViewModel = OnboardingViewModel()
 
-    @State private var fullName: String = ""
-    @State private var email: String = ""
-    @State private var password: String = ""
+    @State private var fullName: String = "German Loera"
+    @State private var email: String = "waifusplay@gmail.com"
+    @State private var password: String = "!Sometimes1"
 
     public var body: some View {
   
@@ -52,8 +52,7 @@ public struct SignInScreen: View {
                 InputWithLabel(
                     label: "auth.signin.password_label",
                     placeHolder: "auth.signin.password_placeholder",
-                    text: $password,
-                    isSecure: true
+                    text: $password
                 )
 
                 GreenCTAButton(text: "auth.signin.cta") {

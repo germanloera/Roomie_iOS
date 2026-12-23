@@ -63,7 +63,7 @@ public struct HomeTabs: View {
                         case HomeTabsRegistered.explore.id:
                             ExploreTab()
                         case HomeTabsRegistered.chats.id:
-                            ChatTab().screenFrame().bg()
+                            ChatTab() 
                         case HomeTabsRegistered.notifications.id:
                             NotificationsTab()
                         case HomeTabsRegistered.profile.id:

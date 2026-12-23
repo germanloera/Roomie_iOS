@@ -46,12 +46,6 @@ public final class ExploreTabViewModel : ObservableObject{
     }
     
     
-    /// Deja seleccionado el anuncio con ese id y lo devuelve, para abrir su detalle desde el mapa o la lista.
-    public func select(id: String) -> ListingWithProperty {
-        selectedListing = properties.first { $0.id == id } ?? ListingWithProperty(id: id)
-        return selectedListing
-    }
-
     public func getNearbyProperties(){
         Task{
             do{

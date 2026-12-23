@@ -16,8 +16,6 @@ public struct ChatTenantConversationCard: View {
     public var name: String
     public var statusText: String
     public var lastMessage: String
-    public var time: String
-    public var unreadCount: Int
     public var avatarColor: Color
     public var onTap: (() -> Void)?
 
@@ -26,8 +24,6 @@ public struct ChatTenantConversationCard: View {
         name: String = "Mariana Ruiz",
         statusText: String = "Disponible",
         lastMessage: String = "Hola Diego, la habitación sigue libre. ¿Quieres agendar una visita?",
-        time: String = "",
-        unreadCount: Int = 0,
         avatarColor: Color = Color.roomie.warn,
         onTap: (() -> Void)? = nil
     ) {
@@ -35,8 +31,6 @@ public struct ChatTenantConversationCard: View {
         self.name = name
         self.statusText = statusText
         self.lastMessage = lastMessage
-        self.time = time
-        self.unreadCount = unreadCount
         self.avatarColor = avatarColor
         self.onTap = onTap
     }
@@ -64,47 +58,25 @@ public struct ChatTenantConversationCard: View {
                     .frame(width: 40, height: 40)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(alignment: .center, spacing: 8) {
+                        HStack(alignment: .top) {
                             Text(name)
                                 .font(.dmSans(.semiBold, size: 16))
                                 .lineSpacing(24 - 16)
                                 .foregroundStyle(Color.roomie.ink)
-                                .lineLimit(1)
 
-                            Spacer(minLength: 0)
+                            Spacer()
 
-                            if !statusText.isEmpty {
-                                GreenChip(text: statusText)
-                            }
-
-                            if !time.isEmpty {
-                                Text(time)
-                                    .font(.dmSans(.regular, size: 12))
-                                    .foregroundStyle(Color.roomie.mute)
-                                    .fixedSize()
-                            }
+                            GreenChip(text: statusText)
                         }
                         .frame(maxWidth: .infinity)
 
-                        HStack(alignment: .center, spacing: 8) {
-                            Text(lastMessage)
-                                .font(.dmSans(.regular, size: 14))
-                                .lineSpacing(20 - 14)
-                                .foregroundStyle(Color.roomie.mute)
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-
-                            if unreadCount > 0 {
-                                Text(verbatim: unreadCount > 99 ? "99+" : "\(unreadCount)")
-                                    .font(.dmSans(.semiBold, size: 12))
-                                    .foregroundStyle(Color.roomie.messageText)
-                                    .padding(.horizontal, 7)
-                                    .padding(.vertical, 2)
-                                    .background(Color.roomie.pine, in: Capsule())
-                                    .accessibilityLabel(Text("chats.unread \(unreadCount)"))
-                            }
-                        }
+                        Text(lastMessage)
+                            .font(.dmSans(.regular, size: 14))
+                            .lineSpacing(20 - 14)
+                            .foregroundStyle(Color.roomie.mute)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -129,10 +101,8 @@ public typealias ChatConversationCard = ChatTenantConversationCard
             ChatTenantConversationCard(
                 initials: "CP",
                 name: "Carlos Parra",
-                statusText: "",
-                lastMessage: "Nos vemos mañana a las 5 pm para revisar el contrato.",
-                time: "9:15",
-                unreadCount: 3
+                statusText: "Ocupado",
+                lastMessage: "Nos vemos mañana a las 5 pm para revisar el contrato."
             )
         }
         .padding()

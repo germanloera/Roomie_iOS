@@ -41,9 +41,7 @@ public struct RoomInfoPill: View {
 
             Spacer()
 
-            if !statusText.isEmpty {
-                GreenChip(text: statusText)
-            }
+            GreenChip(text: statusText)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
