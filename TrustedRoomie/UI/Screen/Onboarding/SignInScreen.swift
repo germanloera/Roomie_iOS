@@ -15,9 +15,9 @@ public struct SignInScreen: View {
     @Environment(NavigationRouter.self) private var router
     @State private var onboardingViewModel = OnboardingViewModel()
 
-    @State private var fullName: String = "German Loera"
-    @State private var email: String = "waifusplay@gmail.com"
-    @State private var password: String = "!Sometimes1"
+    @State private var fullName: String = ""
+    @State private var email: String = ""
+    @State private var password: String = ""
 
     public var body: some View {
   

@@ -13,8 +13,8 @@ public struct LoginScreen: View {
     @Environment(NavigationRouter.self) private var router 
     @State private var onboardingViewModel = OnboardingViewModel()
     
-    @State private var email: String = "waifusplay@gmail.com"
-    @State private var password: String = "!Sometimes1"
+    @State private var email: String = ""
+    @State private var password: String = ""
     
     public var body: some View {
         
