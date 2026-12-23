@@ -52,7 +52,8 @@ public struct SignInScreen: View {
                 InputWithLabel(
                     label: "auth.signin.password_label",
                     placeHolder: "auth.signin.password_placeholder",
-                    text: $password
+                    text: $password,
+                    isSecure: true
                 )
 
                 GreenCTAButton(text: "auth.signin.cta") {

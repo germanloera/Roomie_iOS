@@ -152,7 +152,8 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
     public func signOut() async throws {
         do {
             let client = await supabase.awaitClient()
-            try await client.auth.signOut()
+            // `.local`: cierra solo este dispositivo; el valor por defecto (`.global`) los cierra todos.
+            try await client.auth.signOut(scope: .local)
             try await persistence.clearAll()
         } catch {
             // Siempre limpiamos la persistencia local aunque falle el signOut remoto;

@@ -46,25 +46,12 @@ public struct LoginScreen: View {
                 label: "auth.login.password_label",
                 placeHolder: "",
                 text: $password,
-                onTextChanged: { text in email = text }
+                isSecure: true,
+                onTextChanged: { text in password = text }
             )
             
-            Button {
-            
-            onboardingViewModel.logIn(email: email, password: password, router: router)
-           
-                    //router?.navigate(to: OnboardingRoute.PasswordRecovery)
-                
-            } label: {
-                Text("auth.login.forgot_password")
-                    .font(.dmSans(.semiBold, size: 14))
-                    .lineSpacing(20 - 14)
-                    .foregroundStyle(Color.roomie.pine)
-                    .multilineTextAlignment(.center)
-            }
-            .buttonStyle(.plain)
-            .frame(maxWidth: .infinity, alignment: .center)
-            
+            // "auth.login.forgot_password" se oculta hasta que PasswordRecoveryScreen envíe el correo de verdad.
+
             GreenCTAButton(text: "auth.login.sign_in_button") {
           
                 onboardingViewModel.logIn(email: email, password: password, router: router)
