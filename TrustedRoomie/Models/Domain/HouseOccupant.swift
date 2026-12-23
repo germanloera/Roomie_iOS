@@ -37,7 +37,7 @@ nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendab
         id: String = "",
         propertyId: String = "",
         userId: String = "",
-        role: OccupantRoleEnum = .inquilino,
+        role: OccupantRoleEnum = .tenant,
         status: OccupantStatusEnum = .activo,
         joinedAt: String = "",
         exitDate: String? = nil,
