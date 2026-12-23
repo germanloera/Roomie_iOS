@@ -18,4 +18,5 @@ nonisolated public enum NotificationKindEnum: String, Codable, CaseIterable, Sen
     case event = "event"
     case review = "review"
     case incident = "incident"
+    case general = "general"
 }

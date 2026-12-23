@@ -8,6 +8,8 @@
 import Foundation
 
 nonisolated public enum OccupantRoleEnum: String, Codable, CaseIterable, Sendable {
-    case titular = "titular"
-    case inquilino = "inquilino"
+    case new = "NEW"
+    case registered = "REGISTERED"
+    case tenant = "TENANT"
+    case leaseholder = "LEASEHOLDER"
 }
