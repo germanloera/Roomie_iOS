@@ -23,6 +23,12 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
     public var createdAt: String
     public var updatedAt: String
 
+    /// Nickname si no está vacío; en caso contrario, el nombre.
+    public var displayName: String {
+        let trimmed = (nickname ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? name : trimmed
+    }
+
     enum CodingKeys: String, CodingKey {
         case id
         case email

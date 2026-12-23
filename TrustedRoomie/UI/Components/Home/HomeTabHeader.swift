@@ -5,8 +5,13 @@ public struct HomeTabHeader: View {
 
     var id: Int = -1
 
-    init(id: Int = -1) {
+    var userName: String = ""
+    var listingTitle: String = ""
+
+    init(id: Int = -1, userName: String = "", listingTitle: String = "") {
         self.id = id
+        self.userName = userName
+        self.listingTitle = listingTitle
     }
 
     public var body: some View {
@@ -18,13 +23,17 @@ public struct HomeTabHeader: View {
 
                 VStack(alignment: .leading, spacing: 0) {
 
-                    Text("Titular · Roma Norte")
-                        .font(.dmSans(.regular, size: 12))
-                        .lineSpacing(16 - 12)
-                        .foregroundStyle(Color.roomie.mute)
+                    if !listingTitle.isEmpty {
+                        Text(verbatim: L10n.Home.titular(listingTitle))
+                            .font(.dmSans(.regular, size: 12))
+                            .lineSpacing(16 - 12)
+                            .lineLimit(1)
+                            .foregroundStyle(Color.roomie.mute)
+                    }
 
-                    Text("Hola, Germán")
+                    Text(verbatim: userName.isEmpty ? "" : L10n.Home.greeting(userName))
                         .font(.fraunces(.regular, size: 24))
+                        .lineLimit(1)
                         .lineSpacing(30 - 24)
                         .foregroundStyle(Color.roomie.ink)
                 }

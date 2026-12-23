@@ -15,6 +15,7 @@ nonisolated public struct Event: Codable, Identifiable, Hashable, Sendable {
     public var title: String
     public var eventDate: String
     public var eventTime: String
+    public var isCompleted: Bool
     public var createdAt: String
     public var updatedAt: String
 
@@ -25,6 +26,7 @@ nonisolated public struct Event: Codable, Identifiable, Hashable, Sendable {
         case title
         case eventDate = "event_date"
         case eventTime = "event_time"
+        case isCompleted = "is_completed"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
     }
@@ -36,6 +38,7 @@ nonisolated public struct Event: Codable, Identifiable, Hashable, Sendable {
         title: String = "",
         eventDate: String = "",
         eventTime: String = "",
+        isCompleted: Bool = false,
         createdAt: String = "",
         updatedAt: String = ""
     ) {
@@ -45,6 +48,7 @@ nonisolated public struct Event: Codable, Identifiable, Hashable, Sendable {
         self.title = title
         self.eventDate = eventDate
         self.eventTime = eventTime
+        self.isCompleted = isCompleted
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
@@ -56,6 +60,7 @@ nonisolated public struct Event: Codable, Identifiable, Hashable, Sendable {
         title: String? = nil,
         eventDate: String? = nil,
         eventTime: String? = nil,
+        isCompleted: Bool? = nil,
         createdAt: String? = nil,
         updatedAt: String? = nil
     ) -> Event {
@@ -66,6 +71,7 @@ nonisolated public struct Event: Codable, Identifiable, Hashable, Sendable {
             title: title ?? self.title,
             eventDate: eventDate ?? self.eventDate,
             eventTime: eventTime ?? self.eventTime,
+            isCompleted: isCompleted ?? self.isCompleted,
             createdAt: createdAt ?? self.createdAt,
             updatedAt: updatedAt ?? self.updatedAt
         )

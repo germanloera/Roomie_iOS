@@ -43,6 +43,8 @@ public struct TaskItem: View {
                     RoundCheckBox(
                         checked: checked,
                         enabled: !readOnly,
+                        // Deshabilitada se atenúa al 38 %: con el borde normal no se vería.
+                        uncheckedBorderColor: readOnly ? Color.roomie.mute : Color.roomie.inputBorder,
                         onCheckedChange: { newChecked in
                             if !readOnly {
                                 checked = newChecked

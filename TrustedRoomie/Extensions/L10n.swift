@@ -98,6 +98,25 @@ public enum L10n {
         }
     }
 
+    // MARK: - Home
+    public enum Home {
+        public static func greeting(_ name: String) -> String {
+            String(localized: "home.header.greeting \(name)")
+        }
+
+        public static func titular(_ listingTitle: String) -> String {
+            String(localized: "home.header.titular \(listingTitle)")
+        }
+
+        public static func moveIn(_ date: String) -> String {
+            String(localized: "home.invitation.move_in \(date)")
+        }
+
+        public static func paymentDue(_ date: String) -> String {
+            String(localized: "home.payment.due \(date)")
+        }
+    }
+
     // MARK: - Listados y Propiedades
     public enum Listing {
         public static func pricePerMonth(_ price: String) -> String {

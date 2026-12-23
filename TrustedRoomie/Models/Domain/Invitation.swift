@@ -23,6 +23,8 @@ nonisolated public struct Invitation: Codable, Identifiable, Hashable, Sendable 
     public var respondedAt: String?
     public var createdAt: String
     public var updatedAt: String
+    /// Usuario invitado, embebido con `users!recipient_user_id(name, nickname)`. Solo trae los campos solicitados.
+    public var users: User?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -39,6 +41,7 @@ nonisolated public struct Invitation: Codable, Identifiable, Hashable, Sendable 
         case respondedAt = "responded_at"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case users
     }
 
     public init(
@@ -55,7 +58,8 @@ nonisolated public struct Invitation: Codable, Identifiable, Hashable, Sendable 
         status: InvitationStatusEnum = .pendiente,
         respondedAt: String? = nil,
         createdAt: String = "",
-        updatedAt: String = ""
+        updatedAt: String = "",
+        users: User? = nil
     ) {
         self.id = id
         self.listingId = listingId
@@ -71,5 +75,6 @@ nonisolated public struct Invitation: Codable, Identifiable, Hashable, Sendable 
         self.respondedAt = respondedAt
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.users = users
     }
 }

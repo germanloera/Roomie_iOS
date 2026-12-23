@@ -41,6 +41,13 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     
     
     func loadUserConversations(userId: String) async throws -> [Chat]
+
+    func getUpcomingEvents(propertyId: String) async throws -> [Event]
+    func getUncompletedTasks(propertyId: String) async throws -> [HouseTask]
+    func getUpcomingPayments(propertyId: String) async throws -> [SharedPayment]
+    func getIncidents(propertyId: String) async throws -> [Incident]
+    func getInvitations(listingId: String) async throws -> [Invitation]
+    func getLeaseHolderCurrentListing(userId: String) async throws -> Listing?
   
     //func savePhotos(photos: [ListingPhoto])
 }

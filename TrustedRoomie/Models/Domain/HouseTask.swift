@@ -17,6 +17,8 @@ nonisolated public struct HouseTask: Codable, Identifiable, Hashable, Sendable {
     public var doneAt: String?
     public var createdAt: String
     public var updatedAt: String
+    /// Usuario asignado, embebido con `users!assigned_to_user_id(name, nickname)`. Solo trae los campos solicitados.
+    public var users: User?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -27,6 +29,7 @@ nonisolated public struct HouseTask: Codable, Identifiable, Hashable, Sendable {
         case doneAt = "done_at"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case users
     }
 
     public init(
@@ -37,7 +40,8 @@ nonisolated public struct HouseTask: Codable, Identifiable, Hashable, Sendable {
         done: Bool = false,
         doneAt: String? = nil,
         createdAt: String = "",
-        updatedAt: String = ""
+        updatedAt: String = "",
+        users: User? = nil
     ) {
         self.id = id
         self.propertyId = propertyId
@@ -47,6 +51,7 @@ nonisolated public struct HouseTask: Codable, Identifiable, Hashable, Sendable {
         self.doneAt = doneAt
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.users = users
     }
 
     public func copy(
@@ -57,7 +62,8 @@ nonisolated public struct HouseTask: Codable, Identifiable, Hashable, Sendable {
         done: Bool? = nil,
         doneAt: String? = nil,
         createdAt: String? = nil,
-        updatedAt: String? = nil
+        updatedAt: String? = nil,
+        users: User? = nil
     ) -> HouseTask {
         HouseTask(
             id: id ?? self.id,
@@ -67,7 +73,8 @@ nonisolated public struct HouseTask: Codable, Identifiable, Hashable, Sendable {
             done: done ?? self.done,
             doneAt: doneAt ?? self.doneAt,
             createdAt: createdAt ?? self.createdAt,
-            updatedAt: updatedAt ?? self.updatedAt
+            updatedAt: updatedAt ?? self.updatedAt,
+            users: users ?? self.users
         )
     }
 }

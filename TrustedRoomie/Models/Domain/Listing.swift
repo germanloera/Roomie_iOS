@@ -77,6 +77,26 @@ nonisolated public struct Listing: Codable, Identifiable, Hashable, Sendable {
         self.updatedAt = updatedAt
     }
 
+    /// `price`, `currency`, `size_description`, `rooms_count` y `status` admiten NULL en la tabla.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decodeIfPresent(String.self, forKey: .id)
+        self.propertyId = try container.decode(String.self, forKey: .propertyId)
+        self.titularUserId = try container.decode(String.self, forKey: .titularUserId)
+        self.title = try container.decode(String.self, forKey: .title)
+        self.price = try container.decodeIfPresent(Double.self, forKey: .price) ?? 0
+        self.currency = try container.decodeIfPresent(String.self, forKey: .currency) ?? "MXN"
+        self.sizeDescription = try container.decodeIfPresent(String.self, forKey: .sizeDescription) ?? ""
+        self.roomsCount = try container.decodeIfPresent(Int.self, forKey: .roomsCount) ?? 3
+        self.status = try container.decodeIfPresent(ListingStatusEnum.self, forKey: .status) ?? .disponible
+        self.mapX = try container.decodeIfPresent(Int.self, forKey: .mapX)
+        self.mapY = try container.decodeIfPresent(Int.self, forKey: .mapY)
+        self.hue = try container.decodeIfPresent(Int.self, forKey: .hue)
+        self.coverPhotoUrl = try container.decodeIfPresent(String.self, forKey: .coverPhotoUrl)
+        self.createdAt = try container.decodeIfPresent(String.self, forKey: .createdAt)
+        self.updatedAt = try container.decodeIfPresent(String.self, forKey: .updatedAt)
+    }
+
     public func copy(
         id: String? = nil,
         propertyId: String? = nil,
