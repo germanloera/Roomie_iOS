@@ -23,8 +23,8 @@ public struct RoomieListItem: View {
     public init(
         initial: String = "M",
         name: String = "Diego Fernández",
-        sinceDate: String = "Desde mar 2025",
-        chipText: String = "Reseñar",
+        sinceDate: String = L10n.Roomies.since(DateOnlyFormat.monthYear("2025-03-01")),
+        chipText: String = L10n.string("roomies.chip.review"),
         onChipTap: (() -> Void)? = nil,
         onTap: (() -> Void)? = nil
     ) {

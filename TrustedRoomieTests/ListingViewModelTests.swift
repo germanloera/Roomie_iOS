@@ -108,7 +108,7 @@ struct ListingViewModelTests {
     func exactAddress(address: String?) {
         let message = LocationInfoMessage(visibleZone: "Centro", exactAddress: address).fullMessage
         #expect(message.contains("Calle 5") == (address == "Calle 5"))
-        #expect(message.contains("Zona visible: Centro") == (address != "Calle 5"))
+        #expect(message.contains(L10n.Listing.visibleZone("Centro")) == (address != "Calle 5"))
     }
 
     @Test("Un anuncio con la dirección oculta se lee sin error")

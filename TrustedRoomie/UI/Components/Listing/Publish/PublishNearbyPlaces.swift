@@ -16,8 +16,8 @@ public struct PublishNearbyPlaces: View {
     public var body: some View {
         
         PublishAddSection(
-            title: "Lugares Cercanos",
-            placeHolder: "Ej. gimnasio, escuela, supermercado, metro o parque.",
+            title: L10n.string("listing.nearby.title"),
+            placeHolder: L10n.string("listing.publish.nearby_placeholder"),
             items: vm.places,
             itemText: { $0.placeDescription },
             onAdd: {

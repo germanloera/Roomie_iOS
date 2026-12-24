@@ -9,11 +9,11 @@ import SwiftUI
 
 public enum SettingsRoute: Hashable, Identifiable {
 
-    case Settings(title: String = "Preferencias")
-    case PersonalInfoScreen(title: String = "Personal Info")
-    case NotificationsScreen(title: String = "Notificaciones")
-    case PrivacyScreen(title: String = "Privacidad")
-    case ChangePasswordScreen(title: String = "Cambiar contraseña")
+    case Settings(title: String = L10n.string("settings.preferences.screen_title"))
+    case PersonalInfoScreen(title: String = L10n.string("settings.personal_info.title"))
+    case NotificationsScreen(title: String = L10n.string("settings.notifications.title"))
+    case PrivacyScreen(title: String = L10n.string("settings.privacy.title"))
+    case ChangePasswordScreen(title: String = L10n.string("settings.change_password.title"))
     
     public var id: String {
         switch self {

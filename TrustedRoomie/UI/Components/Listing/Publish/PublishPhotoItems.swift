@@ -35,12 +35,12 @@ public struct PublishPhotoItems: View {
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
 
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Fotos del departamento")
+                        Text("listing.publish.photos")
                             .font(.dmSans(.semiBold, size: 14))
                             .lineSpacing(20 - 14)
                             .foregroundStyle(Color.roomie.ink)
 
-                        Text("La primera foto será la portada en el mapa y el listado.")
+                        Text("listing.publish.cover_photo_hint")
                             .font(.dmSans(.regular, size: 12))
                             .lineSpacing(16 - 12)
                             .foregroundStyle(Color.roomie.mute)
@@ -60,7 +60,7 @@ public struct PublishPhotoItems: View {
                 .frame(maxWidth: .infinity)
 
                 // Botón para agregar fotos
-                BaseSimpleButton(text: "Agregar fotos") {
+                BaseSimpleButton(text: "listing.publish.add_photos") {
                     onAddPhotosTap?()
                 }
             }

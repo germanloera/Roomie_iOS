@@ -102,7 +102,7 @@ public struct LogoutBottomSheetContent: View {
     public var onLogout: (() -> Void)?
 
     public init(
-        title: String = L10n.string("bottomsheet.logout.title", defaultValue: "¿Cerrar sesión?"),
+        title: String = L10n.string("bottomsheet.logout.title"),
         userEmail: String = "diego@correo.com",
         message: String? = nil,
         onClose: (() -> Void)? = nil,

@@ -10,9 +10,9 @@ import SwiftUI
 /// Representa las rutas de BottomSheet modales disponibles en la aplicación.
 public enum BottomSheetRoute: Identifiable {
     case logout(userEmail: String = "diego@correo.com", onLogout: (() -> Void)? = nil, onCancel: (() -> Void)? = nil)
-    case deleteListing(listingTitle: String = "Cuarto luminoso en la Roma Norte", onDelete: (() -> Void)? = nil, onCancel: (() -> Void)? = nil)
-    case notifyPayment(paymentConcept: String = "Renta julio", onNotify: (() -> Void)? = nil)
-    case notifyLeave(reason: String = "Cambio de ciudad", onConfirm: (() -> Void)? = nil, onCancel: (() -> Void)? = nil)
+    case deleteListing(listingTitle: String = L10n.string("sample.listing_title"), onDelete: (() -> Void)? = nil, onCancel: (() -> Void)? = nil)
+    case notifyPayment(paymentConcept: String = L10n.string("sample.rent_july"), onNotify: (() -> Void)? = nil)
+    case notifyLeave(reason: String = LeaveReason.cambioDeCiudad.label, onConfirm: (() -> Void)? = nil, onCancel: (() -> Void)? = nil)
     case updateRent(onNotify: ((String, String) -> Void)? = nil)
     case sharedPayment(onAddAndNotify: ((String, String, String) -> Void)? = nil)
     case custom(id: String = UUID().uuidString, showDragHandle: Bool = true, content: AnyView)

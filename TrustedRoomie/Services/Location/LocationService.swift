@@ -66,7 +66,7 @@ public final class LocationService: NSObject {
             let placemarks = try await geocoder.geocodeAddressString(trimmed)
             guard let firstPlacemark = placemarks.first,
                   let location = firstPlacemark.location else {
-                throw LocationError.geocodingFailed("No se encontraron coordenadas válidas para la dirección.")
+                throw LocationError.geocodingFailed(String(localized: "error.location.no_coordinates"))
             }
 
             return LocationModel(

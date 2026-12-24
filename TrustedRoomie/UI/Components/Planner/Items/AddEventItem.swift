@@ -22,10 +22,10 @@ public struct AddEventItem: View {
     @State private var timeText: String = ""
 
     public init(
-        title: String = "Nuevo evento",
-        datePlaceholder: String = "Fecha",
-        timePlaceholder: String = "Hora",
-        buttonText: String = "Inicia sesión para contactar",
+        title: String = L10n.string("planner.events.new"),
+        datePlaceholder: String = L10n.string("planner.field.date"),
+        timePlaceholder: String = L10n.string("planner.field.time"),
+        buttonText: String = L10n.string("planner.events.add"),
         onAddTap: ((String, String) -> Void)? = nil
     ) {
         self.title = title

@@ -129,7 +129,7 @@ public struct PublishAddMultipleText: View {
             HStack(alignment: .center, spacing: 5) {
                 VStack(alignment: .leading, spacing: 5) {
                     Input(
-                        placeHolder: "Concepto",
+                        placeHolder: "listing.publish.concept_placeholder",
                         text: $internalText,
                         onTextChanged: { newValue in
                             service.name = newValue
@@ -138,7 +138,7 @@ public struct PublishAddMultipleText: View {
                     )
 
                     HStack(spacing: 5) {
-                        Text("$")
+                        Text(verbatim: "$")
                             .font(.dmSans(.regular, size: 25))
                             .foregroundStyle(Color.roomie.mute)
 

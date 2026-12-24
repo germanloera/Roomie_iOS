@@ -24,9 +24,9 @@ public struct ProfileIsLeaseHolderInAddress: View {
 
     /// Inicializador con Binding directo (patrón estándar de SwiftUI).
     public init(
-        title: String = "Vivienda",
-        switchTitle: String = "Vivo en esta propiedad",
-        switchSubtitle: String = "Incluye mi aportación en los servicios",
+        title: String = L10n.string("profile.housing.title"),
+        switchTitle: String = L10n.string("profile.housing.lives_here"),
+        switchSubtitle: String = L10n.string("profile.housing.lives_here_subtitle"),
         iconName: String = "house",
         isLivingHere: Binding<Bool>,
         onCheckedChange: ((Bool) -> Void)? = nil
@@ -42,9 +42,9 @@ public struct ProfileIsLeaseHolderInAddress: View {
 
     /// Inicializador con valor por defecto y callback opcional (equivalente directo a Compose).
     public init(
-        title: String = "Vivienda",
-        switchTitle: String = "Vivo en esta propiedad",
-        switchSubtitle: String = "Incluye mi aportación en los servicios",
+        title: String = L10n.string("profile.housing.title"),
+        switchTitle: String = L10n.string("profile.housing.lives_here"),
+        switchSubtitle: String = L10n.string("profile.housing.lives_here_subtitle"),
         iconName: String = "house",
         initialIsLivingHere: Bool = true,
         onCheckedChange: ((Bool) -> Void)? = nil

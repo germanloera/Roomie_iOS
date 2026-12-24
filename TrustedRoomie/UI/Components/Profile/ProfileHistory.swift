@@ -17,7 +17,7 @@ public struct ProfileHistory: View {
     public var title: String
 
     public init(
-        title: String = "Historial de Departamentos",
+        title: String = L10n.string("profile.history.title"),
         history : [TenantResidenceHistory] = []
     ) {
         self.title = title
@@ -72,8 +72,8 @@ public struct ApartmentItem: View {
     public var bottomText: String
 
     public init(
-        topText: String = "Roma Norte (actual)",
-        bottomText: String = "mar 2025 – presente"
+        topText: String = L10n.string("sample.residence_name"),
+        bottomText: String = L10n.string("sample.residence_period")
     ) {
         self.topText = topText
         self.bottomText = bottomText

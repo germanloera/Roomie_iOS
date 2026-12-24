@@ -20,7 +20,7 @@ public struct RoomiePaymentEntry: Identifiable, Hashable, Sendable {
         initial: String,
         name: String,
         amount: String,
-        chipText: String = "Notificar Pago"
+        chipText: String = L10n.string("payments.notify_payment")
     ) {
         self.id = id
         self.initial = initial
@@ -50,8 +50,8 @@ public struct PaymentPaymentsItem: View {
     ]
 
     public init(
-        title: String = "Renta julio",
-        dueDate: String = "Vence 5 jul",
+        title: String = L10n.string("sample.rent_july"),
+        dueDate: String = L10n.Home.paymentDue("2026-07-05".shortSQLDate),
         totalAmount: String = "$16,500",
         showUserDetail: Bool = true,
         roomies: [RoomiePaymentEntry] = defaultRoomies,

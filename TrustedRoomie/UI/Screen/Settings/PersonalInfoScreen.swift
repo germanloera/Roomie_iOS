@@ -63,7 +63,7 @@ public struct PersonalInfoScreen: View {
                             text: $vm.user.phone.orEmpty,
                             format: .phone(),
                             restrictions: [
-                                .minLength(min: 10, message: "Debe incluir los 10 dígitos"),
+                                .minLength(min: 10, message: L10n.string("validation.phone_digits")),
                             ],
                             onTextChanged: { text in
                                 viewmodel.setPhone(text)
@@ -108,7 +108,7 @@ public struct PersonalInfoScreen: View {
                                         text: $vm.contact1.phone,
                                         format: .phone(),
                                         restrictions: [
-                                            .minLength(min: 10, message: "Debe incluir los 10 dígitos")
+                                            .minLength(min: 10, message: L10n.string("validation.phone_digits"))
                                         ],
                                         onTextChanged: { t in
                                             vm.contact1.phone = t
@@ -145,7 +145,7 @@ public struct PersonalInfoScreen: View {
                                         text: $vm.contact2.phone ,
                                         format: .phone(),
                                         restrictions: [
-                                            .minLength(min: 10, message: "Debe incluir los 10 dígitos")
+                                            .minLength(min: 10, message: L10n.string("validation.phone_digits"))
                                         ],
                                         onTextChanged: { t in
                                             vm.contact2.phone = t
@@ -161,7 +161,7 @@ public struct PersonalInfoScreen: View {
                 .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
-            .header(title: self.title.isEmpty ? "Profile" : self.title) {
+            .header(title: self.title.isEmpty ? L10n.string("settings.personal_info.title") : self.title) {
                 SettingsSaveButton {
                     viewmodel.save {
                         i("Settings Saved")
@@ -186,7 +186,7 @@ public struct PersonalInfoScreen: View {
                 
             }label: {
                 
-                Text("Save")
+                Text("common.save")
                     .dmSansFont(size: 14)
                     .foregroundStyle(Color.roomie.ink)
             }

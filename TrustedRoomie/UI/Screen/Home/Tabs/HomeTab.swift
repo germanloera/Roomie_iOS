@@ -79,7 +79,7 @@ struct HomeTabContent: View {
                 ForEach(state.incidents.prefix(previewCount)) { incident in
                     PaymentIncidentItem(
                         title: incident.title,
-                        categoryAndDate: "\(incident.category.rawValue) · \(incident.createdAt.shortSQLDate)",
+                        categoryAndDate: "\(incident.category.label) · \(incident.createdAt.shortSQLDate)",
                         statusText: statusText(incident.status),
                         showDescription: false
                     )

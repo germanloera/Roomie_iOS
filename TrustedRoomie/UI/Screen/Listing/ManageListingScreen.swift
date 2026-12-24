@@ -26,7 +26,7 @@ public struct ManageListingScreen: View {
         subtitle: LocalizedText = "listing.manage.subtitle",
         descriptionText: LocalizedText = "listing.manage.description",
         listingItem: ListingCardItem = ListingCardItem(
-            title: "Cuarto luminoso en la Roma Norte",
+            title: L10n.string("sample.listing_title"),
             location: "Roma Norte, CDMX",
             price: "$6,500",
             roommateCount: ""
@@ -60,7 +60,7 @@ public struct ManageListingScreen: View {
 
                     ExploreListingCard(
                         item: listingItem,
-                        pillText: "Visible"
+                        pillText: L10n.string("listing.manage.visible")
                     ) {
                         if let onListingTap {
                             onListingTap()

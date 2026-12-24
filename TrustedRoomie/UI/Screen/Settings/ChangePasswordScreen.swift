@@ -49,7 +49,7 @@ public struct ChangePasswordScreen: View {
 
                     InputWithLabel(
                         label: "settings.change_password.new_pwd",
-                        placeHolder: "Mínimo 8 caracteres",
+                        placeHolder: "auth.signin.password_placeholder",
                         text: $newPassword,
                         isSecure: true,
                         restrictions: [

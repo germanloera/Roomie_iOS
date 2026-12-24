@@ -126,7 +126,7 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
             return .success
         } catch is CancellationError {
            
-            result = .error(message: "Operación cancelada")
+            result = .error(message: String(localized: "error.cancelled"))
         } catch {
             e(error)
             result = .error(message: error.localizedDescription)
@@ -147,7 +147,7 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
             )
             return .success
         } catch is CancellationError {
-            return .error(message: "Operación cancelada")
+            return .error(message: String(localized: "error.cancelled"))
         } catch {
             return .error(message: error.localizedDescription)
         }

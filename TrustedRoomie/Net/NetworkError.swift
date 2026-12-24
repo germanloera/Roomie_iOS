@@ -10,13 +10,13 @@ enum NetworkError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidURL:
-            return "La URL proporcionada no es válida."
+            return String(localized: "error.network.invalid_url")
         case .invalidResponse:
-            return "Respuesta inválida del servidor."
+            return String(localized: "error.network.invalid_response")
         case .httpError(let statusCode):
-            return "Error HTTP con código: \(statusCode)."
+            return String(localized: "error.network.http \(statusCode)")
         case .decodingError(let error):
-            return "Error al decodificar datos: \(error.localizedDescription)"
+            return String(localized: "error.network.decoding \(error.localizedDescription)")
         case .unknown(let error):
             return error.localizedDescription
         }

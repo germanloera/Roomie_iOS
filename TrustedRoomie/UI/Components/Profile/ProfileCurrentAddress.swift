@@ -19,10 +19,10 @@ public struct ProfileCurrentAddress: View {
   
 
     public init(
-        title: String = "Vive actualmente",
+        title: String = L10n.string("profile.current_address.title"),
         address: String = "Orizaba 140, Roma Norte, Cuauhtémoc, CDMX",
         zone: String = "Roma Norte, CDMX",
-        buttonText: String = "Ver listado de la propiedad",
+        buttonText: String = L10n.string("profile.current_address.view_listing"),
        
     ) {
         self.title = title

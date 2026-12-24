@@ -163,7 +163,7 @@ public final class ListingViewModel : ObservableObject{
         let response = try await MKLocalSearch(request: request).start()
         
         guard let coordinate = response.mapItems.first?.location.coordinate else {
-            throw LocationError.geocodingFailed("No se encontraron coordenadas para la dirección proporcionada.")
+            throw LocationError.geocodingFailed(String(localized: "error.location.no_coordinates"))
         }
         
         return coordinate

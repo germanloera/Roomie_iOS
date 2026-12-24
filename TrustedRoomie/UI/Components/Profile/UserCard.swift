@@ -19,8 +19,8 @@ public struct UserCard: View {
 
     public init(
         user: User = User(),
-        verifiedText: String = "Identidad verificada",
-        ratingText: String = "5.0 promedio",
+        verifiedText: String = L10n.string("settings.privacy.identity_verified"),
+        ratingText: String = L10n.Roomies.average(5),
         avatarColor: Color = Color.roomie.warn
     ) {
         self.user = user
@@ -59,7 +59,7 @@ public struct UserCard: View {
                 }
 
                
-                Text(user.role.rawValue)
+                Text(user.role.label)
                         .font(.dmSans(.regular, size: 14))
                         .lineSpacing(20 - 14)
                         .foregroundStyle(Color.roomie.mute)

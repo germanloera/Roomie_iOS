@@ -130,7 +130,7 @@ public struct ListingReviewCard: View {
         author: String = "Andrea M.",
         target: String = "Mariana Ruiz",
         rating: Float = 4.0,
-        comment: String = "Depa cálido y bien ubicado. El agua caliente tarda un poco.",
+        comment: String = L10n.string("sample.review_comment"),
         onRatingChanged: ((Float) -> Void)? = nil
     ) {
         self.author = author
@@ -141,7 +141,7 @@ public struct ListingReviewCard: View {
     }
 
     private var highlightedText: AttributedString {
-        let fullText = "\(author) sobre \(target)"
+        let fullText = L10n.Listing.reviewAuthor(author, about: target)
         return fullText.highlight(words: [author], color: Color.roomie.ink)
     }
 

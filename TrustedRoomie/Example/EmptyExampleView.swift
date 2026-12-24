@@ -5,7 +5,7 @@ public struct EmptyExampleView: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     public var title: String
 
-    public init(title: String = "Pantalla de Ejemplo") {
+    public init(title: String = L10n.string("example.screen_title")) {
         self.title = title
     }
 
@@ -18,7 +18,7 @@ public struct EmptyExampleView: View {
                     .roomieFont(.headlineLarge)
                     .foregroundStyle(Color.roomie.ink)
             } description: {
-                Text("Esta es una pantalla vacía de ejemplo. Puedes usar este patrón como base para agregar nuevas rutas y vistas en tu app.")
+                Text("example.description")
                     .roomieFont(.bodyMedium)
                     .foregroundStyle(Color.roomie.mute)
                     .multilineTextAlignment(.center)
@@ -31,7 +31,7 @@ public struct EmptyExampleView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "chevron.left")
-                    Text("Volver a la pantalla principal")
+                    Text("example.back_home")
                 }
             }
             .buttonStyle(RoomiePineButtonStyle())

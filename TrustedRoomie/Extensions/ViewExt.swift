@@ -43,13 +43,13 @@ extension View {
     /// Alerta de error con el mismo formato que `ListingCreateEditScreen`. Se muestra mientras `message` no sea nil.
     public func errorAlert(_ message: Binding<String?>) -> some View {
         alert(
-            "Error",
+            "common.error",
             isPresented: Binding(
                 get: { message.wrappedValue != nil },
                 set: { if !$0 { message.wrappedValue = nil } }
             )
         ) {
-            Button("OK", role: .cancel) { }
+            Button("common.accept", role: .cancel) { }
         } message: {
             Text(message.wrappedValue ?? "")
         }

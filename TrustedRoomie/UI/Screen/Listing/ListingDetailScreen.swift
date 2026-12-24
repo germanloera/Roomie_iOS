@@ -38,7 +38,7 @@ public struct ListingDetailScreen: View {
             ScrollView {
                 LazyVStack(spacing: 8) {
                     ListingPhotoSection(photoUrls: photoUrls)
-                    ListingInfoSection(status: listing.status?.rawValue.uppercased() ?? "-",
+                    ListingInfoSection(status: listing.status?.label.uppercased() ?? "-",
                                        rating: vm.averageStars.map { Float($0) },
                                        title :self.listing.name.orEmpty,
                                        locationDetails : locationDetails,

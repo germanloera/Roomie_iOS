@@ -22,13 +22,13 @@ public struct PaymentIncidentItem: View {
     public var showDescription: Bool
 
     public init(
-        title: String = "Cristal roto en la sala",
-        categoryAndDate: String = "Accidente · 8 jul",
-        statusText: String = "Pendiente",
-        descriptionText: String = "Se rompió el cristal de la ventana durante una visita. Se solicitó reemplazo.",
-        linkedPaymentStatusText: String = "Sin pago vinculado",
-        linkedPaymentTitle: String = "Pago único vinculado",
-        linkedPaymentDetail: String = "$1,200 · vence 18 jul",
+        title: String = L10n.string("sample.incident_title"),
+        categoryAndDate: String = "\(IncidentCategoryEnum.accidente.label) · \("2026-07-08".shortSQLDate)",
+        statusText: String = L10n.string("common.pending"),
+        descriptionText: String = L10n.string("sample.incident_description"),
+        linkedPaymentStatusText: String = L10n.string("payments.incident.no_linked_payment"),
+        linkedPaymentTitle: String = L10n.string("payments.incident.linked_payment"),
+        linkedPaymentDetail: String = "$1,200 · \(L10n.Home.paymentDue("2026-07-18".shortSQLDate))",
         showDescription: Bool = true
     ) {
         self.title = title

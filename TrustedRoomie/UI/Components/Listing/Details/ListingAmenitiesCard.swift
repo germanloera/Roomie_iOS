@@ -17,7 +17,7 @@ public struct ListingAmenitiesCard: View {
   
     public init(
         vm :ListingViewModel,
-        label: String = "Amenidades"
+        label: String = L10n.string("listing.amenities.title")
     ) {
         self.vm = vm
         self.label = label

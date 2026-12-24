@@ -80,8 +80,8 @@ public struct LocationInfoMessage: View {
         self.visibleZone = visibleZone
         self.hasExactAddress = !exactAddress.isBlank
         if exactAddress.isBlank {
-            self.highlightedPrefix = "Zona visible: \(visibleZone)"
-            self.fullMessage = "\(highlightedPrefix). La dirección exacta se comparte únicamente al concretar una visita o entrevista con el titular."
+            self.highlightedPrefix = L10n.Listing.visibleZone(visibleZone)
+            self.fullMessage = L10n.Listing.visibleZoneNotice(highlightedPrefix)
         } else {
             self.highlightedPrefix = L10n.Listing.exactAddress(exactAddress.orEmpty)
             self.fullMessage = highlightedPrefix

@@ -34,15 +34,15 @@ public enum PermissionStatus: String, Sendable, Hashable, Codable {
     public var displayName: String {
         switch self {
         case .notDetermined:
-            return L10n.string("permissions.status.pending", defaultValue: "Pendiente")
+            return L10n.string("permissions.status.pending")
         case .authorized:
-            return L10n.string("permissions.status.authorized", defaultValue: "Autorizado")
+            return L10n.string("permissions.status.authorized")
         case .limited:
-            return L10n.string("permissions.status.limited", defaultValue: "Acceso Limitado")
+            return L10n.string("permissions.status.limited")
         case .denied:
-            return L10n.string("permissions.status.denied", defaultValue: "Denegado")
+            return L10n.string("permissions.status.denied")
         case .restricted:
-            return L10n.string("permissions.status.restricted", defaultValue: "Restringido")
+            return L10n.string("permissions.status.restricted")
         }
     }
 }

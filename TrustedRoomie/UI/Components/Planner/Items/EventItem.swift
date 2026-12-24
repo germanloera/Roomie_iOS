@@ -19,8 +19,8 @@ public struct EventItem: View {
     public var onTap: (() -> Void)?
 
     public init(
-        dateText: String = "12 jul",
-        title: String = "Cena de roomies",
+        dateText: String = "2026-07-12".shortSQLDate,
+        title: String = L10n.string("sample.event_title"),
         time: String = "8:00 pm",
         readOnly: Bool = false,
         onTap: (() -> Void)? = nil

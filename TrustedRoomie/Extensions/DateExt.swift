@@ -10,7 +10,7 @@ import Foundation
 extension String {
     /// Convierte una fecha SQL (`yyyy-MM-dd` o un timestamp que empiece así) a un formato corto, p. ej. "12 jul".
     /// Devuelve el texto original si no se puede interpretar.
-    var shortSQLDate: String {
+    public var shortSQLDate: String {
         // Se interpreta y se muestra en la misma zona para que un `date` no cambie de día.
         let strategy = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
         guard let date = try? strategy.parse(String(prefix(10))) else { return self }

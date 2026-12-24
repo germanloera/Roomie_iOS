@@ -16,14 +16,13 @@ nonisolated public enum LeaveReason: String, CaseIterable, Identifiable, Sendabl
 
     public var id: String { rawValue }
 
-    @MainActor
     public var label: String {
         switch self {
-        case .cambioDeCiudad: return L10n.string("roomies.leave_reason.city", defaultValue: rawValue)
-        case .trabajo: return L10n.string("roomies.leave_reason.job", defaultValue: rawValue)
-        case .finDeContrato: return L10n.string("roomies.leave_reason.contract", defaultValue: rawValue)
-        case .convivencia: return L10n.string("roomies.leave_reason.coliving", defaultValue: rawValue)
-        case .otro: return L10n.string("roomies.leave_reason.other", defaultValue: rawValue)
+        case .cambioDeCiudad: return L10n.string("roomies.leave_reason.city")
+        case .trabajo: return L10n.string("roomies.leave_reason.job")
+        case .finDeContrato: return L10n.string("roomies.leave_reason.contract")
+        case .convivencia: return L10n.string("roomies.leave_reason.coliving")
+        case .otro: return L10n.string("roomies.leave_reason.other")
         }
     }
 

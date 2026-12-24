@@ -20,7 +20,7 @@ public struct LeaveRequestBottomBar: View {
 
     public init(
         text: LocalizedText = "roomies.leave_request.submit",
-        subtitle: LocalizedText = "Esta acción requiere una confirmación final.",
+        subtitle: LocalizedText = "roomies.leave_request.final_confirmation",
         iconName: String = "exit_icon",
         color: Color = Color.roomie.pine,
         onLeaveTap: (() -> Void)? = nil

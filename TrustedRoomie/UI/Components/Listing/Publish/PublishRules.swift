@@ -17,8 +17,8 @@ public struct PublishRules: View {
         
         
         PublishAddSection(
-            title: "Reglas del lugar",
-            placeHolder: "Agrega reglas para establecer expectativas claras.",
+            title: L10n.string("listing.rules.title"),
+            placeHolder: L10n.string("listing.publish.rules_placeholder"),
             items: vm.rules,
             itemText: { $0.ruleText },
             onAdd: {

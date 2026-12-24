@@ -23,7 +23,7 @@ public struct NotifyLeaveBottomSheet: View {
 
     public init(
         isPresented: Binding<Bool>,
-        reason: String = "Cambio de ciudad",
+        reason: String = LeaveReason.cambioDeCiudad.label,
         onDismiss: (() -> Void)? = nil,
         onCancel: (() -> Void)? = nil,
         onConfirm: (() -> Void)? = nil
@@ -38,7 +38,7 @@ public struct NotifyLeaveBottomSheet: View {
 
     public init(
         isVisible: Bool = true,
-        reason: String = "Cambio de ciudad",
+        reason: String = LeaveReason.cambioDeCiudad.label,
         onDismiss: (() -> Void)? = nil,
         onCancel: (() -> Void)? = nil,
         onConfirm: (() -> Void)? = nil
@@ -98,7 +98,7 @@ public struct NotifyLeaveBottomSheetContent: View {
     public var onConfirm: (() -> Void)?
 
     public init(
-        reason: String = "Cambio de ciudad",
+        reason: String = LeaveReason.cambioDeCiudad.label,
         onClose: (() -> Void)? = nil,
         onCancel: (() -> Void)? = nil,
         onConfirm: (() -> Void)? = nil
