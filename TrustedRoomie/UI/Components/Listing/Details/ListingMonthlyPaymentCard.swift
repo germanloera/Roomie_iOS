@@ -9,11 +9,13 @@ import SwiftUI
 
 /// Modelo de datos para un elemento de pago mensual compartido.
 public struct MonthlyPaymentItem: Identifiable, Hashable, Sendable {
-    public var id: String { item }
+    public var id: String
     public var item: String
     public var amount: String
 
-    public init(item: String, amount: String) {
+    /// `amount` ya incluye el símbolo de moneda.
+    public init(id: String, item: String, amount: String) {
+        self.id = id
         self.item = item
         self.amount = amount
     }
@@ -27,16 +29,9 @@ public struct ListingMonthlyPaymentCard: View {
     public var label: String
     public var items: [MonthlyPaymentItem]
 
-    public static let defaultItems: [MonthlyPaymentItem] = [
-        MonthlyPaymentItem(item: "Renta total", amount: "22,000"),
-        MonthlyPaymentItem(item: "Internet", amount: "600"),
-        MonthlyPaymentItem(item: "Luz", amount: "900"),
-        MonthlyPaymentItem(item: "Gas y agua", amount: "700")
-    ]
-
     public init(
-        label: String = "Pagos mensuales compartidos",
-        items: [MonthlyPaymentItem] = defaultItems
+        label: String = L10n.string("listing.detail.shared_payments"),
+        items: [MonthlyPaymentItem]
     ) {
         self.label = label
         self.items = items
@@ -86,7 +81,7 @@ public struct ListingMonthlySectionItem: View {
 
                 Spacer()
 
-                Text("$\(amount)")
+                Text(amount)
                     .font(.dmSans(.semiBold, size: 14))
                     .lineSpacing(20 - 14)
                     .foregroundStyle(Color.roomie.ink)
@@ -115,7 +110,10 @@ public typealias ListingMonthlyPaymentCardSection = ListingMonthlyPaymentCard
             .ignoresSafeArea()
 
         VStack(spacing: 16) {
-            ListingMonthlyPaymentCard()
+            ListingMonthlyPaymentCard(items: [
+                MonthlyPaymentItem(id: "1", item: "Internet", amount: "$600"),
+                MonthlyPaymentItem(id: "2", item: "Luz", amount: "$900")
+            ])
         }
         .padding()
     }

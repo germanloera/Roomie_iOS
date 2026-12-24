@@ -7,9 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		000000000000000200000023 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000013 /* FirebaseMessaging */; };
 		000000000000000200000021 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000011 /* Supabase */; };
 		000000000000000200000022 /* FlagsmithClient in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000012 /* FlagsmithClient */; };
+		000000000000000200000023 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000200000013 /* FirebaseMessaging */; };
 		4AEFFBB330BA7A84004D22E9 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 4AEFFBB230BA7A84004D22E9 /* Lottie */; };
 		4AEFFBBC30BA7A83004D22E9 /* Orchard in Frameworks */ = {isa = PBXBuildFile; productRef = 4AEFFBBB30BA7A83004D22E9 /* Orchard */; };
 /* End PBXBuildFile section */
@@ -36,14 +36,16 @@
 				Info.plist,
 				Info/export_schema.sql,
 				Info/fix_guest_listings_view.sql,
+				Info/fix_house_occupants_policies.sql,
 				Info/schema.sql,
+				Info/fix_exposed_address.sql,
+				Info/fix_guest_listing_photos.sql,
 				Info/seed_01_tenants.sql,
 				Info/seed_02_data.sql,
 				Info/seed_03_rls_dev.sql,
-				Info/test_accounts.csv,
 				Info/test_accounts_personal_info.csv,
 				Info/test_accounts_properties.csv,
-				TrustedRoomie.entitlements,
+				Info/test_accounts.csv,
 			);
 			target = 000000000000000100000000 /* TrustedRoomie */;
 		};
@@ -545,14 +547,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		000000000000000200000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 13.3.0;
-			};
-		};
 		000000000000000200000001 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/supabase/supabase-swift.git";
@@ -567,6 +561,14 @@
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 3.0.0;
+			};
+		};
+		000000000000000200000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.3.0;
 			};
 		};
 		4AEFFBB130BA7A84004D22E9 /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
@@ -588,11 +590,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		000000000000000200000013 /* FirebaseMessaging */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 000000000000000200000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseMessaging;
-		};
 		000000000000000200000011 /* Supabase */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000200000001 /* XCRemoteSwiftPackageReference "supabase-swift" */;
@@ -602,6 +599,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000200000002 /* XCRemoteSwiftPackageReference "flagsmith-ios-client" */;
 			productName = FlagsmithClient;
+		};
+		000000000000000200000013 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000200000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
 		};
 		4AEFFBB230BA7A84004D22E9 /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;

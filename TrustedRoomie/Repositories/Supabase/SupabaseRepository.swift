@@ -35,6 +35,9 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getAmenities(id: String) async throws  -> [ListingAmenity]
     func getNearbyPlaces(id: String) async throws  -> [ListingNearbyPlace]
     func getRules(id: String) async throws  -> [ListingRule]
+    func getListingPhotos(id: String) async throws -> [ListingPhoto]
+    func getListingReviews(propertyId: String) async throws -> [ListingReview]
+    func getListingOwner(propertyId: String) async throws -> ListingOwner?
     func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review]
     
     func getNotifications(userId: String) async throws -> [Notification]

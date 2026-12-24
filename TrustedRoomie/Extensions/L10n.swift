@@ -152,5 +152,13 @@ public enum L10n {
         public static func bathroomsCount(_ count: Int) -> String {
             String(localized: "listing.bathrooms_count \(count)")
         }
+
+        public static func exactAddress(_ address: String) -> String {
+            String(localized: "listing.detail.exact_address \(address)")
+        }
+
+        public static func ownerAndReviews(_ count: Int) -> String {
+            String(localized: "listing.detail.owner_reviews \(count)")
+        }
     }
 }

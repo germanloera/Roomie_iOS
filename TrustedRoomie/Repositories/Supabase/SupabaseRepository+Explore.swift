@@ -74,4 +74,46 @@ public extension SupabaseRepository {
         
         return services
     }
+
+    /// Fotos del anuncio, con la portada primero.
+    func getListingPhotos(id: String) async throws -> [ListingPhoto] {
+        let client = await provider.awaitClient()
+        return try await client
+            .from("listing_photos")
+            .select()
+            .eq("listing_id", value: id)
+            .order("is_cover", ascending: false)
+            .order("display_order", ascending: true)
+            .execute()
+            .value
+    }
+
+    /// Reseñas del titular y del lugar, de la más reciente a la más antigua. Requiere sesión.
+    func getListingReviews(propertyId: String) async throws -> [ListingReview] {
+        let client = await provider.awaitClient()
+        return try await client
+            .from("reviews")
+            .select("id, target_type, stars, comment, users!author_user_id(name, nickname)")
+            .eq("property_id", value: propertyId)
+            .in("target_type", values: [ReviewTargetTypeEnum.titular.rawValue, ReviewTargetTypeEnum.lugar.rawValue])
+            .order("created_at", ascending: false)
+            .execute()
+            .value
+    }
+
+    /// Titular de la propiedad, o nil si no se puede leer. Requiere sesión.
+    /// Se lee desde `listings` porque `properties` solo está abierta para quienes viven en ella.
+    func getListingOwner(propertyId: String) async throws -> ListingOwner? {
+        struct Row: Decodable { let users: ListingOwner? }
+
+        let client = await provider.awaitClient()
+        let rows: [Row] = try await client
+            .from("listings")
+            .select("users!titular_user_id(name, nickname, verified)")
+            .eq("property_id", value: propertyId)
+            .limit(1)
+            .execute()
+            .value
+        return rows.first?.users
+    }
 }

@@ -13,6 +13,7 @@ nonisolated public struct ListingWithProperty: Codable, Identifiable, Hashable, 
     public var id: String? = nil
     public var propertyId: String? = nil
     public var name: String? = nil
+    /// nil si el servidor no la envía (candado opcional de `fix_exposed_address.sql`).
     public var exactAddress: String? = nil
     public var zone: String? = nil
     public var city: String? = nil

@@ -19,6 +19,8 @@ public final class ListingViewModel : ObservableObject{
     private let location: LocationRepository
     private let repository: any SupabaseRepositoryProtocol
     private let authRepository: any AuthRepository
+    private let flags: any FlagsmithService
+    private let flagTimeout: Duration
     
     public var property = Property()
     public var listing = Listing()
@@ -28,6 +30,17 @@ public final class ListingViewModel : ObservableObject{
     public var rules: [ListingRule] = []
     public var  places: [ListingNearbyPlace] = []
     public var  amenities: [ListingAmenity] = []
+    public private(set) var photos: [ListingPhoto] = []
+    public private(set) var reviews: [ListingReview] = []
+    public private(set) var owner: ListingOwner?
+    /// nil hasta saber el valor del flag, para no mostrar la dirección y ocultarla después.
+    public private(set) var showsExactAddress: Bool?
+
+    /// Promedio de las reseñas del detalle, o nil si no hay.
+    public var averageStars: Double? {
+        guard !reviews.isEmpty else { return nil }
+        return Double(reviews.reduce(0) { $0 + $1.stars }) / Double(reviews.count)
+    }
     
     public var isSaving: Bool = false
     public var errorMessage: String?
@@ -40,8 +53,12 @@ public final class ListingViewModel : ObservableObject{
     public init(
         supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
         authRepository: any AuthRepository = AuthRepositoryImpl.shared,
-        locationrepository : LocationRepository? = nil
+        locationrepository : LocationRepository? = nil,
+        flags: any FlagsmithService = FlagsmithServiceImpl.shared,
+        flagTimeout: Duration = .seconds(3)
     ) {
+        self.flags = flags
+        self.flagTimeout = flagTimeout
         self.repository = supabaseRepository
         self.authRepository = authRepository
         self.location = locationrepository ?? .shared
@@ -199,14 +216,69 @@ public extension ListingViewModel{
         
     }
     
-    func loadListingInfo(id: String){
-        Task{
-            await getSharedServices(id: id)
-            await getAmenities(id: id)
-            await getNearbyPlaces(id: id)
-            await getRules(id: id)
-            i("")
+    func getPhotos(id: String) async {
+        do {
+            self.photos = try await repository.getListingPhotos(id: id)
+        } catch {
+            e(error)
         }
+    }
+
+    func getReviews(propertyId: String) async {
+        do {
+            let reviews = try await repository.getListingReviews(propertyId: propertyId)
+            guard !Task.isCancelled else { return }
+            self.reviews = reviews
+        } catch {
+            e(error)
+        }
+    }
+
+    func getOwner(propertyId: String) async {
+        do {
+            let owner = try await repository.getListingOwner(propertyId: propertyId)
+            guard !Task.isCancelled else { return }
+            self.owner = owner
+        } catch {
+            e(error)
+        }
+    }
+
+    /// Solo se oculta si Flagsmith responde que el flag está apagado.
+    /// Si no existe, falla o tarda demasiado, la dirección se muestra.
+    func getExactAddressFlag() async {
+        var enabled: Bool?
+        do {
+            enabled = try await withTimeout(flagTimeout) { [flags] in
+                try await flags.isEnabled(FeatureFlag.showExactAddress)
+            }
+        } catch {
+            e(error)
+        }
+        guard !Task.isCancelled else { return }
+        showsExactAddress = enabled ?? true
+    }
+
+    /// Carga cada sección por separado: si una falla, las demás se muestran igual.
+    /// Sin sesión no se piden el titular ni las reseñas (`includeReviews == false`).
+    func loadListingInfo(id: String, propertyId: String?, includeReviews: Bool) async {
+        if !includeReviews {
+            reviews = []
+            owner = nil
+        }
+
+        async let flag: Void = getExactAddressFlag()
+        async let photos: Void = getPhotos(id: id)
+        async let services: Void = getSharedServices(id: id)
+        async let amenities: Void = getAmenities(id: id)
+        async let places: Void = getNearbyPlaces(id: id)
+        async let rules: Void = getRules(id: id)
+        _ = await (flag, photos, services, amenities, places, rules)
+
+        guard includeReviews, let propertyId, !Task.isCancelled else { return }
+        async let owner: Void = getOwner(propertyId: propertyId)
+        async let reviews: Void = getReviews(propertyId: propertyId)
+        _ = await (owner, reviews)
     }
     
 }

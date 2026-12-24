@@ -4,6 +4,20 @@
 //
 //  Created by German Loera on 12/5/26.
 //
+import Foundation
+
+extension Double {
+    /// Monto con su símbolo de moneda; sin decimales si es entero. Usa MXN si no se indica la moneda.
+    func currencyText(_ currency: String?) -> String {
+        let code = currency ?? ""
+        return formatted(
+            .currency(code: code.isEmpty ? "MXN" : code)
+            .presentation(.narrow)
+            .precision(.fractionLength(self == rounded() ? 0 : 2))
+        )
+    }
+}
+
 extension Optional where Wrapped == Double {
     
     var orZero: Double{

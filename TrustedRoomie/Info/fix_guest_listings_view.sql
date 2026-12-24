@@ -1,5 +1,8 @@
 -- ============================================================================
 -- fix_guest_listings_view.sql
+-- REEMPLAZADO por fix_exposed_address.sql. No lo ejecutes despues de aquel:
+-- devolveria la vista anterior y los usuarios sin sesion no verian anuncios.
+--
 -- Permite que los usuarios sin sesion (anon) vean los anuncios en Explorar.
 --
 -- La vista unia roomies.users con INNER JOIN. Como anon no puede leer users,

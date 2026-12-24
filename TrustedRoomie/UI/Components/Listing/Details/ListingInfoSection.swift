@@ -14,16 +14,17 @@ public struct ListingInfoSection: View {
     @ObservedObject public var vm : ListingViewModel
 
     public var status: String
-    public var rating: Float
+    /// nil oculta las estrellas.
+    public var rating: Float?
     public var title: String
     public var locationDetails: String
     public var onRatingChanged: ((Float) -> Void)?
 
     public init(
-        status: String = "Disponible",
-        rating: Float = 4.5,
-        title: String = "Cuarto luminoso en la Roma Norte",
-        locationDetails: String = "Roma Norte, CDMX · 14 m2, baño compartido",
+        status: String,
+        rating: Float?,
+        title: String,
+        locationDetails: String,
         vm : ListingViewModel,
         onRatingChanged: ((Float) -> Void)? = nil
     ) {
@@ -42,8 +43,10 @@ public struct ListingInfoSection: View {
 
                 Spacer()
 
-                StarRatingBar(rating: rating) { newRating in
-                    onRatingChanged?(newRating)
+                if let rating {
+                    StarRatingBar(rating: rating) { newRating in
+                        onRatingChanged?(newRating)
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -55,20 +58,22 @@ public struct ListingInfoSection: View {
                 .foregroundStyle(Color.roomie.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            HStack(alignment: .center, spacing: 4) {
-                Image("outline_location_on_24")
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 16, height: 16)
-                    .foregroundStyle(Color.roomie.mute)
+            if !locationDetails.isEmpty {
+                HStack(alignment: .center, spacing: 4) {
+                    Image("outline_location_on_24")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 16, height: 16)
+                        .foregroundStyle(Color.roomie.mute)
 
-                Text(locationDetails)
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
-                    .foregroundStyle(Color.roomie.mute)
+                    Text(locationDetails)
+                        .font(.dmSans(.regular, size: 14))
+                        .lineSpacing(20 - 14)
+                        .foregroundStyle(Color.roomie.mute)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
