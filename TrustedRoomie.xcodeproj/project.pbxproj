@@ -35,11 +35,11 @@
 			membershipExceptions = (
 				Info.plist,
 				Info/export_schema.sql,
+				Info/fix_exposed_address.sql,
+				Info/fix_guest_listing_photos.sql,
 				Info/fix_guest_listings_view.sql,
 				Info/fix_house_occupants_policies.sql,
 				Info/schema.sql,
-				Info/fix_exposed_address.sql,
-				Info/fix_guest_listing_photos.sql,
 				Info/seed_01_tenants.sql,
 				Info/seed_02_data.sql,
 				Info/seed_03_rls_dev.sql,
