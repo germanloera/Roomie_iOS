@@ -21,7 +21,7 @@ public struct TaskItem: View {
     @State private var checked: Bool
 
     public init(
-        title: String = "Cena de roomies",
+        title: String = L10n.string("sample.event_title"),
         time: String = "8:00 pm",
         isChecked: Bool = true,
         readOnly: Bool = false,

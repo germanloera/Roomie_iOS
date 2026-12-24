@@ -18,7 +18,7 @@ public struct ProfileReviewsSection: View {
 
     public init(
         reviews :[Review],
-        title: String = "Reseñas recibidas"
+        title: String = L10n.string("profile.reviews.title")
     ) {
         self.reviews = reviews
         self.title = title

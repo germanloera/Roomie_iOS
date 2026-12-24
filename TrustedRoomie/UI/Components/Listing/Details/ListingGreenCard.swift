@@ -7,23 +7,23 @@
 
 import SwiftUI
 
-/// Tarjeta verde que muestra el monto de la aportación mensual y la cantidad de ocupantes en el piso.
+/// Tarjeta verde que muestra el monto de la aportación mensual y el número de habitaciones.
 /// Equivalente en SwiftUI al composable `ListingGreenCard` de Jetpack Compose (`ui.components.listing.details`).
 public struct ListingGreenCard: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
     public var monthlyContributionTitle: String
     public var price: String
-    public var occupantsInfo: String
+    public var roomsInfo: String
 
     public init(
-        monthlyContributionTitle: String = "Tu aportación mensual",
-        price: String = "$6,500",
-        occupantsInfo: String = "4 personas\nen el piso"
+        monthlyContributionTitle: String = L10n.string("listing.detail.monthly_contribution"),
+        price: String,
+        roomsInfo: String
     ) {
         self.monthlyContributionTitle = monthlyContributionTitle
         self.price = price
-        self.occupantsInfo = occupantsInfo
+        self.roomsInfo = roomsInfo
     }
 
     public var body: some View {
@@ -43,7 +43,7 @@ public struct ListingGreenCard: View {
 
                 Spacer()
 
-                Text(occupantsInfo)
+                Text(roomsInfo)
                     .font(.dmSans(.regular, size: 12))
                     .lineSpacing(16 - 12)
                     .foregroundStyle(Color.white)
@@ -60,13 +60,7 @@ public struct ListingGreenCard: View {
             .ignoresSafeArea()
 
         VStack(spacing: 16) {
-            ListingGreenCard()
-
-            ListingGreenCard(
-                monthlyContributionTitle: "Tu aportación mensual",
-                price: "$8,200",
-                occupantsInfo: "3 personas\nen el piso"
-            )
+            ListingGreenCard(price: "$8,200", roomsInfo: "3 hab.")
         }
         .padding()
     }

@@ -7,7 +7,7 @@ import Foundation
 
 /// La operación no terminó dentro del límite.
 struct TimeoutError: LocalizedError {
-    var errorDescription: String? { "La operación tardó demasiado" }
+    var errorDescription: String? { String(localized: "error.timeout") }
 }
 
 /// Ejecuta `operation` con un límite de tiempo.

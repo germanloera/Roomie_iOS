@@ -56,7 +56,7 @@ public struct LocalizedText: ExpressibleByStringLiteral, Sendable {
         } else if let raw {
             return Text(verbatim: raw)
         } else {
-            return Text("")
+            return Text(verbatim: "")
         }
     }
 }
@@ -64,14 +64,14 @@ public struct LocalizedText: ExpressibleByStringLiteral, Sendable {
 /// Utilidad y espacio de nombres tipado para la localización en la aplicación.
 public enum L10n {
     /// Resuelve una clave localizada en un `String` estándar para su uso en APIs que requieren texto dinámico o alerts.
-    public static func string(_ key: String, defaultValue: String? = nil) -> String {
+    public nonisolated static func string(_ key: String, defaultValue: String? = nil) -> String {
         Bundle.main.localizedString(forKey: key, value: defaultValue, table: nil)
     }
 
     // MARK: - Validaciones Dinámicas
     public enum Validation {
         public static func notEmpty() -> String {
-            string("validation.not_empty", defaultValue: "Este campo no puede estar vacío")
+            string("validation.not_empty")
         }
 
         public static func minLength(_ min: Int) -> String {
@@ -83,11 +83,11 @@ public enum L10n {
         }
 
         public static func emailInvalid() -> String {
-            string("validation.email_invalid", defaultValue: "El formato de correo no es válido")
+            string("validation.email_invalid")
         }
 
         public static func passwordsDoNotMatch() -> String {
-            string("validation.passwords_do_not_match", defaultValue: "Las contraseñas no coinciden")
+            string("validation.passwords_do_not_match")
         }
     }
 
@@ -95,6 +95,13 @@ public enum L10n {
     public enum Permissions {
         public static func alertTitle(_ permission: String) -> String {
             String(localized: "permissions.alert_title \(permission)")
+        }
+    }
+
+    // MARK: - Autenticación
+    public enum Auth {
+        public static func recoveryConfirmation(_ email: String) -> String {
+            String(localized: "auth.recovery_confirm.message \(email)")
         }
     }
 
@@ -151,6 +158,31 @@ public enum L10n {
 
         public static func bathroomsCount(_ count: Int) -> String {
             String(localized: "listing.bathrooms_count \(count)")
+        }
+
+        public static func deleteMessage(_ title: String) -> String {
+            String(localized: "bottomsheet.delete_listing.message \(title)")
+        }
+
+        public static func visibleZone(_ zone: String) -> String {
+            String(localized: "listing.detail.visible_zone \(zone)")
+        }
+
+        /// `visibleZone` es el resultado de `visibleZone(_:)`, para poder resaltarlo dentro del aviso.
+        public static func visibleZoneNotice(_ visibleZone: String) -> String {
+            String(localized: "listing.detail.visible_zone_notice \(visibleZone)")
+        }
+
+        public static func reviewAuthor(_ author: String, about target: String) -> String {
+            String(localized: "listing.review.author_about \(author) \(target)")
+        }
+
+        public static func exactAddress(_ address: String) -> String {
+            String(localized: "listing.detail.exact_address \(address)")
+        }
+
+        public static func ownerAndReviews(_ count: Int) -> String {
+            String(localized: "listing.detail.owner_reviews \(count)")
         }
     }
 }

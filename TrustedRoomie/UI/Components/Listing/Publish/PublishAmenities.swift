@@ -16,8 +16,8 @@ public struct PublishAmenities: View {
 
     public var body: some View {
         PublishAddSection(
-            title: "Amenidades",
-            placeHolder: "Ej. lavadora, terraza, cocina equipada o bicicletero.",
+            title: L10n.string("listing.amenities.title"),
+            placeHolder: L10n.string("listing.publish.amenities_placeholder"),
             items: vm.amenities,
             itemText: { $0.name },
             onAdd: {

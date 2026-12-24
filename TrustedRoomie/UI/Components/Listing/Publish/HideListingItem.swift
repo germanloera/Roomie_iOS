@@ -18,9 +18,9 @@ public struct HideListingItem: View {
     public var onToggleVisibility: (() -> Void)?
 
     public init(
-        title: String = "Anuncio visible",
-        subtitle: String = "Los usuarios pueden encontrarlo y contactarte.",
-        actionText: String = "Ocultar",
+        title: String = L10n.string("listing.visibility.title"),
+        subtitle: String = L10n.string("listing.visibility.subtitle"),
+        actionText: String = L10n.string("listing.visibility.hide"),
         onToggleVisibility: (() -> Void)? = nil
     ) {
         self.title = title
@@ -30,7 +30,7 @@ public struct HideListingItem: View {
     }
 
     public var body: some View {
-        BaseListingCardSection(label: "Ocultar anuncio") {
+        BaseListingCardSection(label: "listing.visibility.section") {
             HStack(alignment: .center, spacing: 12) {
                 // Icono circular explorador
                 ZStack {

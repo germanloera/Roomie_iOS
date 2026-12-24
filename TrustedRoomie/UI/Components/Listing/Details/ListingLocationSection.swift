@@ -55,7 +55,12 @@ public struct ListingLocationSection: View {
             .frame(height: 112)
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
 
-            LocationInfoMessage(visibleZone: listing.zone.orEmpty)
+            if let showsExactAddress = vm.showsExactAddress {
+                LocationInfoMessage(
+                    visibleZone: listing.zone.orEmpty,
+                    exactAddress: showsExactAddress ? listing.exactAddress : nil
+                )
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -67,23 +72,29 @@ public struct LocationInfoMessage: View {
 
     public var visibleZone: String
     public var fullMessage: String
+    private let highlightedPrefix: String
+    private let hasExactAddress: Bool
 
-    public init(
-        visibleZone: String = "Roma Norte, CDMX",
-        fullMessage: String? = nil
-    ) {
+    /// Con `exactAddress` muestra la dirección; sin ella, solo la zona y el aviso de privacidad.
+    public init(visibleZone: String, exactAddress: String? = nil) {
         self.visibleZone = visibleZone
-        self.fullMessage = fullMessage ?? "Zona visible: \(visibleZone). La dirección exacta se comparte únicamente al concretar una visita o entrevista con el titular."
+        self.hasExactAddress = !exactAddress.isBlank
+        if exactAddress.isBlank {
+            self.highlightedPrefix = L10n.Listing.visibleZone(visibleZone)
+            self.fullMessage = L10n.Listing.visibleZoneNotice(highlightedPrefix)
+        } else {
+            self.highlightedPrefix = L10n.Listing.exactAddress(exactAddress.orEmpty)
+            self.fullMessage = highlightedPrefix
+        }
     }
 
     private var highlightedText: AttributedString {
-        let prefix = "Zona visible: \(visibleZone)"
-        return fullMessage.highlight(words: [prefix], color: Color.roomie.ink)
+        fullMessage.highlight(words: [highlightedPrefix], color: Color.roomie.ink)
     }
 
     public var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image("outline_lock_24")
+            Image(hasExactAddress ? "outline_location_on_24" : "outline_lock_24")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 18, height: 18)

@@ -30,8 +30,8 @@ public struct PublishSharedServices: View {
       
             
             PublishAddPaymentSection(
-                title: "Servicios compartidos",
-                placeHolder: "Agrega los servicios que serán compartidos entre los ocupantes",
+                title: L10n.string("listing.publish.services_title"),
+                placeHolder: L10n.string("listing.publish.services_placeholder"),
                 items: services,
                 onItemsChanged: onItemsChanged
             )

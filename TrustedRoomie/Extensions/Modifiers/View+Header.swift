@@ -45,7 +45,7 @@ extension View {
         self.navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    TopBarCenter(title: "Profile")
+                    TopBarCenter(title: L10n.string("navigation.tab.explore"))
                 }
                 ToolbarItem(placement: .confirmationAction) {}
             }
@@ -67,7 +67,7 @@ extension View {
         self.navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    TopBarCenter(title: "Profile")
+                    TopBarCenter(title: L10n.string("navigation.tab.profile"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
@@ -87,7 +87,7 @@ extension View {
         self.navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    TopBarCenter(title: "Profile")
+                    TopBarCenter(title: L10n.string("navigation.tab.home"))
                 }
                 ToolbarItem(placement: .confirmationAction) {}
             }
@@ -98,7 +98,7 @@ extension View {
         self.navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    TopBarCenter(title: "Profile")
+                    TopBarCenter(title: L10n.string("navigation.tab.payments"))
                 }
                 ToolbarItem(placement: .confirmationAction) {}
             }
@@ -109,7 +109,7 @@ extension View {
         self.navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    TopBarCenter(title: "Profile")
+                    TopBarCenter(title: L10n.string("navigation.tab.roomies"))
                 }
                 ToolbarItem(placement: .confirmationAction) {}
             }

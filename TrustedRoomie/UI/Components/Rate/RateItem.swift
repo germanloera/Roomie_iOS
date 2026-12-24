@@ -25,7 +25,7 @@ public struct RateItem: View {
         initial: String = "M",
         name: String = "Diego Fernández",
         rating: Float = 4.0,
-        placeholder: String = "Escribe una reseña o comentario...",
+        placeholder: String = L10n.string("roomies.rate.comment_placeholder"),
         onRatingChanged: ((Float) -> Void)? = nil,
         onCommentChanged: ((String) -> Void)? = nil
     ) {

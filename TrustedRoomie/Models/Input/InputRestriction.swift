@@ -65,7 +65,7 @@ public struct InputRestriction: Identifiable, Sendable {
         message: String? = nil,
         id: String = "hasUppercase"
     ) -> InputRestriction {
-        let msg = message ?? L10n.string("validation.uppercase_required", defaultValue: "Debe contener al menos una letra mayúscula")
+        let msg = message ?? L10n.string("validation.uppercase_required")
         return InputRestriction(id: id, errorMessage: msg) { text in
             text.contains(where: { $0.isUppercase })
         }
@@ -76,7 +76,7 @@ public struct InputRestriction: Identifiable, Sendable {
         message: String? = nil,
         id: String = "hasLowercase"
     ) -> InputRestriction {
-        let msg = message ?? L10n.string("validation.lowercase_required", defaultValue: "Debe contener al menos una letra minúscula")
+        let msg = message ?? L10n.string("validation.lowercase_required")
         return InputRestriction(id: id, errorMessage: msg) { text in
             text.contains(where: { $0.isLowercase })
         }
@@ -87,7 +87,7 @@ public struct InputRestriction: Identifiable, Sendable {
         message: String? = nil,
         id: String = "hasDigit"
     ) -> InputRestriction {
-        let msg = message ?? L10n.string("validation.digit_required", defaultValue: "Debe contener al menos un número")
+        let msg = message ?? L10n.string("validation.digit_required")
         return InputRestriction(id: id, errorMessage: msg) { text in
             text.contains(where: { $0.isNumber })
         }
@@ -98,7 +98,7 @@ public struct InputRestriction: Identifiable, Sendable {
         message: String? = nil,
         id: String = "hasSpecialChar"
     ) -> InputRestriction {
-        let msg = message ?? L10n.string("validation.special_char_required", defaultValue: "Debe contener al menos un carácter especial")
+        let msg = message ?? L10n.string("validation.special_char_required")
         return InputRestriction(id: id, errorMessage: msg) { text in
             text.contains(where: { !$0.isLetter && !$0.isNumber && !$0.isWhitespace })
         }
@@ -109,7 +109,7 @@ public struct InputRestriction: Identifiable, Sendable {
         message: String? = nil,
         id: String = "onlyDigits"
     ) -> InputRestriction {
-        let msg = message ?? L10n.string("validation.only_digits", defaultValue: "Solo debe contener dígitos")
+        let msg = message ?? L10n.string("validation.only_digits")
         return InputRestriction(id: id, errorMessage: msg) { text in
             !text.isEmpty && text.allSatisfy { $0.isNumber }
         }

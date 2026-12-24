@@ -1,0 +1,40 @@
+{
+  "sourceLanguage" : "es",
+  "strings" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrustedRoomie needs your location to find apartments and roommates near you on the map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrustedRoomie necesita tu ubicación para encontrar departamentos y roomies cercanos a ti en el mapa."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrustedRoomie needs access to your photos so you can select and upload images of your apartments or profile."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrustedRoomie necesita acceder a tus fotos para que puedas seleccionar y subir imágenes de tus departamentos o perfil."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

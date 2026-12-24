@@ -37,19 +37,38 @@ public struct ListingDetailScreen: View {
         VStack {
             ScrollView {
                 LazyVStack(spacing: 8) {
-                    ListingPhotoSection()
-                    ListingInfoSection(status: listing.status?.rawValue.uppercased() ?? "-",
-                                       rating : 0.0,
+                    ListingPhotoSection(photoUrls: photoUrls)
+                    ListingInfoSection(status: listing.status?.label.uppercased() ?? "-",
+                                       rating: vm.averageStars.map { Float($0) },
                                        title :self.listing.name.orEmpty,
-                                       locationDetails : self.listing.description.orEmpty,
+                                       locationDetails : locationDetails,
                                        vm: vm)
-                    ListingGreenCard()
+                    if let price = listing.price {
+                        ListingGreenCard(
+                            price: price.currencyText(listing.currency),
+                            roomsInfo: listing.roomsCount.map(L10n.Listing.bedroomsCount) ?? ""
+                        )
+                    }
                     ListingLocationSection(vm: vm, listing: listing)
-                    ListingMonthlyPaymentCard()
+                    if !vm.services.isEmpty {
+                        ListingMonthlyPaymentCard(items: vm.services.enumerated().map { index, service in
+                            MonthlyPaymentItem(
+                                id: service.id ?? "\(index)",
+                                item: service.name,
+                                amount: service.amount.currencyText(listing.currency)
+                            )
+                        })
+                    }
                     ListingRulesCard(vm: vm)
                     ListingAmenitiesCard(vm: vm)
                     ListingClosePlacesCard(vm: vm)
-                    ListingPlaceReviews()
+                    if isSignedIn {
+                        ListingPlaceReviews(
+                            owner: vm.owner,
+                            reviews: vm.reviews,
+                            placeName: listing.name.orEmpty
+                        )
+                    }
                 }
                 .padding(.bottom, 20)
             }
@@ -63,9 +82,33 @@ public struct ListingDetailScreen: View {
         .onDisappear {
             vm.endContact()
         }
-        .task(id: selectedId) {
-            vm.loadListingInfo(id: selectedId)
+        // Si un invitado inicia sesión y vuelve, se cargan también el titular y las reseñas.
+        .task(id: LoadKey(id: selectedId, isSignedIn: isSignedIn)) {
+            await vm.loadListingInfo(id: selectedId, propertyId: listing.propertyId, includeReviews: isSignedIn)
         }
+    }
+
+    private struct LoadKey: Equatable {
+        let id: String
+        let isSignedIn: Bool
+    }
+
+    /// Solo con cuenta se muestran el titular y las reseñas.
+    private var isSignedIn: Bool {
+        if case .authenticated = sessionManager?.session { return true }
+        return false
+    }
+
+    private var photoUrls: [String] {
+        vm.photos.isEmpty ? [listing.coverPhotoUrl].compactMap { $0 } : vm.photos.map(\.photoUrl)
+    }
+
+    /// "Zona, Ciudad · descripción", sin las partes vacías.
+    private var locationDetails: String {
+        func joined(_ parts: [String?], _ separator: String) -> String {
+            parts.filter { !$0.isBlank }.map(\.orEmpty).joined(separator: separator)
+        }
+        return joined([joined([listing.zone, listing.city], ", "), listing.description], " · ")
     }
 
     /// Solo REGISTERED puede contactar. Sin sesión se invita a entrar; los demás roles no ven el botón.

@@ -51,7 +51,7 @@ public struct ViewToggleButtons: View {
             HomeToggleButton(
                 icon: "ic_map_pin",
                 active: mapActive,
-                contentDescription: "Vista mapa"
+                contentDescription: L10n.string("explore.view_map")
             ) {
                 onViewSelected(.map)
             }
@@ -61,7 +61,7 @@ public struct ViewToggleButtons: View {
             HomeToggleButton(
                 icon: "ic_list_lines",
                 active: listActive,
-                contentDescription: "Vista lista"
+                contentDescription: L10n.string("explore.view_list")
             ) {
                 onViewSelected(.list)
             }
@@ -88,7 +88,7 @@ public struct HomeToggleButton: View {
     public init(
         icon: String = "ic_map_pin",
         active: Bool = false,
-        contentDescription: String = "Vista mapa",
+        contentDescription: String = L10n.string("explore.view_map"),
         onTap: @escaping () -> Void = {}
     ) {
         self.icon = icon

@@ -20,9 +20,9 @@ public struct AddTaskItem: View {
     @State private var dateText: String = ""
 
     public init(
-        title: String = "Nueva tarea",
-        datePlaceholder: String = "Fecha",
-        buttonText: String = "Agregar",
+        title: String = L10n.string("planner.tasks.new"),
+        datePlaceholder: String = L10n.string("planner.field.date"),
+        buttonText: String = L10n.string("common.add"),
         onAddTap: ((String) -> Void)? = nil
     ) {
         self.title = title

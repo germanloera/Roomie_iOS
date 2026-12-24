@@ -14,6 +14,14 @@ public protocol FlagsmithService: Sendable {
     func initialize() async
     /// Retorna el valor de un flag remoto como String de forma asíncrona.
     func getString(_ key: String) async throws -> String?
+    /// Indica si el flag está activado, o nil si no existe en Flagsmith.
+    func isEnabled(_ key: String) async throws -> Bool?
+}
+
+/// Flags de funciones. Los nombres deben coincidir con los de Flagsmith.
+public enum FeatureFlag {
+    /// Muestra la dirección exacta en el detalle de un anuncio. Si no se recibe, se muestra.
+    public static let showExactAddress = "show_exact_address"
 }
 
 /// Implementación del servicio utilizando el SDK oficial FlagsmithClient.
@@ -37,6 +45,19 @@ public final class FlagsmithServiceImpl: FlagsmithService, @unchecked Sendable {
         }
         if !environmentUrl.isEmpty, let url = URL(string: environmentUrl) {
             Flagsmith.shared.baseURL = url
+        }
+    }
+
+    public func isEnabled(_ key: String) async throws -> Bool? {
+        await initialize()
+
+        // `hasFeatureFlag` responde false tanto si está apagado como si no existe.
+        return try await withCheckedThrowingContinuation { continuation in
+            Flagsmith.shared.getFeatureFlags { result in
+                continuation.resume(with: result.map { flags in
+                    flags.first { $0.feature.name == key }?.enabled
+                })
+            }
         }
     }
 

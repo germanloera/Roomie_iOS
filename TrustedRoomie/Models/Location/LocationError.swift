@@ -19,17 +19,17 @@ public enum LocationError: LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .servicesDisabled:
-            return "Los servicios de ubicación del dispositivo están desactivados en Ajustes."
+            return String(localized: "error.location.services_disabled")
         case .permissionDenied:
-            return "No se otorgaron permisos para acceder a la ubicación precisa de la app."
+            return String(localized: "error.location.permission_denied")
         case .emptyAddress:
-            return "La dirección proporcionada para geocodificar está vacía."
+            return String(localized: "error.location.empty_address")
         case .geocodingFailed(let reason):
-            return "No fue posible encontrar coordenadas para la dirección indicada: \(reason)"
+            return String(localized: "error.location.geocoding_failed \(reason)")
         case .unableToFindLocation(let reason):
-            return "Error al intentar obtener la ubicación actual: \(reason)"
+            return String(localized: "error.location.unable_to_find \(reason)")
         case .timeout:
-            return "Se agotó el tiempo de espera al intentar obtener la ubicación precisa."
+            return String(localized: "error.location.timeout")
         }
     }
 

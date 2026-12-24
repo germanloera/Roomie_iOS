@@ -30,14 +30,14 @@ public struct ExplorerHeader: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Bienvenido")
+            Text("explore.header.welcome")
                 .font(.dmSans(.regular, size: 12))
                 .lineSpacing(16 - 12)
                 .foregroundStyle(Color.roomie.mute)
 
             Spacer().frame(height: 2)
 
-            Text("Encuentra roomies\nde confianza")
+            Text("explore.header.title")
                 .font(.fraunces(.regular, size: 28))
                 .lineSpacing(35 - 28)
                 .foregroundStyle(Color.roomie.ink)

@@ -24,7 +24,7 @@ public struct DeleteListingBottomSheet: View {
     /// Inicializador estándar de SwiftUI con Binding.
     public init(
         isPresented: Binding<Bool>,
-        listingTitle: String = "Cuarto luminoso en la Roma Norte",
+        listingTitle: String = L10n.string("sample.listing_title"),
         onDismiss: (() -> Void)? = nil,
         onCancel: (() -> Void)? = nil,
         onDelete: (() -> Void)? = nil
@@ -40,7 +40,7 @@ public struct DeleteListingBottomSheet: View {
     /// Inicializador de conveniencia con visibilidad estática (paridad con Compose).
     public init(
         isVisible: BooleanLiteralType = false,
-        listingTitle: String = "Cuarto luminoso en la Roma Norte",
+        listingTitle: String = L10n.string("sample.listing_title"),
         onDismiss: (() -> Void)? = nil,
         onCancel: (() -> Void)? = nil,
         onDelete: (() -> Void)? = nil
@@ -100,7 +100,7 @@ public struct DeleteListingBottomSheetContent: View {
     public var onDelete: (() -> Void)?
 
     public init(
-        listingTitle: String = "Cuarto luminoso en la Roma Norte",
+        listingTitle: String = L10n.string("sample.listing_title"),
         onClose: (() -> Void)? = nil,
         onCancel: (() -> Void)? = nil,
         onDelete: (() -> Void)? = nil
@@ -135,10 +135,9 @@ public struct DeleteListingBottomSheetContent: View {
             .frame(maxWidth: .infinity)
 
             // Texto descriptivo con resaltado
-            (
-                Text("Eliminarás ")
-                + Text(listingTitle).fontWeight(.semibold)
-                + Text(" de forma definitiva. Esta acción no se puede deshacer.")
+            Text(
+                L10n.Listing.deleteMessage(listingTitle)
+                    .highlight(words: [listingTitle], color: Color.roomie.ink, font: .dmSans(.semiBold, size: 14))
             )
             .font(.dmSans(.regular, size: 14))
             .lineSpacing(20 - 14)

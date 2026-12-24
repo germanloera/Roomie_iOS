@@ -22,7 +22,7 @@ public struct NotifyPaymentBottomSheet: View {
 
     public init(
         isPresented: Binding<Bool>,
-        paymentConcept: String = "Renta julio",
+        paymentConcept: String = L10n.string("sample.rent_july"),
         onDismiss: (() -> Void)? = nil,
         onNotify: (() -> Void)? = nil
     ) {
@@ -35,7 +35,7 @@ public struct NotifyPaymentBottomSheet: View {
 
     public init(
         isVisible: Bool = true,
-        paymentConcept: String = "Renta julio",
+        paymentConcept: String = L10n.string("sample.rent_july"),
         onDismiss: (() -> Void)? = nil,
         onNotify: (() -> Void)? = nil
     ) {
@@ -88,7 +88,7 @@ public struct NotifyPaymentBottomSheetContent: View {
     public var onNotify: (() -> Void)?
 
     public init(
-        paymentConcept: String = "Renta julio",
+        paymentConcept: String = L10n.string("sample.rent_july"),
         onClose: (() -> Void)? = nil,
         onNotify: (() -> Void)? = nil
     ) {

@@ -23,7 +23,7 @@ public struct PaymentRoomieItem: View {
         initial: String = "M",
         name: String = "Mariana",
         amount: String = "$4,125",
-        chipText: String = "Notificar Pago",
+        chipText: String = L10n.string("payments.notify_payment"),
         isLast: Bool = false,
         onChipTap: (() -> Void)? = nil
     ) {

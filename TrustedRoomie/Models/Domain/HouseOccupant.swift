@@ -16,6 +16,12 @@ nonisolated public struct OccupantUser: Codable, Hashable, Sendable {
         self.name = name
         self.nickname = nickname
     }
+
+    /// Apodo del usuario, o su nombre si no tiene.
+    @MainActor
+    public var displayName: String {
+        nickname.isBlank ? name : nickname.orEmpty
+    }
 }
 
 /// Entidad de ocupante de la casa correspondiente a la tabla `house_occupants` en Supabase.
@@ -36,8 +42,7 @@ nonisolated public struct HouseOccupant: Codable, Identifiable, Hashable, Sendab
     /// Apodo del ocupante, o su nombre si no tiene.
     @MainActor
     public var displayName: String {
-        guard let user else { return "" }
-        return user.nickname.isBlank ? user.name : user.nickname.orEmpty
+        user?.displayName ?? ""
     }
 
     enum CodingKeys: String, CodingKey {

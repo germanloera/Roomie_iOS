@@ -79,7 +79,7 @@ struct HomeTabContent: View {
                 ForEach(state.incidents.prefix(previewCount)) { incident in
                     PaymentIncidentItem(
                         title: incident.title,
-                        categoryAndDate: "\(incident.category.rawValue) · \(incident.createdAt.shortSQLDate)",
+                        categoryAndDate: "\(incident.category.label) · \(incident.createdAt.shortSQLDate)",
                         statusText: statusText(incident.status),
                         showDescription: false
                     )
@@ -96,7 +96,7 @@ struct HomeTabContent: View {
                     PaymentPaymentsItem(
                         title: payment.name,
                         dueDate: L10n.Home.paymentDue(payment.dueDate.shortSQLDate),
-                        totalAmount: amountText(payment.totalAmount),
+                        totalAmount: payment.totalAmount.currencyText(state.listing?.currency),
                         showUserDetail: false
                     )
                 }
@@ -142,16 +142,6 @@ struct HomeTabContent: View {
             .font(.dmSans(.regular, size: 14))
             .foregroundStyle(Color.roomie.mute)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func amountText(_ amount: Double) -> String {
-        let currency = state.listing?.currency ?? ""
-        let decimals = amount == amount.rounded() ? 0 : 2
-        return amount.formatted(
-            .currency(code: currency.isEmpty ? "MXN" : currency)
-            .presentation(.narrow)
-            .precision(.fractionLength(decimals))
-        )
     }
 
     private func statusText(_ status: InvitationStatusEnum) -> String {

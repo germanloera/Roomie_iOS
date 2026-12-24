@@ -28,7 +28,7 @@ public struct PasswordRecoveryConfirmationScreen: View {
     }
     
     private var message: AttributedString {
-        "Si existe una cuenta asociada a \(email), recibirás instrucciones para restablecer tu contraseña."
+        L10n.Auth.recoveryConfirmation(email)
             .highlight(words: [email], color: Color.roomie.ink)
     }
     

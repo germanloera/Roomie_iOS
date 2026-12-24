@@ -18,7 +18,7 @@ public struct PublishAdd: View {
     public var onTap: (() -> Void)?
 
     public init(
-        text: String = "Agregar",
+        text: String = L10n.string("common.add"),
         icon: Image? = nil,
         onTap: (() -> Void)? = nil
     ) {
@@ -28,7 +28,7 @@ public struct PublishAdd: View {
     }
 
     public init(
-        text: String = "Agregar",
+        text: String = L10n.string("common.add"),
         iconName: String,
         onTap: (() -> Void)? = nil
     ) {
@@ -38,7 +38,7 @@ public struct PublishAdd: View {
     }
 
     public init(
-        text: String = "Agregar",
+        text: String = L10n.string("common.add"),
         systemIcon: String,
         onTap: (() -> Void)? = nil
     ) {

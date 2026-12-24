@@ -38,7 +38,7 @@ public struct HomeScreen: View {
                 ProgressView()
                 
                 
-                ProgressView("Error")
+                ProgressView("common.error")
                     .tint(.blue)
                     .controlSize(.large)
             }

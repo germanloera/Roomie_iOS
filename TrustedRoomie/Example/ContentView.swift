@@ -17,7 +17,7 @@ struct ContentView: View {
                             .font(.system(size: 18))
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Error al cargar")
+                            Text("example.load_error")
                                 .roomieFont(.labelLarge)
                                 .foregroundStyle(Color.roomie.ink)
 
@@ -45,7 +45,7 @@ struct ContentView: View {
                     VStack(spacing: 12) {
                         ProgressView()
                             .tint(Color.roomie.pine)
-                        Text("Cargando tareas...")
+                        Text("planner.tasks.loading")
                             .roomieFont(.bodyMedium)
                             .foregroundStyle(Color.roomie.mute)
                     }
@@ -61,7 +61,7 @@ struct ContentView: View {
                             }
                             .onDelete(perform: viewModel.deleteTask)
                         } header: {
-                            Text("Tareas del Hogar")
+                            Text("example.tasks_title")
                                 .roomieFont(.titleMedium)
                                 .foregroundStyle(Color.roomie.pine)
                                 .textCase(nil)
@@ -73,11 +73,11 @@ struct ContentView: View {
                     .overlay {
                         if viewModel.tasks.isEmpty && !viewModel.isLoading {
                             ContentUnavailableView {
-                                Label("Sin tareas", systemImage: "tray")
+                                Label("example.tasks_empty", systemImage: "tray")
                                     .roomieFont(.headlineLarge)
                                     .foregroundStyle(Color.roomie.ink)
                             } description: {
-                                Text("No hay tareas pendientes en el departamento.")
+                                Text("example.tasks_empty_desc")
                                     .roomieFont(.bodyMedium)
                                     .foregroundStyle(Color.roomie.mute)
                             }
@@ -94,7 +94,7 @@ struct ContentView: View {
                         Image(systemName: "plus.circle")
                             .foregroundStyle(Color.roomie.mute)
 
-                        TextField("Nueva tarea para roomies...", text: $newTaskTitle)
+                        TextField("example.new_task_placeholder", text: $newTaskTitle)
                             .roomieFont(.bodyLarge)
                             .foregroundStyle(Color.roomie.ink)
                     }
@@ -107,7 +107,7 @@ struct ContentView: View {
                             .stroke(Color.roomie.line, lineWidth: 1)
                     )
 
-                    Button("Agregar") {
+                    Button("common.add") {
                         viewModel.addTask(title: newTaskTitle)
                         newTaskTitle = ""
                     }
@@ -134,7 +134,7 @@ struct ContentView: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "rectangle.portrait.and.arrow.right")
-                            Text("Ejemplo")
+                            Text("example.open")
                         }
                         .roomieFont(.labelLarge)
                         .foregroundStyle(Color.roomie.pine)

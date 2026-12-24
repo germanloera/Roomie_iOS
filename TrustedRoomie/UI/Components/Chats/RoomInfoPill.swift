@@ -17,9 +17,9 @@ public struct RoomInfoPill: View {
     public var statusText: String
 
     public init(
-        prefix: String = "Anuncio: ",
+        prefix: String = L10n.string("chats.listing_prefix"),
         location: String = "Condesa, CDMX",
-        statusText: String = "Disponible"
+        statusText: String = L10n.string("chats.available")
     ) {
         self.prefix = prefix
         self.location = location

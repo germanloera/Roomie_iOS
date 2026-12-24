@@ -28,7 +28,7 @@ public struct DropdownInput<T: Hashable & Sendable>: View {
 
     /// Inicializador con binding a `DropdownOption<T>?`
     public init(
-        placeHolder: String = "Selecciona una opción",
+        placeHolder: String = L10n.string("common.select_option"),
         options: [DropdownOption<T>],
         selectedOption: Binding<DropdownOption<T>?>,
         isRequired: Bool = false,
@@ -48,7 +48,7 @@ public struct DropdownInput<T: Hashable & Sendable>: View {
 
     /// Inicializador con valor inicial estático y callback
     public init(
-        placeHolder: String = "Selecciona una opción",
+        placeHolder: String = L10n.string("common.select_option"),
         options: [DropdownOption<T>],
         selectedOption: DropdownOption<T>? = nil,
         isRequired: Bool = false,
@@ -69,7 +69,7 @@ public struct DropdownInput<T: Hashable & Sendable>: View {
 
     /// Inicializador con binding directo al valor subyacente `T?`
     public init(
-        placeHolder: String = "Selecciona una opción",
+        placeHolder: String = L10n.string("common.select_option"),
         options: [DropdownOption<T>],
         selectedValue: Binding<T?>,
         isRequired: Bool = false,
@@ -109,7 +109,7 @@ public struct DropdownInput<T: Hashable & Sendable>: View {
     }
 
     private var resolvedErrorMessage: String {
-        errorMessage ?? "Debes seleccionar una opción"
+        errorMessage ?? L10n.string("validation.option_required")
     }
 
     // MARK: - Body

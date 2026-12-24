@@ -136,7 +136,7 @@ public struct SharedPaymentBottomSheetContent: View {
 
             InputWithLabel(
                 label: "bottomsheet.shared_payment.due_date_label",
-                placeHolder: "20 jul",
+                placeHolder: "bottomsheet.shared_payment.due_date_placeholder",
                 text: $paymentDueDate
             )
 

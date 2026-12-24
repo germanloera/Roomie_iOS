@@ -21,39 +21,39 @@ public struct PublishCurrentAddress: View {
     public var body: some View {
         BaseListingCardSection(label: "common.address", rightItem: {
             
-            PublishAdd(text: "Use current address", systemIcon: "location") {
+            PublishAdd(text: L10n.string("listing.publish.use_current_address"), systemIcon: "location") {
                 vm.getLocationAddress()
             }
         }) {
             VStack(alignment: .leading, spacing: 10) {
                 InputWithLabel(
                     label: "common.address",
-                    placeHolder: "6515 Yale St",
+                    placeHolder: "listing.publish.address_placeholder",
                     text: $vm.property.exactAddress
                 )
 
                 InputWithLabel(
                     label: "common.address_2",
-                    placeHolder: "Apt 123",
+                    placeHolder: "listing.publish.address_2_placeholder",
                     text: $vm.property.address2
                 )
 
                 InputWithLabel(
-                    label: "City",
-                    placeHolder: "Detroit",
+                    label: "listing.publish.city",
+                    placeHolder: "listing.publish.city_placeholder",
                     text: $vm.property.city
                 )
 
                 HStack(spacing: 12) {
                     InputWithLabel(
-                        label: "State",
-                        placeHolder: "MI",
+                        label: "listing.publish.state",
+                        placeHolder: "listing.publish.state_placeholder",
                         text: $vm.property.state
                     )
                     .frame(maxWidth: .infinity)
 
                     InputWithLabel(
-                        label: "Zip",
+                        label: "listing.publish.zip",
                         placeHolder: "00000",
                         text: $vm.property.zip
                     )

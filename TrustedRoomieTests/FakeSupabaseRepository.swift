@@ -78,6 +78,33 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         return try await onSearch(searches.count - 1, search)
     }
 
+    // MARK: - Detalle de un anuncio
+
+    /// Con nil, la consulta falla.
+    var services: [ListingSharedService]?
+    var amenities: [ListingAmenity]?
+    var places: [ListingNearbyPlace]?
+    var rules: [ListingRule]?
+    var photos: [ListingPhoto]?
+    var listingReviews: [ListingReview]?
+    var owner: ListingOwner?
+
+    private func answer<T>(_ call: String, _ value: T?) throws -> T {
+        calls.append(call)
+        guard let value else { throw Failure() }
+        return value
+    }
+
+    func getSharedServices(id: String) async throws -> [ListingSharedService] { try answer("services \(id)", services) }
+    func getAmenities(id: String) async throws -> [ListingAmenity] { try answer("amenities \(id)", amenities) }
+    func getNearbyPlaces(id: String) async throws -> [ListingNearbyPlace] { try answer("places \(id)", places) }
+    func getRules(id: String) async throws -> [ListingRule] { try answer("rules \(id)", rules) }
+    func getListingPhotos(id: String) async throws -> [ListingPhoto] { try answer("photos \(id)", photos) }
+    func getListingReviews(propertyId: String) async throws -> [ListingReview] {
+        try answer("reviews \(propertyId)", listingReviews)
+    }
+    func getListingOwner(propertyId: String) async throws -> ListingOwner? { try answer("owner \(propertyId)", owner) }
+
     // MARK: - Sin uso en estas pruebas
 
     func hasActiveAuthenticatedSession() async -> Bool { false }
@@ -95,10 +122,6 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func saveNearbyPlaces(places: [ListingNearbyPlace]) async throws { throw Failure() }
     func saveAmenities(amenities: [ListingAmenity]) async throws { throw Failure() }
     func getListing(id: String) async throws -> ListingWithProperty? { throw Failure() }
-    func getSharedServices(id: String) async throws -> [ListingSharedService] { throw Failure() }
-    func getAmenities(id: String) async throws -> [ListingAmenity] { throw Failure() }
-    func getNearbyPlaces(id: String) async throws -> [ListingNearbyPlace] { throw Failure() }
-    func getRules(id: String) async throws -> [ListingRule] { throw Failure() }
     func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review] { throw Failure() }
     func startListingChat(listingId: String) async throws -> String { throw Failure() }
     func sendMessage(id: String, chatId: String, senderId: String, text: String) async throws -> ChatMessage { throw Failure() }

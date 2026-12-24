@@ -7,39 +7,52 @@
 
 import SwiftUI
 
-/// Sección de fotos de un listing con imagen principal y fila de tres imágenes secundarias.
+/// Sección de fotos de un listing con imagen principal y hasta tres imágenes secundarias.
 /// Equivalente en SwiftUI al composable `ListingPhotoSection` de Jetpack Compose (`ui.components.listing.details`).
 public struct ListingPhotoSection: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    /// Direcciones de las fotos, con la portada primero. Sin fotos se muestra la imagen genérica.
+    public var photoUrls: [String]
 
-    public init() {}
+    public init(photoUrls: [String]) {
+        self.photoUrls = photoUrls
+    }
 
     public var body: some View {
         VStack(alignment: .center, spacing: 8) {
-            Image("listing_placeholder_large")
-                .resizable()
-                .aspectRatio(1.7, contentMode: .fit)
+            ListingPhotoView(url: photoUrls.first, placeholder: "listing_placeholder_large")
+
+            if photoUrls.count > 1 {
+                HStack(spacing: 8) {
+                    ForEach(Array(photoUrls.dropFirst().prefix(3).enumerated()), id: \.offset) { _, url in
+                        ListingPhotoView(url: url, placeholder: "listing_placeholder_small_green")
+                    }
+                }
                 .frame(maxWidth: .infinity)
-
-            HStack(spacing: 0) {
-                Image("listing_placeholder_small_green")
-                    .resizable()
-                    .aspectRatio(1.7, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
-
-                Image("listing_placeholder_small_blue")
-                    .resizable()
-                    .aspectRatio(1.7, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
-
-                Image("listing_placeholder_small_purple")
-                    .resizable()
-                    .aspectRatio(1.7, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Foto remota con proporción fija; muestra la imagen genérica mientras carga o si falla.
+private struct ListingPhotoView: View {
+    let url: String?
+    let placeholder: String
+
+    var body: some View {
+        Color.clear
+            .aspectRatio(1.7, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                AsyncImage(url: url.flatMap(URL.init(string:))) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFill()
+                    } else {
+                        Image(placeholder).resizable().scaledToFill()
+                    }
+                }
+            }
+            .clipped()
     }
 }
 
@@ -51,7 +64,7 @@ public typealias ListingPhotosSection = ListingPhotoSection
             .ignoresSafeArea()
 
         VStack {
-            ListingPhotoSection()
+            ListingPhotoSection(photoUrls: [])
         }
         .padding()
     }

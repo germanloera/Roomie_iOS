@@ -15,13 +15,13 @@ nonisolated public enum PersistenceError: Error, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .notFound(let key):
-            return "No existe un valor guardado para la llave '\(key)'."
+            return String(localized: "error.persistence.not_found \(key)")
         case .encodingFailed(let key, let underlying):
-            return "No se pudo serializar el valor para la llave '\(key)': \(underlying.localizedDescription)"
+            return String(localized: "error.persistence.encoding \(key) \(underlying.localizedDescription)")
         case .decodingFailed(let key, let underlying):
-            return "No se pudo deserializar el valor para la llave '\(key)': \(underlying.localizedDescription)"
+            return String(localized: "error.persistence.decoding \(key) \(underlying.localizedDescription)")
         case .storeOperationFailed(let underlying):
-            return "Error en la operación de almacenamiento local: \(underlying.localizedDescription)"
+            return String(localized: "error.persistence.store \(underlying.localizedDescription)")
         }
     }
 }

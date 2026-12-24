@@ -27,12 +27,12 @@ public struct SendInvite: View {
     public init(
         initial: String = "DF",
         name: String = "Diego Fernández",
-        role: String = "Inquilino",
+        role: String = L10n.string("roomies.chip.tenant"),
         listingItem: ListingCardItem = ListingCardItem(
-            title: "Cuarto luminoso en la Roma Norte",
+            title: L10n.string("sample.listing_title"),
             location: "Roma Norte, CDMX",
             price: "$6,500",
-            roommateCount: "4 roomies"
+            roommateCount: L10n.string("sample.roommate_count")
         ),
         onBackTap: (() -> Void)? = nil,
         onSendInviteTap: (() -> Void)? = nil,

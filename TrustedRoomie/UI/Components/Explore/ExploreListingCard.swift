@@ -62,7 +62,7 @@ public struct ExploreListingCard: View {
     public init(
         item: ListingCardItem,
         hideAvailability: Bool = false,
-        pillText: String = "Disponible",
+        pillText: String = L10n.string("common.available"),
         action: (() -> Void)? = nil
     ) {
         self.item = item
@@ -124,7 +124,7 @@ public struct ExploreListingCard: View {
                                 .font(.dmSans(.extraBold, size: 15))
                                 .foregroundStyle(Color.roomie.pine)
 
-                            Text(" / mes")
+                            Text("listing.price.per_month_suffix")
                                 .font(.dmSans(.regular, size: 12))
                                 .foregroundStyle(Color.roomie.mute)
                         }

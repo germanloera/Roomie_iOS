@@ -28,22 +28,22 @@ public struct PublishListingInfo: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             
-            InputWithLabel(label: "Título del anuncio", placeHolder: "",
+            InputWithLabel(label: "listing.publish.title_label", placeHolder: "",
                            text: $listing.title,
                            onTextChanged: {t in
                 listing.title = t
                 property.name = t
             })
             
-                InputWithLabel(label: "Descripción", placeHolder: "",
+                InputWithLabel(label: "listing.publish.description_label", placeHolder: "",
                                text: $listing.sizeDescription,
                                onTextChanged: {t in listing.sizeDescription = t})
             
-                InputWithLabel(label: "Zona", placeHolder: "",
+                InputWithLabel(label: "listing.publish.zone_label", placeHolder: "",
                                text: $property.zone,
                                onTextChanged: {t in property.zone = t})
             
-                InputWithLabel(label: "Renta Mensual", placeHolder: "",
+                InputWithLabel(label: "listing.publish.price", placeHolder: "",
                                text: "\(listing.price)",
                                format: .currency(symbol: "$", maxDecimals: 2),
                                onTextChanged: {t in listing.price = Double(t) ?? 0.0

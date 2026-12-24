@@ -18,7 +18,7 @@ public struct ListingClosePlacesCard: View {
 
     public init(
         vm:ListingViewModel ,
-        label: String = "Lugares cercanos",
+        label: String = L10n.string("listing.nearby.title"),
      
     ) {
         self.vm = vm

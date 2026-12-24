@@ -7,10 +7,10 @@ public enum HomeRoute: Hashable, Identifiable {
     case ListingById(id: String)
     case Chats
     case Messages(chatId: String)
-    case ProfilePublishPlace(title: String = "Publicar anuncio", subtitle: String = "Los cambios se reflejan al momento")
-    case LeaveRequest(title: String = "Solicitar salida")
-    case RateRoomie(title: String = "Dejar reseña", subtitle: String = "Reseña del inquilino")
-    case SendInvite(title: String = "Enviar invitación", subtitle: String = "Confirma los acuerdos antes de enviarla")
+    case ProfilePublishPlace(title: String = L10n.string("listing.publish.edit_title"), subtitle: String = L10n.string("listing.publish.edit_subtitle"))
+    case LeaveRequest(title: String = L10n.string("roomies.chip.request_exit"))
+    case RateRoomie(title: String = L10n.string("roomies.rate.screen_title"), subtitle: String = L10n.string("roomies.rate.screen_subtitle"))
+    case SendInvite(title: String = L10n.string("roomies.invite.submit"), subtitle: String = L10n.string("roomies.invite.screen_subtitle"))
     case NotificationRoute
 
     public var id: String {

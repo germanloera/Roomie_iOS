@@ -12,28 +12,46 @@ import SwiftUI
 public struct ListingPlaceReviews: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var title: String
+    public var owner: ListingOwner?
+    public var reviews: [ListingReview]
+    public var placeName: String
 
-    public init(title: String = "Titular y reseñas (2)") {
-        self.title = title
+    public init(owner: ListingOwner?, reviews: [ListingReview], placeName: String) {
+        self.owner = owner
+        self.reviews = reviews
+        self.placeName = placeName
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
-                .font(.dmSans(.extraBold, size: 13))
-                .lineSpacing(19.5 - 13)
-                .kerning(0.65)
-                .foregroundStyle(Color.roomie.mute)
+        if owner != nil || !reviews.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(L10n.Listing.ownerAndReviews(reviews.count).uppercased())
+                    .font(.dmSans(.extraBold, size: 13))
+                    .lineSpacing(19.5 - 13)
+                    .kerning(0.65)
+                    .foregroundStyle(Color.roomie.mute)
 
-            ListingTenantReview()
-            ListingReviewCard()
-            ListingReviewCard()
-            ListingReviewCard()
-            ListingReviewCard()
+                if let owner {
+                    ListingTenantReview(name: owner.displayName, isVerified: owner.verified)
+                }
+
+                ForEach(reviews) { review in
+                    ListingReviewCard(
+                        author: review.author?.displayName ?? "",
+                        target: target(of: review),
+                        rating: Float(review.stars),
+                        comment: review.comment
+                    )
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 10)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 10)
+    }
+
+    private func target(of review: ListingReview) -> String {
+        guard review.targetType == .titular, let owner else { return placeName }
+        return owner.displayName
     }
 }
 
@@ -42,20 +60,17 @@ public struct ListingPlaceReviews: View {
 public struct ListingTenantReview: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var initials: String
     public var name: String
-    public var verificationStatus: String
+    public var isVerified: Bool
     public var avatarColor: Color
 
     public init(
-        initials: String = "MR",
-        name: String = "Mariana Ruiz",
-        verificationStatus: String = "Titular verificado",
+        name: String,
+        isVerified: Bool,
         avatarColor: Color = Color.roomie.warn
     ) {
-        self.initials = initials
         self.name = name
-        self.verificationStatus = verificationStatus
+        self.isVerified = isVerified
         self.avatarColor = avatarColor
     }
 
@@ -67,7 +82,7 @@ public struct ListingTenantReview: View {
                         .fill(avatarColor)
                         .frame(width: 40, height: 40)
 
-                    Text(initials)
+                    Text(name.initials())
                         .font(.dmSans(.semiBold, size: 15.2))
                         .lineSpacing(22.8 - 15.2)
                         .foregroundStyle(Color.roomie.messageText)
@@ -80,16 +95,18 @@ public struct ListingTenantReview: View {
                         .lineSpacing(24 - 16)
                         .foregroundStyle(Color.roomie.ink)
 
-                    HStack(spacing: 4) {
-                        Image("shield_check")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 13, height: 13)
+                    if isVerified {
+                        HStack(spacing: 4) {
+                            Image("shield_check")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 13, height: 13)
 
-                        Text(verificationStatus)
-                            .font(.dmSans(.regular, size: 12))
-                            .lineSpacing(16 - 12)
-                            .foregroundStyle(Color.roomie.mute)
+                            Text("listing.detail.verified_owner")
+                                .font(.dmSans(.regular, size: 12))
+                                .lineSpacing(16 - 12)
+                                .foregroundStyle(Color.roomie.mute)
+                        }
                     }
                 }
             }
@@ -113,7 +130,7 @@ public struct ListingReviewCard: View {
         author: String = "Andrea M.",
         target: String = "Mariana Ruiz",
         rating: Float = 4.0,
-        comment: String = "Depa cálido y bien ubicado. El agua caliente tarda un poco.",
+        comment: String = L10n.string("sample.review_comment"),
         onRatingChanged: ((Float) -> Void)? = nil
     ) {
         self.author = author
@@ -124,7 +141,7 @@ public struct ListingReviewCard: View {
     }
 
     private var highlightedText: AttributedString {
-        let fullText = "\(author) sobre \(target)"
+        let fullText = L10n.Listing.reviewAuthor(author, about: target)
         return fullText.highlight(words: [author], color: Color.roomie.ink)
     }
 
@@ -163,8 +180,14 @@ public struct ListingReviewCard: View {
             .ignoresSafeArea()
 
         ScrollView {
-            ListingPlaceReviews()
-                .padding()
+            ListingPlaceReviews(
+                owner: ListingOwner(name: "Mariana Ruiz", verified: true),
+                reviews: [
+                    ListingReview(id: "1", stars: 4, comment: "Depa cálido.", author: OccupantUser(name: "Andrea M."))
+                ],
+                placeName: "Roma Norte"
+            )
+            .padding()
         }
     }
 }

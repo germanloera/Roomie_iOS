@@ -19,9 +19,9 @@ public struct ProfilePublishPlaceItem: View {
     public var onTap: (() -> Void)?
 
     public init(
-        headerTitle: String = "¿Tienes un lugar disponible?",
-        optionTitle: String = L10n.string("profile.publish_place.title", defaultValue: "Publicar mi lugar"),
-        optionSubtitle: String = "Crea un anuncio y conviértete en titular",
+        headerTitle: String = L10n.string("profile.publish_place.header"),
+        optionTitle: String = L10n.string("profile.publish_place.title"),
+        optionSubtitle: String = L10n.string("profile.publish_place.subtitle"),
         iconName: String = "slider.horizontal.3",
         onTap: (() -> Void)? = nil
     ) {

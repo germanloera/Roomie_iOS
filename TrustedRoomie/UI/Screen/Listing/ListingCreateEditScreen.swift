@@ -99,13 +99,13 @@ public struct ListingCreateEditScreen: View {
                 .padding(.vertical, 12)
         }
         .alert(
-            "Error",
+            "common.error",
             isPresented: Binding(
                 get: { vm.errorMessage != nil },
                 set: { if !$0 { vm.errorMessage = nil } }
             )
         ) {
-            Button("OK", role: .cancel) { }
+            Button("common.accept", role: .cancel) { }
         } message: {
             Text(vm.errorMessage ?? "")
         }

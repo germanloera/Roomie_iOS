@@ -24,8 +24,8 @@ public struct ChatTenantConversationCard: View {
     public init(
         initials: String = "MR",
         name: String = "Mariana Ruiz",
-        statusText: String = "Disponible",
-        lastMessage: String = "Hola Diego, la habitación sigue libre. ¿Quieres agendar una visita?",
+        statusText: String = L10n.string("chats.available"),
+        lastMessage: String = L10n.string("sample.chat_message"),
         time: String = "",
         unreadCount: Int = 0,
         avatarColor: Color = Color.roomie.warn,

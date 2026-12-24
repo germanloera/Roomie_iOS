@@ -19,7 +19,7 @@ public struct LeavingRequestNotification: View {
     public init(
         title: LocalizedText = "roomies.leaving_request.sent_title",
         subtitle: LocalizedText = "roomies.leaving_request.sent_subtitle",
-        chipText: LocalizedText = "5.0 promedio"
+        chipText: LocalizedText = LocalizedText(L10n.Roomies.average(5))
     ) {
         self.title = title
         self.subtitle = subtitle
