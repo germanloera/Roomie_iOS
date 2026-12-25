@@ -160,6 +160,18 @@ public enum L10n {
             String(localized: "listing.bathrooms_count \(count)")
         }
 
+        public static func makeCover(_ number: Int) -> String {
+            String(localized: "listing.photos.make_cover \(number)")
+        }
+
+        public static func removePhoto(_ number: Int) -> String {
+            String(localized: "listing.photos.remove \(number)")
+        }
+
+        public static func publishedCount(_ count: Int) -> String {
+            String(localized: "listing.manage.published_count \(count)")
+        }
+
         public static func deleteMessage(_ title: String) -> String {
             String(localized: "bottomsheet.delete_listing.message \(title)")
         }

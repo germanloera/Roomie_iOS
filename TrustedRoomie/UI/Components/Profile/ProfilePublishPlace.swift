@@ -16,6 +16,8 @@ public struct ProfilePublishPlaceItem: View {
     public var optionTitle: String
     public var optionSubtitle: String
     public var iconName: String
+    /// Solo para el titular, que no tiene la pestaña Explorar para llegar a su anuncio.
+    public var showsMyListings: Bool
     public var onTap: (() -> Void)?
 
     public init(
@@ -23,12 +25,14 @@ public struct ProfilePublishPlaceItem: View {
         optionTitle: String = L10n.string("profile.publish_place.title"),
         optionSubtitle: String = L10n.string("profile.publish_place.subtitle"),
         iconName: String = "slider.horizontal.3",
+        showsMyListings: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
         self.headerTitle = headerTitle
         self.optionTitle = optionTitle
         self.optionSubtitle = optionSubtitle
         self.iconName = iconName
+        self.showsMyListings = showsMyListings
         self.onTap = onTap
     }
 
@@ -52,6 +56,17 @@ public struct ProfilePublishPlaceItem: View {
                     onTap()
                 } else {
                     router?.navigate(to: HomeRoute.ProfilePublishPlace())
+                }
+            }
+
+            if showsMyListings {
+                SettingOptionItem(
+                    title: "profile.my_listings.title",
+                    subtitle: "profile.my_listings.subtitle",
+                    systemIcon: "house",
+                    rightIcon: nil
+                ) {
+                    router?.navigate(to: HomeRoute.ManageListings)
                 }
             }
         }

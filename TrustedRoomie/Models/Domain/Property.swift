@@ -78,6 +78,28 @@ nonisolated public struct Property: Codable, Identifiable, Hashable, Sendable {
         self.zip = zip
     }
 
+    /// `address2`, `zone`, `state` y `zip` admiten NULL en la tabla, y Android no las llena todas.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try container.decodeIfPresent(String.self, forKey: .id),
+            titularUserId: try container.decode(String.self, forKey: .titularUserId),
+            name: try container.decode(String.self, forKey: .name),
+            exactAddress: try container.decodeIfPresent(String.self, forKey: .exactAddress) ?? "",
+            zone: try container.decodeIfPresent(String.self, forKey: .zone) ?? "",
+            city: try container.decodeIfPresent(String.self, forKey: .city) ?? "",
+            countryCode: try container.decodeIfPresent(String.self, forKey: .countryCode) ?? "MX",
+            latitude: try container.decodeIfPresent(Double.self, forKey: .latitude),
+            longitude: try container.decodeIfPresent(Double.self, forKey: .longitude),
+            ownerLivesInProperty: try container.decodeIfPresent(Bool.self, forKey: .ownerLivesInProperty) ?? true,
+            createdAt: try container.decodeIfPresent(String.self, forKey: .createdAt),
+            updatedAt: try container.decodeIfPresent(String.self, forKey: .updatedAt),
+            address2: try container.decodeIfPresent(String.self, forKey: .address2) ?? "",
+            state: try container.decodeIfPresent(String.self, forKey: .state) ?? "",
+            zip: try container.decodeIfPresent(String.self, forKey: .zip) ?? ""
+        )
+    }
+
     public func copy(
         id: String? = nil,
         titularUserId: String? = nil,

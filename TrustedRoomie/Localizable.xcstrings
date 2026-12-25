@@ -3112,6 +3112,23 @@
         }
       }
     },
+    "listing.delete.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The listing could not be deleted. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar el anuncio. Intenta de nuevo."
+          }
+        }
+      }
+    },
     "listing.detail.amenities" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3367,6 +3384,23 @@
         }
       }
     },
+    "listing.edit.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modificar anuncio"
+          }
+        }
+      }
+    },
     "listing.error.load" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3435,19 +3469,60 @@
         }
       }
     },
-    "listing.manage.subtitle" : {
+    "listing.manage.empty" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 listing published"
+            "value" : "You have no published listings yet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 anuncio publicado"
+            "value" : "Aún no tienes anuncios publicados."
+          }
+        }
+      }
+    },
+    "listing.manage.published_count %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld listing published"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld listings published"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld anuncio publicado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld anuncios publicados"
+                }
+              }
+            }
           }
         }
       }
@@ -3499,6 +3574,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lugares cercanos"
+          }
+        }
+      }
+    },
+    "listing.photos.cover" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portada"
+          }
+        }
+      }
+    },
+    "listing.photos.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a photo to use it as the cover. Up to 5."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una foto para usarla como portada. Máximo 5."
+          }
+        }
+      }
+    },
+    "listing.photos.make_cover %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo %lld, use as cover"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld, usar como portada"
+          }
+        }
+      }
+    },
+    "listing.photos.read_error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One of the photos could not be opened. Try another one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo abrir una de las fotos. Intenta con otra."
+          }
+        }
+      }
+    },
+    "listing.photos.remove %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove photo %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar foto %lld"
+          }
+        }
+      }
+    },
+    "listing.photos.upload_error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photos could not be uploaded. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron subir las fotos. Revisa tu conexión e intenta de nuevo."
           }
         }
       }
@@ -3822,6 +3999,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renta mensual (MXN)"
+          }
+        }
+      }
+    },
+    "listing.publish.rooms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of bedrooms"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número de habitaciones"
           }
         }
       }
@@ -5285,6 +5479,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vivienda"
+          }
+        }
+      }
+    },
+    "profile.my_listings.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View, edit or delete what you published"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver, modificar o eliminar lo que publicaste"
+          }
+        }
+      }
+    },
+    "profile.my_listings.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My listings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis anuncios"
           }
         }
       }

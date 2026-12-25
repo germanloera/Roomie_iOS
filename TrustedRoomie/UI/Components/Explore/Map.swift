@@ -134,7 +134,7 @@ public struct MapView: View {
                     price: "\(selected.price.orZero)",
                     roommateCount: "\(selected.roomsCount.orZero)",
                     description: selected.description.orEmpty,
-                    photoName: selected.coverPhotoUrl.orDefaul("listing_placeholder_large")
+                    photoUrl: selected.coverPhotoUrl
                 )
             ) {
                 onCardTap?(selected.id.orEmpty)

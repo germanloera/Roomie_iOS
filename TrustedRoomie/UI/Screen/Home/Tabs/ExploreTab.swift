@@ -60,6 +60,7 @@ struct ExploreTab: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .environmentObject(vm)
         .task { vm.start() }
+        .onReceive(NotificationCenter.default.publisher(for: .listingsChanged)) { _ in vm.refresh() }
         .onChange(of: vm.locationStatus) { vm.onLocationStatusChanged() }
        
     }

@@ -29,7 +29,12 @@ nonisolated public struct ListingWithProperty: Codable, Identifiable, Hashable, 
     public var longitude: Double? = nil
     public var userId: String? = nil
     public var nickname: String? = nil
-    
+
+    /// Auth entrega el UUID en mayúsculas y la base en minúsculas. Sin sesión, `userId` llega nil.
+    public func isOwned(by userId: String?) -> Bool {
+        guard let owner = self.userId, let userId else { return false }
+        return owner.lowercased() == userId.lowercased()
+    }
 
     enum CodingKeys: String, CodingKey {
         case id

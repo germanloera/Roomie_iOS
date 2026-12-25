@@ -44,10 +44,16 @@ public struct PublishListingInfo: View {
                                onTextChanged: {t in property.zone = t})
             
                 InputWithLabel(label: "listing.publish.price", placeHolder: "",
-                               text: "\(listing.price)",
+                               text: listing.price.inputText,
                                format: .currency(symbol: "$", maxDecimals: 2),
                                onTextChanged: {t in listing.price = Double(t) ?? 0.0
 })
+
+                InputWithLabel(label: "listing.publish.rooms", placeHolder: "",
+                               text: "\(listing.roomsCount)",
+                               format: .number(allowDecimals: false),
+                               // La columna es smallint.
+                               onTextChanged: {t in listing.roomsCount = min(Int(t) ?? 0, 99)})
           
         }
         .frame(maxWidth: .infinity, alignment: .leading)

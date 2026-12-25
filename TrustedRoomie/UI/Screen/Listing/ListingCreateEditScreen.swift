@@ -20,26 +20,61 @@ public struct ListingCreateEditScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @StateObject private var vm = ListingViewModel()
     
-    var title = ""
-    var subtitle = ""
-    var mode : ListingModeEnum = .create
- 
+    private let title: String
+    private let subtitle: String
+    private let mode: ListingModeEnum
+    private let listingId: String?
 
+    /// `listingId` es el anuncio por modificar; solo se usa con `mode: .edit`.
     public init(
         title: String = "",
         subTitle: String = "",
-        mode : ListingModeEnum = .create
+        mode: ListingModeEnum = .create,
+        listingId: String? = nil
     ) {
         self.title = title
         self.subtitle = subTitle
         self.mode = mode
+        self.listingId = listingId
     }
 
     public var body: some View {
+        Group {
+            // Las secciones copian sus datos al aparecer, así que esperan a que el anuncio cargue.
+            if mode != .edit || vm.isFormReady {
+                form
+            } else if vm.loadFailed {
+                VStack(spacing: 12) {
+                    Text("listing.error.load")
+                        .font(.dmSans(.regular, size: 14))
+                        .foregroundStyle(Color.roomie.mute)
+                        .multilineTextAlignment(.center)
+                    Button("common.retry") { Task { await load() } }
+                        .tint(Color.roomie.pine)
+                }
+                .padding(.top, 80)
+            } else {
+                ProgressView()
+                    .padding(.top, 80)
+            }
+        }
+        .header(title: title, subtitle: subtitle.isEmpty ? nil : subtitle)
+        // Salir a mitad del guardado haría que `back()` cierre otra pantalla.
+        .navigationBarBackButtonHidden(vm.isSaving)
+        .task { await load() }
+        .errorAlert(Binding(get: { vm.errorMessage }, set: { vm.errorMessage = $0 }))
+    }
+
+    private func load() async {
+        guard mode == .edit, let listingId else { return }
+        await vm.startEditing(id: listingId)
+    }
+
+    private var form: some View {
         VStack {
             ScrollView {
                 LazyVStack(spacing: 8) {
-                    PublishPhotoItems()
+                    PublishPhotoItems(vm: vm)
                     PublishListingInfo(listing: $vm.listing, property: $vm.property)
                     PublishCurrentAddress(vm: vm)
                     PublishSharedServices(items: vm.services, onItemsChanged: { items in
@@ -58,56 +93,23 @@ public struct ListingCreateEditScreen: View {
                             textColor: Color.roomie.destructive,
                             borderColor: Color.roomie.destructive
                         ) {
-                            /*if let onDeleteTap {
-                             onDeleteTap()
-                             } else {
-                             // Presenta el BottomSheet de confirmación de eliminación según paridad
-                             router?.presentBottomSheet(
-                             .deleteListing(
-                             listingTitle: "Cuarto luminoso en la Roma Norte",
-                             onDelete: {
-                             router?.dismissBottomSheet()
-                             router?.pop()
-                             },
-                             onCancel: {
-                             router?.dismissBottomSheet()
-                             }
-                             )
-                             )
-                             } */
+                            router?.presentBottomSheet(.deleteListing(
+                                listingTitle: vm.listing.title,
+                                onDelete: { Task { await vm.deleteListing(router: router) } }
+                            ))
                         }
                         .padding(.vertical, 10)
-                        
                     }
-                    
-                    
                 }
                 .padding(.top, 10)
                 .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
-            .screenSetup(config: ScreenConfig(title: title, subtitle: subtitle))
+            .disabled(vm.isSaving)
 
-            PublishButton(action: { vm.saveChanges(router: router) })
-                .disabled(vm.isSaving)
-                .opacity(vm.isSaving ? 0.6 : 1)
-                .overlay {
-                    if vm.isSaving {
-                        ProgressView()
-                    }
-                }
+            PublishButton(action: { Task { await vm.saveChanges(router: router) } })
+                .formSubmitState(isEnabled: !vm.isSaving && !vm.isLoadingPhotos, isSubmitting: vm.isSaving)
                 .padding(.vertical, 12)
-        }
-        .alert(
-            "common.error",
-            isPresented: Binding(
-                get: { vm.errorMessage != nil },
-                set: { if !$0 { vm.errorMessage = nil } }
-            )
-        ) {
-            Button("common.accept", role: .cancel) { }
-        } message: {
-            Text(vm.errorMessage ?? "")
         }
     }
 }

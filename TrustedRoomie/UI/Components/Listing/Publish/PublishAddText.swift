@@ -109,8 +109,8 @@ public struct PublishAddMultipleText: View {
     public var onAmountChanged: ((ListingSharedService) -> Void)?
     public var onTap: (() -> Void)?
 
-    @State private var internalText: String = ""
-    @State private var internalAmount: String = ""
+    @State private var internalText: String
+    @State private var internalAmount: String
 
     public init(
         service: ListingSharedService,
@@ -118,7 +118,9 @@ public struct PublishAddMultipleText: View {
         onAmountChanged: ((ListingSharedService) -> Void)? = nil,
         onTap: (() -> Void)? = nil
     ) {
-        self.service = service
+        self._service = State(initialValue: service)
+        self._internalText = State(initialValue: service.name)
+        self._internalAmount = State(initialValue: service.amount.inputText)
         self.onTextChanged = onTextChanged
         self.onAmountChanged = onAmountChanged
         self.onTap = onTap

@@ -105,34 +105,95 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     }
     func getListingOwner(propertyId: String) async throws -> ListingOwner? { try answer("owner \(propertyId)", owner) }
 
+    // MARK: - Publicar, modificar y eliminar un anuncio
+
+    /// Con nil, la consulta falla.
+    var currentUser: User?
+    var listingRow: Listing?
+    var propertyRow: Property?
+    var listing: ListingWithProperty?
+    var ownListings: [ListingWithProperty]?
+    /// La escritura que empieza con este texto falla.
+    var failingWrite: String?
+    private(set) var writes: [String] = []
+    private(set) var savedPhotos: [ListingPhoto] = []
+    private(set) var savedListing: Listing?
+
+    private func write(_ call: String) throws {
+        writes.append(call)
+        if let failingWrite, call.hasPrefix(failingWrite) { throw Failure() }
+    }
+
+    func getCurrentUserData(policy: PersistencePolicy) async throws -> User { try answer("user", currentUser) }
+    func getListing(id: String) async throws -> ListingWithProperty? { try answer("listing \(id)", listing) }
+    func getListingRow(id: String) async throws -> Listing { try answer("listingRow \(id)", listingRow) }
+    func getPropertyRow(id: String) async throws -> Property { try answer("propertyRow \(id)", propertyRow) }
+    func getOwnListings(userId: String) async throws -> [ListingWithProperty] { try answer("own \(userId)", ownListings) }
+
+    func saveProperty(property: Property, saveLocally: Bool) async throws -> Property {
+        try write("insert property")
+        return property
+    }
+    func updateProperty(_ property: Property) async throws -> Property {
+        try write("update property")
+        return property
+    }
+    func saveListing(listing: Listing, saveLocally: Bool) async throws -> Listing {
+        try write("insert listing")
+        savedListing = listing
+        return listing
+    }
+    func updateListing(_ listing: Listing) async throws -> Listing {
+        try write("update listing")
+        savedListing = listing
+        return listing
+    }
+    func deleteListing(id: String) async throws { try write("delete listing") }
+    func saveListingPhotos(photos: [ListingPhoto]) async throws {
+        try write("insert listing_photos")
+        savedPhotos = photos
+    }
+    func saveSharedServices(services: [ListingSharedService]) async throws { try write("insert listing_shared_services") }
+    func saveListingRules(rules: [ListingRule]) async throws { try write("insert listing_rules") }
+    func saveNearbyPlaces(places: [ListingNearbyPlace]) async throws { try write("insert listing_nearby_places") }
+    func saveAmenities(amenities: [ListingAmenity]) async throws { try write("insert listing_amenities") }
+    func deleteOtherListingRows(table: String, listingId: String, keepIds: [String]) async throws {
+        try write("clean \(table) \(keepIds.count)")
+    }
+    func addTitularOccupant(propertyId: String, userId: String) async throws { try write("occupant") }
+    func markUserAsLeaseholder(userId: String) async throws { try write("role") }
+
+    // MARK: - Inicio
+
+    var currentListing: Listing?
+    var occupancy: HouseOccupant?
+    var payments: [SharedPayment] = []
+
+    func getLeaseHolderCurrentListing(userId: String) async throws -> Listing? { currentListing }
+    func getUserOccupancy(userId: String) async throws -> HouseOccupant? { occupancy }
+    func getUpcomingEvents(propertyId: String) async throws -> [Event] { [] }
+    func getUncompletedTasks(propertyId: String) async throws -> [HouseTask] { [] }
+    func getUpcomingPayments(propertyId: String) async throws -> [SharedPayment] {
+        calls.append("payments \(propertyId)")
+        return payments
+    }
+    func getIncidents(propertyId: String) async throws -> [Incident] { [] }
+    func getInvitations(listingId: String) async throws -> [Invitation] {
+        calls.append("invitations \(listingId)")
+        return []
+    }
+
     // MARK: - Sin uso en estas pruebas
 
     func hasActiveAuthenticatedSession() async -> Bool { false }
-    func getCurrentUserData(policy: PersistencePolicy) async throws -> User { throw Failure() }
     func getEmergencyContacts(userId: String, policy: PersistencePolicy) async throws -> [EmergencyContact] { throw Failure() }
     func updateUserData(_ newData: User, saveLocally: Bool) async throws -> User { throw Failure() }
-    func markUserAsLeaseholder(userId: String) async throws { throw Failure() }
     func updateEmergencyContact(_ contacts: [EmergencyContact], saveLocally: Bool) async throws { throw Failure() }
     func getAvailableListing(policy: PersistencePolicy) async throws -> [Listing] { throw Failure() }
     func getUserHistory(userId: String, policy: PersistencePolicy) async throws -> [TenantResidenceHistory] { throw Failure() }
-    func saveProperty(property: Property, saveLocally: Bool) async throws -> Property { throw Failure() }
-    func saveListing(listing: Listing, saveLocally: Bool) async throws -> Listing { throw Failure() }
-    func saveSharedServices(services: [ListingSharedService]) async throws { throw Failure() }
-    func saveListingRules(rules: [ListingRule]) async throws { throw Failure() }
-    func saveNearbyPlaces(places: [ListingNearbyPlace]) async throws { throw Failure() }
-    func saveAmenities(amenities: [ListingAmenity]) async throws { throw Failure() }
-    func getListing(id: String) async throws -> ListingWithProperty? { throw Failure() }
     func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review] { throw Failure() }
     func startListingChat(listingId: String) async throws -> String { throw Failure() }
     func sendMessage(id: String, chatId: String, senderId: String, text: String) async throws -> ChatMessage { throw Failure() }
-    func getUpcomingEvents(propertyId: String) async throws -> [Event] { throw Failure() }
-    func getUncompletedTasks(propertyId: String) async throws -> [HouseTask] { throw Failure() }
-    func getUpcomingPayments(propertyId: String) async throws -> [SharedPayment] { throw Failure() }
-    func getIncidents(propertyId: String) async throws -> [Incident] { throw Failure() }
-    func getInvitations(listingId: String) async throws -> [Invitation] { throw Failure() }
-    func getLeaseHolderCurrentListing(userId: String) async throws -> Listing? { throw Failure() }
-    func getUserOccupancy(userId: String) async throws -> HouseOccupant? { throw Failure() }
-    func addTitularOccupant(propertyId: String, userId: String) async throws { throw Failure() }
     func getPropertySummary(id: String) async throws -> PropertySummary { throw Failure() }
     func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant] { throw Failure() }
     func getPastOccupants(propertyId: String) async throws -> [HouseOccupant] { throw Failure() }

@@ -12,7 +12,7 @@ import SwiftUI
 public struct PublishAddPaymentSection: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     
-    @State public var services: [ListingSharedService] = []
+    @State private var services: [ListingSharedService]
 
     public var title: String
     public var placeHolder: String
@@ -27,14 +27,15 @@ public struct PublishAddPaymentSection: View {
     ) {
         self.title = title
         self.placeHolder = placeHolder
-        self.services = items
+        // Cada fila necesita un id propio: al quitar una, las demás conservan su texto.
+        self._services = State(initialValue: items.map { $0.id == nil ? $0.copy(id: UUID().uuidString) : $0 })
         self.onItemsChanged = onItemsChanged
     }
 
  
  
     private func addItem() {
-        services.append(ListingSharedService( name: "", amount: 0.0))
+        services.append(ListingSharedService(id: UUID().uuidString))
     }
     
     private func updateItem(at index: Int, with value: ListingSharedService) {
@@ -64,7 +65,7 @@ public struct PublishAddPaymentSection: View {
         ) {
             if !services.isEmpty {
                 VStack(spacing: 10) {
-                    ForEach(Array(services.enumerated()), id: \.offset) { index, item in
+                    ForEach(Array(services.enumerated()), id: \.element.id) { index, item in
                         PublishAddMultipleText(
                             service: item,
                             onTextChanged: { changedItem in

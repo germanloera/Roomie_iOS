@@ -34,7 +34,13 @@ final class FakeMessaging: PushMessagingClient {
 
 /// Sesión que las pruebas controlan a mano.
 final class FakeAuthRepository: AuthRepository, @unchecked Sendable {
-    var session: AsyncStream<UserSession> { AsyncStream { _ in } }
+    /// Con nil, la sesión nunca emite.
+    var current: UserSession?
+    var session: AsyncStream<UserSession> {
+        AsyncStream { continuation in
+            if let current { continuation.yield(current) }
+        }
+    }
     var sessionPublisher: AnyPublisher<UserSession, Never> { Empty().eraseToAnyPublisher() }
 
     func signUp(email: String, password: String, name: String) async -> AuthResult { .success }

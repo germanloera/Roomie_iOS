@@ -12,81 +12,74 @@ import SwiftUI
 @MainActor
 public struct ManageListingScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
+    @State private var vm = ManageListingViewModel()
 
-    public var title: LocalizedText
-    public var subtitle: LocalizedText
-    public var descriptionText: LocalizedText
-    public var listingItem: ListingCardItem
-    public var onBackTap: (() -> Void)?
-    public var onListingTap: (() -> Void)?
-    public var onCreateListingTap: (() -> Void)?
-
-    public init(
-        title: LocalizedText = "listing.manage.title",
-        subtitle: LocalizedText = "listing.manage.subtitle",
-        descriptionText: LocalizedText = "listing.manage.description",
-        listingItem: ListingCardItem = ListingCardItem(
-            title: L10n.string("sample.listing_title"),
-            location: "Roma Norte, CDMX",
-            price: "$6,500",
-            roommateCount: ""
-        ),
-        onBackTap: (() -> Void)? = nil,
-        onListingTap: (() -> Void)? = nil,
-        onCreateListingTap: (() -> Void)? = nil
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        self.descriptionText = descriptionText
-        self.listingItem = listingItem
-        self.onBackTap = onBackTap
-        self.onListingTap = onListingTap
-        self.onCreateListingTap = onCreateListingTap
-    }
+    public init() {}
 
     public var body: some View {
-        BaseScaffold(
-            title: title,
-            subtitle: subtitle,
-            onBackTap: onBackTap
-        ) {
-            ScrollView {
-                LazyVStack(alignment: .center, spacing: 8) {
-                    descriptionText.text
-                        .font(.dmSans(.regular, size: 14))
-                        .lineSpacing(20 - 14)
-                        .foregroundStyle(Color.roomie.mute)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+        ScrollView {
+            LazyVStack(alignment: .center, spacing: 8) {
+                Text("listing.manage.description")
+                    .font(.dmSans(.regular, size: 14))
+                    .lineSpacing(20 - 14)
+                    .foregroundStyle(Color.roomie.mute)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                    ExploreListingCard(
-                        item: listingItem,
-                        pillText: L10n.string("listing.manage.visible")
-                    ) {
-                        if let onListingTap {
-                            onListingTap()
-                        } else {
-                           // router?.navigate(to: HomeRoute.ListingDetails())
-                          
+                if vm.loadFailed {
+                    message("listing.error.load")
+                    Button("common.retry") { Task { await load() } }
+                        .tint(Color.roomie.pine)
+                } else if let listings = vm.listings {
+                    if listings.isEmpty { message("listing.manage.empty") }
+                    ForEach(listings) { listing in
+                        ExploreListingCard(
+                            item: ListingCardItem(
+                                title: listing.name.orEmpty,
+                                location: listing.zone.orEmpty,
+                                price: listing.price.orZero.currencyText(listing.currency),
+                                roommateCount: listing.roomsCount.map(L10n.Listing.bedroomsCount) ?? "",
+                                photoUrl: listing.coverPhotoUrl
+                            ),
+                            pillText: listing.status?.label ?? ""
+                        ) {
+                            router?.navigate(to: HomeRoute.ListingDetails(id: listing.id.orEmpty, listing: listing))
                         }
                     }
-
-                    BaseSimpleButton(
-                        text: "listing.manage.create_another",
-                        borderColor: Color.roomie.sand,
-                        iconName: "outline_add_24"
-                    ) {
-                        if let onCreateListingTap {
-                            onCreateListingTap()
-                        } else {
-                            router?.navigate(to: HomeRoute.ProfilePublishPlace())
-                        }
-                    }
+                } else {
+                    ProgressView()
+                        .padding(.vertical, 40)
                 }
-                .padding(.top, 10)
-                .padding(.bottom, 20)
+
+                BaseSimpleButton(
+                    text: "listing.manage.create_another",
+                    borderColor: Color.roomie.sand,
+                    iconName: "outline_add_24"
+                ) {
+                    router?.navigate(to: HomeRoute.ProfilePublishPlace())
+                }
             }
-            .scrollIndicators(.hidden)
+            .padding(.top, 10)
+            .padding(.bottom, 20)
         }
+        .scrollIndicators(.hidden)
+        .header(
+            title: L10n.string("listing.manage.title"),
+            subtitle: vm.listings.map { L10n.Listing.publishedCount($0.count) }
+        )
+        .task(id: sessionManager?.userId) { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: .listingsChanged)) { _ in Task { await load() } }
+    }
+
+    private func load() async {
+        await vm.load(userId: sessionManager?.userId)
+    }
+
+    private func message(_ key: LocalizedStringKey) -> some View {
+        Text(key)
+            .font(.dmSans(.regular, size: 14))
+            .foregroundStyle(Color.roomie.mute)
+            .padding(.vertical, 24)
     }
 }
 

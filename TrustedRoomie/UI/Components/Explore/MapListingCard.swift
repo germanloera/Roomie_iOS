@@ -34,12 +34,7 @@ public struct MapListingCard: View {
                 VStack(alignment: .leading, spacing: 0) {
                     // ── Cover Image with Top Badges ─────────────────────────
                     ZStack(alignment: .top) {
-                        Image(item.photoName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity)
-                            //.frame(maxHeight: 180)
-                            .clipped()
+                        ListingPhotoView(url: item.photoUrl, placeholder: "listing_placeholder_large")
 
                         HStack {
                             GreenChip(text: pillText)
@@ -121,8 +116,7 @@ public struct MapListingCard: View {
                 location: "Roma Norte, CDMX",
                 price: "$6,500",
                 roommateCount: "4 roomies",
-                description: "12 m2, baño propio",
-                photoName: "listing_placeholder_large"
+                description: "12 m2, baño propio"
             )
         )
         .padding()

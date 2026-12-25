@@ -10,6 +10,7 @@ import Observation
 import SwiftUI
 import Combine
 import MapKit
+import PhotosUI
 
 
 @Observable
@@ -19,6 +20,8 @@ public final class ListingViewModel : ObservableObject{
     private let location: LocationRepository
     private let repository: any SupabaseRepositoryProtocol
     private let authRepository: any AuthRepository
+    private let photoFiles: any ListingPhotoRepository
+    private let geocode: (String) async throws -> CLLocationCoordinate2D
     private let flags: any FlagsmithService
     private let flagTimeout: Duration
     
@@ -42,7 +45,23 @@ public final class ListingViewModel : ObservableObject{
         return Double(reviews.reduce(0) { $0 + $1.stars }) / Double(reviews.count)
     }
     
-    public var isSaving: Bool = false
+    /// Fotos del formulario: URL remotas o archivos locales por subir. La primera es la portada.
+    public private(set) var formPhotos: [String] = []
+    public private(set) var isLoadingPhotos = false
+    /// `true` cuando el anuncio por modificar terminó de cargar.
+    public private(set) var isFormReady = false
+    public private(set) var loadFailed = false
+
+    // Último estado guardado en la base. El anuncio y la propiedad son nil mientras no se insertan.
+    @ObservationIgnored private var storedProperty: Property?
+    @ObservationIgnored private var storedListing: Listing?
+    @ObservationIgnored private var storedPhotos: [String]? = []
+    @ObservationIgnored private var storedAmenities: [String]? = []
+    @ObservationIgnored private var storedRules: [String]? = []
+    @ObservationIgnored private var storedPlaces: [String]? = []
+    @ObservationIgnored private var storedServices: [ListingSharedService]? = []
+
+    public private(set) var isSaving: Bool = false
     public var errorMessage: String?
 
     /// Sigue en `true` hasta que el detalle desaparece, para que otro toque durante la transición no abra dos chats.
@@ -54,9 +73,13 @@ public final class ListingViewModel : ObservableObject{
         supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
         authRepository: any AuthRepository = AuthRepositoryImpl.shared,
         locationrepository : LocationRepository? = nil,
+        photoFiles: any ListingPhotoRepository = ListingPhotoRepositoryImpl(),
+        geocode: @escaping (String) async throws -> CLLocationCoordinate2D = { try await ListingViewModel.searchCoordinates(address: $0) },
         flags: any FlagsmithService = FlagsmithServiceImpl.shared,
         flagTimeout: Duration = .seconds(3)
     ) {
+        self.photoFiles = photoFiles
+        self.geocode = geocode
         self.flags = flags
         self.flagTimeout = flagTimeout
         self.repository = supabaseRepository
@@ -84,7 +107,7 @@ public final class ListingViewModel : ObservableObject{
                 try await  location.updateLocation()
                 if let current = location.currentLocation{
                     self.property.latitude = current.latitude
-                    self.property.longitude = current.latitude
+                    self.property.longitude = current.longitude
                     let clLocation = CLLocation(latitude: current.latitude, longitude: current.longitude)
                     
                     
@@ -157,8 +180,12 @@ public final class ListingViewModel : ObservableObject{
         let fullAddress = (countryCode.isEmpty ? addressComponents : addressComponents + [countryCode])
             .joined(separator: ", ")
         
+        return try await geocode(fullAddress)
+    }
+
+    public static func searchCoordinates(address: String) async throws -> CLLocationCoordinate2D {
         let request = MKLocalSearch.Request()
-        request.naturalLanguageQuery = fullAddress
+        request.naturalLanguageQuery = address
         
         let response = try await MKLocalSearch(request: request).start()
         
@@ -259,6 +286,16 @@ public extension ListingViewModel{
         showsExactAddress = enabled ?? true
     }
 
+    /// Anuncio actualizado, o nil si ya no existe o no se pudo leer.
+    func currentListing(id: String) async -> ListingWithProperty? {
+        do {
+            return try await repository.getListing(id: id)
+        } catch {
+            e(error)
+            return nil
+        }
+    }
+
     /// Carga cada sección por separado: si una falla, las demás se muestran igual.
     /// Sin sesión no se piden el titular ni las reseñas (`includeReviews == false`).
     func loadListingInfo(id: String, propertyId: String?, includeReviews: Bool) async {
@@ -313,124 +350,294 @@ public extension ListingViewModel{
     }
 }
 
-/// MARK: - Save Listing Info
+// MARK: - Fotos del formulario
 public extension ListingViewModel{
-    
-    
-    func saveChanges(router: NavigationRouter?) {
+
+    static let maxPhotos = 5
+
+    /// La primera es la portada.
+    func addPhotos(_ urls: [String]) {
+        updatePhotos { Array(($0 + urls).prefix(Self.maxPhotos)) }
+    }
+
+    func removePhoto(_ url: String) {
+        updatePhotos { $0.filter { $0 != url } }
+    }
+
+    func makeCover(_ url: String) {
+        updatePhotos { [url] + $0.filter { $0 != url } }
+    }
+
+    private func updatePhotos(_ transform: ([String]) -> [String]) {
         guard !isSaving else { return }
-        
+        formPhotos = transform(formPhotos)
+    }
+
+    /// Convierte las fotos elegidas en archivos listos para subir. Las que no se pueden leer se avisan.
+    func pickPhotos(_ items: [PhotosPickerItem]) async {
+        guard !items.isEmpty, !isSaving, !isLoadingPhotos else { return }
+        isLoadingPhotos = true
+        defer { isLoadingPhotos = false }
+
+        for item in items {
+            do {
+                guard let data = try await item.loadTransferable(type: Data.self) else {
+                    throw ListingPhotoConverter.UnreadableImage()
+                }
+                addPhotos([try await ListingPhotoConverter.temporaryFile(from: data)])
+            } catch {
+                e("ListingViewModel -> pickPhotos", error: error)
+                errorMessage = L10n.string("listing.photos.read_error")
+            }
+        }
+    }
+}
+
+// MARK: - Modificar y eliminar
+public extension ListingViewModel{
+
+    /// Llena el formulario. Si algo falla no se muestra, para no guardar encima datos incompletos.
+    func startEditing(id: String) async {
+        guard !isFormReady else { return }
+        loadFailed = false
+        do {
+            async let photos = repository.getListingPhotos(id: id)
+            async let services = repository.getSharedServices(id: id)
+            async let rules = repository.getRules(id: id)
+            async let places = repository.getNearbyPlaces(id: id)
+            async let amenities = repository.getAmenities(id: id)
+            let listing = try await repository.getListingRow(id: id)
+            let property = try await repository.getPropertyRow(id: listing.propertyId)
+            let lists = try await (photos, services, rules, places, amenities)
+
+            self.listing = listing
+            self.property = property
+            self.services = lists.1
+            self.rules = lists.2.sorted { $0.displayOrder < $1.displayOrder }
+            self.places = lists.3
+            self.amenities = lists.4
+            let photoUrls = lists.0.map(\.photoUrl)
+            // Hay anuncios de ejemplo con portada pero sin filas de fotos.
+            formPhotos = photoUrls.isEmpty ? [listing.coverPhotoUrl].compactMap { $0 }.filter { !$0.isEmpty } : photoUrls
+
+            storedListing = listing
+            storedProperty = property
+            storedPhotos = photoUrls
+            storedServices = cleanServices
+            storedRules = Self.clean(self.rules.map(\.ruleText))
+            storedPlaces = Self.clean(self.places.map(\.placeDescription))
+            storedAmenities = Self.clean(self.amenities.map(\.name))
+            isFormReady = true
+        } catch {
+            guard !Task.isCancelled else { return }
+            e("ListingViewModel -> startEditing", error: error)
+            loadFailed = true
+        }
+    }
+
+    func deleteListing(router: NavigationRouter?) async {
+        guard !isSaving, let listingId = storedListing?.id else { return }
         isSaving = true
         errorMessage = nil
-        
-        Task {
-            defer { isSaving = false }
-            
+        defer { isSaving = false }
+
+        do {
+            try await repository.deleteListing(id: listingId)
+        } catch {
+            e("ListingViewModel -> deleteListing", error: error)
+            errorMessage = L10n.string("listing.delete.error")
+            return
+        }
+        NotificationCenter.default.post(name: .listingsChanged, object: nil)
+        await removeUnusedFiles(listingId: listingId, keepUrls: [])
+        router?.popToRoot()
+    }
+
+    /// Si falla solo quedan archivos sueltos, así que no se interrumpe lo demás.
+    private func removeUnusedFiles(listingId: String, keepUrls: [String]) async {
+        guard let userId = user.id else { return }
+        do {
+            try await photoFiles.removeUnused(userId: userId, listingId: listingId, keepUrls: keepUrls)
+        } catch {
+            e("ListingViewModel -> removeUnusedFiles", error: error)
+        }
+    }
+}
+
+// MARK: - Guardar
+public extension ListingViewModel{
+
+    /// Inserta lo que aún no existe y modifica lo que ya existe, así que se puede reintentar si falla a la mitad.
+    func saveChanges(router: NavigationRouter?) async {
+        guard !isSaving, !isLoadingPhotos else { return }
+        isSaving = true
+        errorMessage = nil
+        let pickedPhotos = formPhotos
+
+        do {
+            try await save()
+            isSaving = false
+            router?.back()
+        } catch {
+            e("ListingViewModel -> saveChanges", error: error)
+            errorMessage = error.localizedDescription
+            // Sin anuncio nada usa los archivos ya subidos: se borran y el reintento los sube de nuevo.
+            if storedListing == nil {
+                formPhotos = pickedPhotos
+                if let listingId = listing.id { await removeUnusedFiles(listingId: listingId, keepUrls: []) }
+            }
+            isSaving = false
+        }
+        if storedListing != nil { NotificationCenter.default.post(name: .listingsChanged, object: nil) }
+    }
+
+    private func save() async throws {
+        if user.id == nil { user = try await repository.getCurrentUserData() }
+        guard let userId = user.id else { throw URLError(.userAuthenticationRequired) }
+
+        property.countryCode = "MX"
+        try await updateCoordinates()
+
+        // Los ids se conservan entre reintentos: la carpeta de Storage usa el del anuncio.
+        let propertyId = property.id ?? Self.newId()
+        let listingId = listing.id ?? Self.newId()
+        property.id = propertyId
+        listing.id = listingId
+        listing.propertyId = propertyId
+
+        try await uploadPhotos(userId: userId, listingId: listingId)
+        listing.coverPhotoUrl = formPhotos.first
+
+        if storedProperty == nil {
+            property.titularUserId = userId
+            property = try await repository.saveProperty(property: property, saveLocally: false)
+        } else {
+            property = try await repository.updateProperty(property)
+        }
+        storedProperty = property
+
+        if storedListing == nil {
+            listing.titularUserId = userId
+            listing.currency = "MXN"
+            listing = try await repository.saveListing(listing: listing, saveLocally: false)
+            storedListing = listing
+            // La ocupación va primero para que exista cuando aparezcan las tabs de titular.
+            await saveTitularOccupant()
+            await saveLeaseholderRole()
+        } else {
+            listing = try await repository.updateListing(listing)
+            storedListing = listing
+        }
+
+        try await savePhotos(listingId: listingId)
+        try await saveAmenities(listingId: listingId)
+        try await saveRules(listingId: listingId)
+        try await savePlaces(listingId: listingId)
+        try await saveServices(listingId: listingId)
+        await removeUnusedFiles(listingId: listingId, keepUrls: formPhotos)
+    }
+
+    /// Conserva las coordenadas guardadas mientras no cambie la dirección.
+    private func updateCoordinates() async throws {
+        if let stored = storedProperty, stored.latitude != nil, stored.longitude != nil,
+           stored.exactAddress == property.exactAddress,
+           stored.city == property.city,
+           stored.state == property.state {
+            property.latitude = stored.latitude
+            property.longitude = stored.longitude
+            return
+        }
+        let coordinate = try await getCoordinates()
+        property.latitude = coordinate.latitude
+        property.longitude = coordinate.longitude
+    }
+
+    /// Cambia cada foto local por su URL al subirla; las que ya son URL se conservan.
+    private func uploadPhotos(userId: String, listingId: String) async throws {
+        for (index, photo) in formPhotos.enumerated() where !photo.hasPrefix("http") {
             do {
-                self.property.countryCode = "MX"
-                let coordinate = try await getCoordinates()
-                self.property.latitude = coordinate.latitude
-                self.property.longitude = coordinate.longitude
-                
-                if let userid = self.user.id {
-                    self.property.titularUserId = userid
-                    self.listing.titularUserId = userid
-                }
-                i("Saving Property")
-                self.property = try await self.repository.saveProperty(property: self.property, saveLocally: false)
-                i("SAved Property")
-                if let propertyId = self.property.id {
-                    self.listing.propertyId = propertyId
-                    self.listing.currency = "MXN"
-                }
-                
-                i("Saving listing")
-                self.listing = try await self.repository.saveListing(listing: self.listing, saveLocally: false)
-                
-                
-                
-                i("SAved listing")
-                
-                await saveAmenities()
-                await saveRules()
-                await savePlaces()
-                await saveServices()
-                
-                // La ocupación va primero para que exista cuando aparezcan las tabs de titular.
-                await saveTitularOccupant()
-                await saveLeaseholderRole()
-                
-                router?.back()
+                formPhotos[index] = try await photoFiles.upload(userId: userId, listingId: listingId, fileUrl: photo)
             } catch {
-                self.errorMessage = error.localizedDescription
-                e(error)
+                e("ListingViewModel -> uploadPhotos", error: error)
+                throw PhotoUploadError()
             }
         }
     }
-    
-    private func saveAmenities() async  {
-        if !self.amenities.isEmpty {
-            do{
-                self.amenities = self.amenities.map { amenity in
-                    amenity.copy(listingId: self.listing.id)
-                }
-                
-                try await self.repository.saveAmenities(amenities: self.amenities)
-                
-            }catch{
-                e("saveAmenities Error")
-                e(error)
-            }
+
+    // Cada lista inserta primero las filas nuevas y luego borra las anteriores: si algo falla no se pierde nada.
+    // Las filas llevan ids nuevos porque estas tablas no permiten UPDATE. `stored…` queda en nil mientras
+    // se escribe, para que el reintento repita la lista aunque el usuario la deje como estaba.
+
+    private func savePhotos(listingId: String) async throws {
+        let urls = formPhotos
+        guard urls != storedPhotos else { return }
+        storedPhotos = nil
+        let now = Date().ISO8601Format()
+        let rows = urls.enumerated().map { index, url in
+            ListingPhoto(id: Self.newId(), listingId: listingId, photoUrl: url,
+                         displayOrder: index + 1, isCover: index == 0, createdAt: now)
+        }
+        if !rows.isEmpty { try await repository.saveListingPhotos(photos: rows) }
+        try await repository.deleteOtherListingRows(table: "listing_photos", listingId: listingId, keepIds: rows.map(\.id))
+        storedPhotos = urls
+    }
+
+    private func saveAmenities(listingId: String) async throws {
+        let names = Self.clean(amenities.map(\.name))
+        guard names != storedAmenities else { return }
+        storedAmenities = nil
+        let rows = names.map { ListingAmenity(id: Self.newId(), listingId: listingId, name: $0) }
+        if !rows.isEmpty { try await repository.saveAmenities(amenities: rows) }
+        try await repository.deleteOtherListingRows(table: "listing_amenities", listingId: listingId, keepIds: rows.compactMap(\.id))
+        storedAmenities = names
+    }
+
+    private func saveRules(listingId: String) async throws {
+        let texts = Self.clean(rules.map(\.ruleText))
+        guard texts != storedRules else { return }
+        storedRules = nil
+        let rows = texts.enumerated().map { index, text in
+            ListingRule(id: Self.newId(), listingId: listingId, ruleText: text, displayOrder: index + 1)
+        }
+        if !rows.isEmpty { try await repository.saveListingRules(rules: rows) }
+        try await repository.deleteOtherListingRows(table: "listing_rules", listingId: listingId, keepIds: rows.compactMap(\.id))
+        storedRules = texts
+    }
+
+    private func savePlaces(listingId: String) async throws {
+        let texts = Self.clean(places.map(\.placeDescription))
+        guard texts != storedPlaces else { return }
+        storedPlaces = nil
+        let rows = texts.map { ListingNearbyPlace(id: Self.newId(), listingId: listingId, placeDescription: $0) }
+        if !rows.isEmpty { try await repository.saveNearbyPlaces(places: rows) }
+        try await repository.deleteOtherListingRows(table: "listing_nearby_places", listingId: listingId, keepIds: rows.compactMap(\.id))
+        storedPlaces = texts
+    }
+
+    private func saveServices(listingId: String) async throws {
+        let items = cleanServices
+        guard items != storedServices else { return }
+        storedServices = nil
+        let rows = items.map { $0.copy(id: Self.newId(), listingId: listingId) }
+        if !rows.isEmpty { try await repository.saveSharedServices(services: rows) }
+        try await repository.deleteOtherListingRows(table: "listing_shared_services", listingId: listingId, keepIds: rows.compactMap(\.id))
+        storedServices = items
+    }
+
+    /// Servicios con nombre, sin ids para poder compararlos por contenido.
+    private var cleanServices: [ListingSharedService] {
+        services.compactMap { service in
+            let name = service.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            return name.isEmpty ? nil : ListingSharedService(name: name, amount: service.amount)
         }
     }
-    
-    private func saveRules() async {
-        if !self.rules.isEmpty {
-            do{
-                
-                self.rules = self.rules.map { r in
-                    r.copy(listingId: self.listing.id)
-                }
-                
-                try await self.repository.saveListingRules(rules: self.rules)
-            }catch{
-                e("saveRules Error")
-                e(error)
-            }
-            
-        }
+
+    private static func clean(_ texts: [String]) -> [String] {
+        texts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
     }
-    
-    private func savePlaces() async {
-        if !self.places.isEmpty {
-            do{
-                self.places = self.places.map { p in
-                    p.copy(listingId: self.listing.id)
-                }
-                try await self.repository.saveNearbyPlaces(places: self.places)
-            }catch{
-                e("savePlaces Error")
-                e(error)
-            }
-            
-        }
-    }
-    
-    private func saveServices() async {
-        if !self.services.isEmpty {
-            do{
-                self.services = self.services.map { s in
-                    s.copy(listingId: self.listing.id)
-                }
-                try await self.repository.saveSharedServices(services: self.services)
-            }catch{
-                e("saveServices Error")
-                e(error)
-            }
-        }
-        
-    }
-    
+
+    private static func newId() -> String { UUID().uuidString.lowercased() }
+
     private func saveTitularOccupant() async {
         guard let propertyId = self.property.id, let userId = self.user.id else {
             e("saveTitularOccupant Error: falta el id de la propiedad o del usuario")
@@ -463,9 +670,13 @@ public extension ListingViewModel{
             e(error)
         }
     }
-    
-    
-    
-    
-    
+}
+
+private struct PhotoUploadError: LocalizedError {
+    var errorDescription: String? { L10n.string("listing.photos.upload_error") }
+}
+
+extension Foundation.Notification.Name {
+    /// Se creó, modificó o eliminó un anuncio: quien los muestre debe recargarlos.
+    static let listingsChanged = Foundation.Notification.Name("listingsChanged")
 }

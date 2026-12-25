@@ -12,7 +12,7 @@ import SwiftUI
 public struct PublishSharedServices: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    @State public var services: [ListingSharedService] = []
+    public var services: [ListingSharedService]
     public var onItemsChanged: (([ListingSharedService]) -> Void)?
 
     public init(
