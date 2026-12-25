@@ -141,6 +141,12 @@ public final class ExploreTabViewModel: ObservableObject {
         search(lastRequest)
     }
 
+    /// Repite la última búsqueda si ya hubo una.
+    func refresh() {
+        guard hasSearched else { return }
+        retry()
+    }
+
     func onCameraSettled(_ region: MKCoordinateRegion, byUser: Bool) {
         visibleRegion = region
         if byUser { userMovedMap = true }

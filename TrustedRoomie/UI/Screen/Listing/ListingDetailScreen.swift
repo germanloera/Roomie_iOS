@@ -19,7 +19,7 @@ public struct ListingDetailScreen: View {
     public var onBackTap: (() -> Void)?
     public var onContactTap: (() -> Void)?
     public var selectedId = ""
-    public var  listing: ListingWithProperty
+    @State private var listing: ListingWithProperty
 
     public init(
         id: String,
@@ -28,7 +28,7 @@ public struct ListingDetailScreen: View {
         onContactTap: (() -> Void)? = nil
     ) {
         self.selectedId = id
-        self.listing = listing
+        self._listing = State(initialValue: listing)
         self.onBackTap = onBackTap
         self.onContactTap = onContactTap
     }
@@ -84,13 +84,29 @@ public struct ListingDetailScreen: View {
         }
         // Si un invitado inicia sesión y vuelve, se cargan también el titular y las reseñas.
         .task(id: LoadKey(id: selectedId, isSignedIn: isSignedIn)) {
+            // Leído como invitado, el anuncio llega sin su titular.
+            if isSignedIn && listing.userId == nil { await reloadListing() }
             await vm.loadListingInfo(id: selectedId, propertyId: listing.propertyId, includeReviews: isSignedIn)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .listingsChanged)) { _ in
+            Task {
+                await reloadListing()
+                await vm.loadListingInfo(id: selectedId, propertyId: listing.propertyId, includeReviews: isSignedIn)
+            }
         }
     }
 
     private struct LoadKey: Equatable {
         let id: String
         let isSignedIn: Bool
+    }
+
+    private func reloadListing() async {
+        if let current = await vm.currentListing(id: selectedId) { listing = current }
+    }
+
+    private var isOwner: Bool {
+        isSignedIn && listing.isOwned(by: sessionManager?.userId)
     }
 
     /// Solo con cuenta se muestran el titular y las reseñas.
@@ -115,6 +131,11 @@ public struct ListingDetailScreen: View {
     @ViewBuilder
     private var contactBar: some View {
         switch sessionManager?.session {
+        case .authenticated where isOwner:
+            BottomCTAButton(text: "listing.edit.title", color: Color.roomie.pine) {
+                router?.navigate(to: HomeRoute.EditListing(id: selectedId))
+            }
+            .padding(.vertical, 12)
         case .guest, .anonymous, .error:
             ContactButton(onContactTap: onContactTap)
         case .authenticated where sessionManager?.userRole == .registered:

@@ -93,8 +93,9 @@ public enum InputFormat: Equatable, Sendable {
     // MARK: - Private Helpers
 
     private func sanitizeNumber(_ input: String, allowDecimals: Bool, maxDecimals: Int) -> String {
-        // Normalizar comas a puntos decimales
-        let normalized = input.replacingOccurrences(of: ",", with: ".")
+        // Las comas son los separadores de miles que pone `formatNumber`; solo una recién escrita al final es decimal.
+        let typedDecimalComma = input.hasSuffix(",")
+        let normalized = input.replacingOccurrences(of: ",", with: "") + (typedDecimalComma ? "." : "")
         var result = ""
         var hasDecimalPoint = false
         var decimalDigitsCount = 0

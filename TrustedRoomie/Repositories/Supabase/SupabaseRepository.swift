@@ -28,7 +28,15 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func saveListingRules(rules: [ListingRule]) async throws
     func saveNearbyPlaces(places: [ListingNearbyPlace]) async throws
     func saveAmenities(amenities: [ListingAmenity]) async throws
-    
+    func saveListingPhotos(photos: [ListingPhoto]) async throws
+    func getListingRow(id: String) async throws -> Listing
+    func getPropertyRow(id: String) async throws -> Property
+    func getOwnListings(userId: String) async throws -> [ListingWithProperty]
+    func updateProperty(_ property: Property) async throws -> Property
+    func updateListing(_ listing: Listing) async throws -> Listing
+    func deleteListing(id: String) async throws
+    func deleteOtherListingRows(table: String, listingId: String, keepIds: [String]) async throws
+
     func getNearbyProperties(_ search: ListingSearch) async throws -> [ListingWithProperty]
     func getListing(id: String) async throws -> ListingWithProperty?
     func getSharedServices(id: String) async throws -> [ListingSharedService]
@@ -75,8 +83,6 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getReviewsWritten(propertyId: String, authorUserId: String) async throws -> [Review]
     func getAverageStars(userId: String) async throws -> Double?
     func createReview(_ review: NewReview) async throws
-  
-    //func savePhotos(photos: [ListingPhoto])
 }
 
 public extension SupabaseRepositoryProtocol {

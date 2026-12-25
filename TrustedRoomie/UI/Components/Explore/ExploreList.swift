@@ -102,7 +102,7 @@ public struct ExploreList: View {
                                             price: "\(item.price.orZero)",
                                             roommateCount: "\(item.roomsCount.orZero)",
                                             description: item.description.orEmpty,
-                                            photoName: item.coverPhotoUrl.orDefaul("listing_placeholder_large")
+                                            photoUrl: item.coverPhotoUrl
                                         )
                         
                         

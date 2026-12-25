@@ -17,7 +17,8 @@ public struct ListingCardItem: Identifiable, Hashable, Sendable {
     public var roommateCount: String
     public var description: String
     public var isAvailable: Bool
-    public var photoName: String
+    /// Sin portada se muestra la imagen genérica.
+    public var photoUrl: String?
 
     public init(
         id: String = UUID().uuidString,
@@ -26,7 +27,7 @@ public struct ListingCardItem: Identifiable, Hashable, Sendable {
         price: String,
         roommateCount: String,
         description: String = "",
-        photoName: String = "listing_place_holder",
+        photoUrl: String? = nil,
         isAvailable: Bool = true
     ) {
         self.id = id
@@ -35,7 +36,7 @@ public struct ListingCardItem: Identifiable, Hashable, Sendable {
         self.price = price
         self.roommateCount = roommateCount
         self.description = description
-        self.photoName = photoName
+        self.photoUrl = photoUrl
         self.isAvailable = isAvailable
     }
 }
@@ -81,9 +82,7 @@ public struct ExploreListingCard: View {
                     ZStack {
                         Color.roomie.cardGlass
 
-                        Image(item.photoName)
-                            .resizable()
-                            .scaledToFit()
+                        ListingPhotoView(url: item.photoUrl, placeholder: "listing_place_holder", aspectRatio: 1)
                     }
                     .frame(width: 96, height: 96)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))

@@ -40,6 +40,7 @@ public struct HomeTab: View {
         .task {
             vm.startObservingSession()
         }
+        .onReceive(NotificationCenter.default.publisher(for: .listingsChanged)) { _ in Task { await vm.refresh() } }
     }
 }
 

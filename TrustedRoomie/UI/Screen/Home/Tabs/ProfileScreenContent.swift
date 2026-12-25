@@ -33,7 +33,7 @@ public struct ProfileSessionStartedState: View {
                     }
                     
                     if vm.userRole == .registered || vm.userRole == .leaseholder{
-                        ProfilePublishPlaceItem()
+                        ProfilePublishPlaceItem(showsMyListings: vm.userRole == .leaseholder)
                     }
                     
                     ProfileContactSection()

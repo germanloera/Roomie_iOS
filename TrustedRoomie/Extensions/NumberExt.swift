@@ -44,3 +44,10 @@ extension Optional where Wrapped == Int {
     }
 
 }
+
+extension Double {
+    /// Valor para llenar un campo de monto: sin ceros de más, y vacío si es 0.
+    var inputText: String {
+        self == 0 ? "" : formatted(.number.grouping(.never).precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US_POSIX")))
+    }
+}

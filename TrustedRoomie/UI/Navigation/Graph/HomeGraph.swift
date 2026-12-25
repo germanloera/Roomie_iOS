@@ -8,6 +8,8 @@ public enum HomeRoute: Hashable, Identifiable {
     case Chats
     case Messages(chatId: String)
     case ProfilePublishPlace(title: String = L10n.string("listing.publish.edit_title"), subtitle: String = L10n.string("listing.publish.edit_subtitle"))
+    case EditListing(id: String)
+    case ManageListings
     case LeaveRequest(title: String = L10n.string("roomies.chip.request_exit"))
     case RateRoomie(title: String = L10n.string("roomies.rate.screen_title"), subtitle: String = L10n.string("roomies.rate.screen_subtitle"))
     case SendInvite(title: String = L10n.string("roomies.invite.submit"), subtitle: String = L10n.string("roomies.invite.screen_subtitle"))
@@ -27,6 +29,10 @@ public enum HomeRoute: Hashable, Identifiable {
             return "Messages"
         case .ProfilePublishPlace:
             return "ProfilePublishPlace"
+        case .EditListing:
+            return "EditListing"
+        case .ManageListings:
+            return "ManageListings"
         case .LeaveRequest:
             return "LeaveRequest"
         case .RateRoomie:
@@ -57,6 +63,10 @@ public extension View {
                 MessageScreen(chatId: chatId).id(chatId)
             case .ProfilePublishPlace(let title, let subtitle):
                 ListingCreateEditScreen(title: title, subTitle: subtitle, mode: .create)
+            case .EditListing(let id):
+                ListingCreateEditScreen(title: L10n.string("listing.edit.title"), mode: .edit, listingId: id)
+            case .ManageListings:
+                ManageListingScreen()
             case .LeaveRequest(let title):
                 LeaveRequest().screenSetup(config: ScreenConfig(title: title))
             case .RateRoomie(let title, let subtitle):
