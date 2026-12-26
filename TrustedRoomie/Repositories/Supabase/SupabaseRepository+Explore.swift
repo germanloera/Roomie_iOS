@@ -93,7 +93,7 @@ public extension SupabaseRepository {
         let client = await provider.awaitClient()
         return try await client
             .from("reviews")
-            .select("id, target_type, stars, comment, users!author_user_id(name, nickname)")
+            .select("id, target_type, stars, comment, users:user_profiles!author_user_id(name, nickname)")
             .eq("property_id", value: propertyId)
             .in("target_type", values: [ReviewTargetTypeEnum.titular.rawValue, ReviewTargetTypeEnum.lugar.rawValue])
             .order("created_at", ascending: false)
@@ -109,7 +109,7 @@ public extension SupabaseRepository {
         let client = await provider.awaitClient()
         let rows: [Row] = try await client
             .from("listings")
-            .select("users!titular_user_id(name, nickname, verified)")
+            .select("users:user_profiles!titular_user_id(name, nickname, verified)")
             .eq("property_id", value: propertyId)
             .limit(1)
             .execute()

@@ -24,7 +24,7 @@ nonisolated public enum RoomiesError: LocalizedError {
 }
 
 public extension SupabaseRepository {
-    private static var occupantColumns: String { "*, users!user_id(name, nickname)" }
+    private static var occupantColumns: String { "*, users:user_profiles!user_id(name, nickname)" }
 
     private static var currentStatuses: [String] {
         [OccupantStatusEnum.activo.rawValue, OccupantStatusEnum.salidaPropuesta.rawValue]

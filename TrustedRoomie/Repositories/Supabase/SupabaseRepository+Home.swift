@@ -30,7 +30,7 @@ public extension SupabaseRepository {
         let client = await provider.awaitClient()
         let result: [HouseTask] = try await client
             .from("tasks")
-            .select("*, users!assigned_to_user_id(name, nickname)")
+            .select("*, users:user_profiles!assigned_to_user_id(name, nickname)")
             .eq("property_id", value: propertyId)
             .eq("done", value: false)
             .execute()
@@ -70,7 +70,7 @@ public extension SupabaseRepository {
         let client = await provider.awaitClient()
         let result: [Invitation] = try await client
             .from("invitations")
-            .select("*, users!recipient_user_id(name, nickname)")
+            .select("*, users:user_profiles!recipient_user_id(name, nickname)")
             .eq("listing_id", value: listingId)
             .execute()
             .value
