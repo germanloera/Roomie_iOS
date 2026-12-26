@@ -66,7 +66,7 @@ struct HomeTabContent: View {
                         initial: name.initials(),
                         name: name,
                         sinceDate: L10n.Home.moveIn(invitation.proposedMoveInDate.shortSQLDate),
-                        chipText: statusText(invitation.status)
+                        chipText: invitation.status.label
                     )
                 }
 
@@ -143,14 +143,6 @@ struct HomeTabContent: View {
             .font(.dmSans(.regular, size: 14))
             .foregroundStyle(Color.roomie.mute)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func statusText(_ status: InvitationStatusEnum) -> String {
-        switch status {
-        case .pendiente: L10n.string("home.invitation.pending")
-        case .aceptada: L10n.string("home.invitation.accepted")
-        case .rechazada: L10n.string("home.invitation.rejected")
-        }
     }
 
     private func statusText(_ status: IncidentStatusEnum) -> String {

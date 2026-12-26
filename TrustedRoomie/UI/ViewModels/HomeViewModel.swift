@@ -133,10 +133,10 @@ extension HomeViewModel {
                 return
             }
 
-            // Al eliminar el anuncio, el titular conserva su propiedad.
+            // Un inquilino no tiene anuncio, y el titular que lo elimina conserva su propiedad.
             let occupancy = try await supabaseRepository.getUserOccupancy(userId: userId)
             guard generation == loadGeneration else { return }
-            guard let occupancy, occupancy.role == .leaseholder else {
+            guard let occupancy else {
                 i("HomeViewModel -> el usuario no tiene anuncio ni propiedad")
                 state = HomeUiState(user: state.user)
                 return

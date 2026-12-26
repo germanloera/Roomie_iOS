@@ -12,7 +12,8 @@ public enum HomeRoute: Hashable, Identifiable {
     case ManageListings
     case LeaveRequest(title: String = L10n.string("roomies.chip.request_exit"))
     case RateRoomie(title: String = L10n.string("roomies.rate.screen_title"), subtitle: String = L10n.string("roomies.rate.screen_subtitle"))
-    case SendInvite(title: String = L10n.string("roomies.invite.submit"), subtitle: String = L10n.string("roomies.invite.screen_subtitle"))
+    case SendInvite(chat: ChatSummary, listing: ListingWithProperty)
+    case InvitationDetail(id: String)
     case NotificationRoute
 
     public var id: String {
@@ -39,6 +40,8 @@ public enum HomeRoute: Hashable, Identifiable {
             return "RateRoomie"
         case .SendInvite:
             return "SendInvite"
+        case .InvitationDetail:
+            return "InvitationDetail"
         case .NotificationRoute:
             return "NotificationRoute"
         }
@@ -71,8 +74,13 @@ public extension View {
                 LeaveRequest().screenSetup(config: ScreenConfig(title: title))
             case .RateRoomie(let title, let subtitle):
                 RateRoomie().screenSetup(config: ScreenConfig(title: title, subtitle: subtitle))
-            case .SendInvite(let title, let subtitle):
-                SendInvite().screenSetup(config: ScreenConfig(title: title, subtitle: subtitle))
+            case .SendInvite(let chat, let listing):
+                SendInvite(chat: chat, listing: listing).header(
+                    title: L10n.string("roomies.invite.submit"),
+                    subtitle: L10n.string("roomies.invite.screen_subtitle")
+                )
+            case .InvitationDetail(let id):
+                InvitationScreen(id: id).id(id)
             case .NotificationRoute:
                 NotificationsTab().notificationsToolbar()
             }

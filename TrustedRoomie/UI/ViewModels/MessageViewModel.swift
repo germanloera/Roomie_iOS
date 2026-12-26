@@ -22,6 +22,10 @@ public final class MessageViewModel {
     public private(set) var hasLoaded = false
     public private(set) var loadFailed = false
     public var draft = ""
+    /// Invitación sin responder entre los dos participantes.
+    public private(set) var pendingInvitation: Invitation?
+    /// Anuncio del chat, solo si el usuario es su titular y todavía puede invitar.
+    public private(set) var invitableListing: ListingWithProperty?
 
     private let chatId: String
     private let repository: any SupabaseRepositoryProtocol
@@ -89,6 +93,22 @@ public final class MessageViewModel {
             chat = try await repository.getMyChats().first { $0.chatId == chatId }
         } catch {
             log(error, in: "loadChat")
+        }
+        await loadInvitation()
+    }
+
+    private func loadInvitation() async {
+        guard let chat, let listingId = chat.listingId else { return }
+        do {
+            let pending = try await repository.getPendingInvitation(
+                listingId: listingId,
+                recipientIds: [userId, chat.otherUserId]
+            )
+            let listing = pending == nil ? try await repository.getListing(id: listingId) : nil
+            pendingInvitation = pending
+            invitableListing = listing?.isOwned(by: userId) == true ? listing : nil
+        } catch {
+            log(error, in: "loadInvitation")
         }
     }
 

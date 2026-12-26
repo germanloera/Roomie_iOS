@@ -45,7 +45,11 @@ final class FakeAuthRepository: AuthRepository, @unchecked Sendable {
 
     func signUp(email: String, password: String, name: String) async -> AuthResult { .success }
     func signIn(email: String, password: String) async -> AuthResult { .success }
-    func refreshSessionUser() async throws -> User { User() }
+    private(set) var refreshes = 0
+    func refreshSessionUser() async throws -> User {
+        refreshes += 1
+        return User()
+    }
     func signOut() async throws {}
 }
 

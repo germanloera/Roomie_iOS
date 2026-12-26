@@ -61,7 +61,8 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
 
     // MARK: - Chat
 
-    func getMyChats() async throws -> [ChatSummary] { [] }
+    var chats: [ChatSummary] = []
+    func getMyChats() async throws -> [ChatSummary] { chats }
     func getMessages(chatId: String) async throws -> [ChatMessage] { [] }
     func markChatRead(chatId: String) async throws {}
     func chatEvents(chatId: String?) -> AsyncStream<ChatEvent> { AsyncStream { _ in } }
@@ -181,6 +182,23 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func getInvitations(listingId: String) async throws -> [Invitation] {
         calls.append("invitations \(listingId)")
         return []
+    }
+
+    // MARK: - Invitaciones
+
+    var invitation: Invitation?
+    var invitationError: InvitationError?
+    private(set) var sentInvitation: NewInvitation?
+
+    func getInvitation(id: String) async throws -> Invitation? { invitation }
+    func getPendingInvitation(listingId: String, recipientIds: [String]) async throws -> Invitation? { invitation }
+    func sendInvitation(_ invitation: NewInvitation) async throws {
+        if let invitationError { throw invitationError }
+        sentInvitation = invitation
+    }
+    func respondInvitation(id: String, accept: Bool) async throws {
+        try write("respond \(id) \(accept)")
+        if let invitationError { throw invitationError }
     }
 
     // MARK: - Sin uso en estas pruebas

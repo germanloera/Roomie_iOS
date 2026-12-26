@@ -34,13 +34,7 @@ public struct ManageListingScreen: View {
                     if listings.isEmpty { message("listing.manage.empty") }
                     ForEach(listings) { listing in
                         ExploreListingCard(
-                            item: ListingCardItem(
-                                title: listing.name.orEmpty,
-                                location: listing.zone.orEmpty,
-                                price: listing.price.orZero.currencyText(listing.currency),
-                                roommateCount: listing.roomsCount.map(L10n.Listing.bedroomsCount) ?? "",
-                                photoUrl: listing.coverPhotoUrl
-                            ),
+                            item: listing.cardItem,
                             pillText: listing.status?.label ?? ""
                         ) {
                             router?.navigate(to: HomeRoute.ListingDetails(id: listing.id.orEmpty, listing: listing))

@@ -85,6 +85,9 @@ struct NotificationTargetTests {
         #expect(NotificationTarget(screen: "chat", params: [:]) == .chat(chatId: nil))
         #expect(NotificationTarget(screen: "listing", params: ["listing_id": "L"]) == .listing(listingId: "l"))
         #expect(NotificationTarget(screen: "listing", params: [:]) == .inbox)
+        #expect(NotificationTarget(screen: "inbox", params: ["invitation_id": "I"]) == .invitation(id: "i"))
+        #expect(NotificationTarget(screen: "chat", params: ["invitation_id": "I", "chat_id": "C"]) == .invitation(id: "i"))
+        #expect(NotificationTarget(screen: "roomies", params: ["invitation_id": "I"]) == .roomies)
         #expect(NotificationTarget(screen: nil, params: [:]) == nil)
     }
 
@@ -116,5 +119,6 @@ struct NotificationTargetTests {
         #expect(NotificationTarget.chat(chatId: "a").destination(for: role) == .screen(.Messages(chatId: "a")))
         #expect(NotificationTarget.chat(chatId: nil).destination(for: role) == .screen(.Chats))
         #expect(NotificationTarget.listing(listingId: "l").destination(for: role) == .screen(.ListingById(id: "l")))
+        #expect(NotificationTarget.invitation(id: "i").destination(for: role) == .screen(.InvitationDetail(id: "i")))
     }
 }

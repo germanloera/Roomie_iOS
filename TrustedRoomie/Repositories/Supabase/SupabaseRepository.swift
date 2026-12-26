@@ -70,6 +70,10 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getUpcomingPayments(propertyId: String) async throws -> [SharedPayment]
     func getIncidents(propertyId: String) async throws -> [Incident]
     func getInvitations(listingId: String) async throws -> [Invitation]
+    func getInvitation(id: String) async throws -> Invitation?
+    func getPendingInvitation(listingId: String, recipientIds: [String]) async throws -> Invitation?
+    func sendInvitation(_ invitation: NewInvitation) async throws
+    func respondInvitation(id: String, accept: Bool) async throws
     func getLeaseHolderCurrentListing(userId: String) async throws -> Listing?
 
     func getUserOccupancy(userId: String) async throws -> HouseOccupant?

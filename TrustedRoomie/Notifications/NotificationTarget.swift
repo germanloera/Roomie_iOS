@@ -16,6 +16,7 @@ nonisolated public enum NotificationTarget: Hashable, Sendable {
     /// Abre la conversación; sin `chatId`, la lista de chats.
     case chat(chatId: String?)
     case listing(listingId: String)
+    case invitation(id: String)
 
     /// Nil si no se indicó pantalla; `.inbox` si no se reconoce o le falta un parámetro.
     public init?(screen: String?, params: [String: String]) {
@@ -24,6 +25,12 @@ nonisolated public enum NotificationTarget: Hashable, Sendable {
         func id(_ key: String) -> String? {
             guard let value = params[key], !value.isEmpty else { return nil }
             return value.lowercased()
+        }
+
+        // Los avisos de invitación llegan como "chat" o "inbox", que es donde los abre Android.
+        if screen == "chat" || screen == "inbox", let invitationId = id("invitation_id") {
+            self = .invitation(id: invitationId)
+            return
         }
 
         switch screen {
@@ -57,6 +64,8 @@ extension NotificationTarget {
             .screen(.Chats)
         case .listing(let listingId):
             .screen(.ListingById(id: listingId))
+        case .invitation(let id):
+            .screen(.InvitationDetail(id: id))
         case .inbox, .payments, .incidents, .planner, .roomies, .profile:
             tab(for: role).map { .tab($0) } ?? .screen(.NotificationRoute)
         }
@@ -70,7 +79,7 @@ extension NotificationTarget {
             case .planner: HomeTabsTenantLeaseholder.planner.id
             case .roomies: HomeTabsTenantLeaseholder.roomies.id
             case .profile: HomeTabsTenantLeaseholder.profile.id
-            case .inbox, .chat, .listing: nil
+            case .inbox, .chat, .listing, .invitation: nil
             }
         case .registered:
             self == .profile ? HomeTabsRegistered.profile.id : HomeTabsRegistered.notifications.id

@@ -11,6 +11,7 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `MessageScreen` de Jetpack Compose (`ui.screen`).
 @MainActor
 public struct MessageScreen: View {
+    @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
     @Environment(\.scenePhase) private var scenePhase
     @State private var vm: MessageViewModel
@@ -29,6 +30,16 @@ public struct MessageScreen: View {
                     location: chat.listingLocation,
                     statusText: chat.isListingAvailable ? "chats.available" : ""
                 )
+            }
+
+            if let invitation = vm.pendingInvitation {
+                BaseSimpleButton(text: "invitation.view", iconName: "outline_mail_24") {
+                    router?.navigate(to: HomeRoute.InvitationDetail(id: invitation.id))
+                }
+            } else if let chat = vm.chat, let listing = vm.invitableListing {
+                BaseSimpleButton(text: "roomies.invite.button", iconName: "outline_mail_24") {
+                    router?.navigate(to: HomeRoute.SendInvite(chat: chat, listing: listing))
+                }
             }
 
             messageList

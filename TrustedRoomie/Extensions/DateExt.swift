@@ -11,11 +11,20 @@ extension String {
     /// Convierte una fecha SQL (`yyyy-MM-dd` o un timestamp que empiece así) a un formato corto, p. ej. "12 jul".
     /// Devuelve el texto original si no se puede interpretar.
     public var shortSQLDate: String {
+        sqlDate(.dateTime.day().month(.abbreviated))
+    }
+
+    /// Como `shortSQLDate`, con el año: "12 jul 2026".
+    public var longSQLDate: String {
+        sqlDate(.dateTime.day().month(.abbreviated).year())
+    }
+
+    private func sqlDate(_ format: Date.FormatStyle) -> String {
         // Se interpreta y se muestra en la misma zona para que un `date` no cambie de día.
         let strategy = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
         guard let date = try? strategy.parse(String(prefix(10))) else { return self }
 
-        var style = Date.FormatStyle.dateTime.day().month(.abbreviated)
+        var style = format
         style.timeZone = .gmt
         return date.formatted(style)
     }

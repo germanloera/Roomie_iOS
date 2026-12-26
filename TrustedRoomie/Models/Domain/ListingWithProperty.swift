@@ -102,6 +102,16 @@ nonisolated public struct ListingWithProperty: Codable, Identifiable, Hashable, 
 }
 
 extension ListingWithProperty{
+
+    var cardItem: ListingCardItem {
+        ListingCardItem(
+            title: name.orEmpty,
+            location: zone.orEmpty,
+            price: price.orZero.currencyText(currency),
+            roommateCount: roomsCount.map(L10n.Listing.bedroomsCount) ?? "",
+            photoUrl: coverPhotoUrl
+        )
+    }
     
     func getMapPlace() -> PlacePin{
         

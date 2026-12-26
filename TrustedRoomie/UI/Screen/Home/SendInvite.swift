@@ -13,149 +13,141 @@ import SwiftUI
 public struct SendInvite: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    @State private var entryDate: String = ""
-    @State private var welcomeMessage: String = ""
+    @State private var vm: SendInviteViewModel
+    @State private var isVisible = false
 
-    public var initial: String
-    public var name: String
-    public var role: String
-    public var listingItem: ListingCardItem
-    public var onBackTap: (() -> Void)?
-    public var onSendInviteTap: (() -> Void)?
-    public var onListingTap: (() -> Void)?
+    private let name: String
+    private let listing: ListingWithProperty
 
-    public init(
-        initial: String = "DF",
-        name: String = "Diego Fernández",
-        role: String = L10n.string("roomies.chip.tenant"),
-        listingItem: ListingCardItem = ListingCardItem(
-            title: L10n.string("sample.listing_title"),
-            location: "Roma Norte, CDMX",
-            price: "$6,500",
-            roommateCount: L10n.string("sample.roommate_count")
-        ),
-        onBackTap: (() -> Void)? = nil,
-        onSendInviteTap: (() -> Void)? = nil,
-        onListingTap: (() -> Void)? = nil
-    ) {
-        self.initial = initial
-        self.name = name
-        self.role = role
-        self.listingItem = listingItem
-        self.onBackTap = onBackTap
-        self.onSendInviteTap = onSendInviteTap
-        self.onListingTap = onListingTap
+    public init(chat: ChatSummary, listing: ListingWithProperty) {
+        name = chat.otherName
+        self.listing = listing
+        _vm = State(initialValue: SendInviteViewModel(chatId: chat.chatId, listingPrice: listing.price))
     }
 
     public var body: some View {
         VStack {
-            VStack(alignment: .leading, spacing: 10) {
-                // Tarjeta de información del inquilino
-                BaseCard {
-                    HStack(alignment: .center, spacing: 8) {
-                        ZStack {
-                            Circle()
-                                .fill(Color.roomie.warn)
-                                .frame(width: 30, height: 30)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    // Tarjeta de información del inquilino
+                    BaseCard {
+                        HStack(alignment: .center, spacing: 8) {
+                            ZStack {
+                                Circle()
+                                    .fill(Color.roomie.warn)
+                                    .frame(width: 30, height: 30)
 
-                            Text(initial)
-                                .font(.dmSans(.semiBold, size: 11.4))
-                                .lineSpacing(17.1 - 11.4)
-                                .foregroundStyle(Color.roomie.messageText)
-                        }
-                        .frame(width: 30, height: 30)
+                                Text(name.initials())
+                                    .font(.dmSans(.semiBold, size: 11.4))
+                                    .lineSpacing(17.1 - 11.4)
+                                    .foregroundStyle(Color.roomie.messageText)
+                            }
+                            .frame(width: 30, height: 30)
 
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(name)
-                                .font(.dmSans(.semiBold, size: 14))
-                                .lineSpacing(20 - 14)
-                                .foregroundStyle(Color.roomie.ink)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(name)
+                                    .font(.dmSans(.semiBold, size: 14))
+                                    .lineSpacing(20 - 14)
+                                    .foregroundStyle(Color.roomie.ink)
 
-                            Text(role)
-                                .font(.dmSans(.regular, size: 12))
-                                .lineSpacing(16 - 12)
-                                .foregroundStyle(Color.roomie.mute)
+                                Text("roomies.chip.tenant")
+                                    .font(.dmSans(.regular, size: 12))
+                                    .lineSpacing(16 - 12)
+                                    .foregroundStyle(Color.roomie.mute)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
 
-                // Tarjeta de la publicación asociada
-                ExploreListingCard(
-                    item: listingItem,
-                    hideAvailability: true
-                ) {
-                    if let onListingTap {
-                        onListingTap()
-                    } else {
-                       // router?.navigate(to: HomeRoute.ListingDetails(title: listingItem.title))
-
+                    // Tarjeta de la publicación asociada
+                    ExploreListingCard(item: listing.cardItem, hideAvailability: true) {
+                        router?.navigate(to: HomeRoute.ListingDetails(id: listing.id.orEmpty, listing: listing))
                     }
-                }
 
-                // Tarjeta de aviso aclaratorio
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(
-                        "roomies.invite.notice"
+                    // Acuerdos
+                    DatePicker(
+                        "roomies.invite.entry_date",
+                        selection: $vm.moveInDate,
+                        in: Calendar.current.startOfDay(for: .now)...,
+                        displayedComponents: .date
                     )
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
-                    .foregroundStyle(Color.roomie.ink.opacity(0.7))
-                }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.roomie.sand)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .font(.dmSans(.semiBold, size: 12))
+                    .foregroundStyle(Color.roomie.mute)
+                    .tint(Color.roomie.pine)
 
-                // Campo fecha de entrada
-                InputWithLabel(
-                    label: "roomies.invite.entry_date",
-                    text: $entryDate
-                )
+                    InputWithLabel(label: "invitation.monthly_price", text: $vm.monthlyPrice, format: .currency())
+                    InputWithLabel(label: "invitation.deposit", text: $vm.deposit, format: .currency())
+                    InputWithLabel(
+                        label: "invitation.minimum_stay",
+                        text: $vm.minimumStayMonths,
+                        format: .number(allowDecimals: false)
+                    )
+                    InputWithLabel(
+                        label: "invitation.payment_day",
+                        text: $vm.paymentDueDay,
+                        format: .number(allowDecimals: false)
+                    )
 
-                // Campo mensaje de bienvenida
-                InputWithLabel(
-                    label: "roomies.invite.welcome_message",
-                    lines: 5,
-                    text: $welcomeMessage
-                )
+                    // Campo mensaje de bienvenida
+                    InputWithLabel(
+                        label: "roomies.invite.welcome_message",
+                        lines: 5,
+                        text: $vm.welcomeMessage
+                    )
 
-                // Mensaje informativo con escudo
-                HStack(alignment: .top, spacing: 8) {
-                    Image("shield_check")
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 16, height: 16)
+                    // Mensaje informativo con escudo
+                    HStack(alignment: .top, spacing: 8) {
+                        Image("shield_check")
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 16, height: 16)
+                            .foregroundStyle(Color.roomie.pine)
+                            .padding(1)
+
+                        Text(
+                            "roomies.invite.disclaimer"
+                        )
+                        .font(.dmSans(.regular, size: 12))
+                        .lineSpacing(16 - 12)
                         .foregroundStyle(Color.roomie.pine)
-                        .padding(1)
-
-                    Text(
-                        "roomies.invite.disclaimer"
-                    )
-                    .font(.dmSans(.regular, size: 12))
-                    .lineSpacing(16 - 12)
-                    .foregroundStyle(Color.roomie.pine)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.roomie.inviteNoticeBackground)
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .stroke(Color.roomie.cardGlass, lineWidth: 1)
+                    )
                 }
-                .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.roomie.inviteNoticeBackground)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .stroke(Color.roomie.cardGlass, lineWidth: 1)
-                )
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
 
-            SendInviteBottomBar(onSendTap: onSendInviteTap)
+            SendInviteBottomBar(onSendTap: send)
+                .formSubmitState(isEnabled: vm.canSend, isSubmitting: vm.isSending)
+        }
+        .errorAlert($vm.errorMessage)
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
+    }
+
+    private func send() {
+        Task {
+            // Si el usuario ya salió mientras se enviaba, no se cierra otra pantalla por error.
+            if await vm.send(), isVisible { router?.back() }
         }
     }
 }
 
 #Preview {
-    SendInvite()
-        .environment(NavigationRouter())
+    SendInvite(
+        chat: ChatSummary(chatId: "c", otherUserId: "u", otherName: "Diego Fernández", unreadCount: 0),
+        listing: ListingWithProperty(id: "l", name: "Cuarto luminoso", zone: "Roma Norte", price: 6500)
+    )
+    .environment(NavigationRouter())
 }
