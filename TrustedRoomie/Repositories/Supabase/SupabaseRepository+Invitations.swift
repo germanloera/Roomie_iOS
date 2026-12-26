@@ -21,7 +21,7 @@ nonisolated public enum InvitationError: String, LocalizedError, CaseIterable {
 
 public extension SupabaseRepository {
     private static var invitationColumns: String {
-        "*, users!recipient_user_id(name, nickname), titular:users!titular_user_id(name, nickname)"
+        "*, users:user_profiles!recipient_user_id(name, nickname), titular:user_profiles!titular_user_id(name, nickname)"
     }
 
     /// Invitación con sus dos usuarios, o nil si no existe o no es del usuario actual.

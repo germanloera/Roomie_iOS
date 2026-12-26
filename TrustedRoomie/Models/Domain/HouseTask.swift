@@ -17,7 +17,7 @@ nonisolated public struct HouseTask: Codable, Identifiable, Hashable, Sendable {
     public var doneAt: String?
     public var createdAt: String
     public var updatedAt: String
-    /// Usuario asignado, embebido con `users!assigned_to_user_id(name, nickname)`. Solo trae los campos solicitados.
+    /// Usuario asignado, embebido con `users:user_profiles!assigned_to_user_id(name, nickname)`. Solo trae los campos solicitados.
     public var users: User?
 
     enum CodingKeys: String, CodingKey {

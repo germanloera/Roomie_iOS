@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// Datos del usuario embebidos en las consultas de ocupantes: `users!user_id(name, nickname)`.
+/// Datos del usuario embebidos en las consultas de ocupantes: `users:user_profiles!user_id(name, nickname)`.
 nonisolated public struct OccupantUser: Codable, Hashable, Sendable {
     public var name: String
     public var nickname: String?

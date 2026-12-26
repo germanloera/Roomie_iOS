@@ -40,6 +40,7 @@
 				Info/fix_guest_listing_photos.sql,
 				Info/fix_guest_listings_view.sql,
 				Info/fix_house_occupants_policies.sql,
+				Info/fix_privacy_policies.sql,
 				Info/schema.sql,
 				Info/seed_01_tenants.sql,
 				Info/seed_02_data.sql,

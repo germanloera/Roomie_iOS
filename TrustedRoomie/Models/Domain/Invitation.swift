@@ -23,7 +23,7 @@ nonisolated public struct Invitation: Codable, Identifiable, Hashable, Sendable 
     public var respondedAt: String?
     public var createdAt: String
     public var updatedAt: String
-    /// Usuario invitado, embebido con `users!recipient_user_id(name, nickname)`. Solo trae los campos solicitados.
+    /// Usuario invitado, embebido con `users:user_profiles!recipient_user_id(name, nickname)`. Solo trae los campos solicitados.
     public var users: User?
     /// Titular que invita. Solo presente cuando la consulta lo embebe.
     public var titular: User?
