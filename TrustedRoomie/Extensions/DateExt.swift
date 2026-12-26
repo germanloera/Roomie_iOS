@@ -30,6 +30,13 @@ extension String {
     }
 }
 
+nonisolated extension Date {
+    /// `yyyy-MM-dd` del día en la zona horaria del usuario, no en GMT.
+    public var sqlDay: String {
+        formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+    }
+}
+
 nonisolated extension String {
     /// Interpreta un `timestamptz` de Postgres, con o sin fracciones de segundo.
     var serverDate: Date? {

@@ -81,11 +81,11 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getPropertySummary(id: String) async throws -> PropertySummary
     func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant]
     func getPastOccupants(propertyId: String) async throws -> [HouseOccupant]
-    func getPendingExitRequest(propertyId: String, tenantUserId: String) async throws -> ExitRequest?
-    func createExitRequest(_ request: NewExitRequest) async throws
-    func markOccupantExitProposed(occupantId: String) async throws
+    func getOpenExitRequests(propertyId: String) async throws -> [ExitRequest]
+    func requestExit(occupantId: String, reason: String, exitDate: String?) async throws
+    func respondExit(id: String, accept: Bool, exitDate: String?) async throws
+    func completeExit(id: String) async throws
     func getReviewsWritten(propertyId: String, authorUserId: String) async throws -> [Review]
-    func getAverageStars(userId: String) async throws -> Double?
     func createReview(_ review: NewReview) async throws
 }
 

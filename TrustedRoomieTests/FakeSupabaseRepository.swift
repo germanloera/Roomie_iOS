@@ -201,6 +201,33 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         if let invitationError { throw invitationError }
     }
 
+    // MARK: - Salidas
+
+    var exitRequests: [ExitRequest] = []
+    var exitError: (any Error)?
+    /// Cambia los datos cuando el servidor guarda, aunque después se pierda la respuesta.
+    var onExitSaved: (() -> Void)?
+
+    private func exit(_ call: String) throws {
+        try write(call)
+        onExitSaved?()
+        if let exitError { throw exitError }
+    }
+
+    func getOpenExitRequests(propertyId: String) async throws -> [ExitRequest] { exitRequests }
+    func requestExit(occupantId: String, reason: String, exitDate: String?) async throws {
+        try exit("request \(occupantId) \(reason) \(exitDate ?? "null")")
+    }
+    func respondExit(id: String, accept: Bool, exitDate: String?) async throws {
+        try exit("respond \(id) \(accept) \(exitDate ?? "null")")
+    }
+    func completeExit(id: String) async throws { try exit("complete \(id)") }
+
+    func getPropertySummary(id: String) async throws -> PropertySummary { try answer("property \(id)", nil) }
+    func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant] { [] }
+    func getPastOccupants(propertyId: String) async throws -> [HouseOccupant] { [] }
+    func getReviewsWritten(propertyId: String, authorUserId: String) async throws -> [Review] { [] }
+
     // MARK: - Sin uso en estas pruebas
 
     func hasActiveAuthenticatedSession() async -> Bool { false }
@@ -212,13 +239,5 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review] { throw Failure() }
     func startListingChat(listingId: String) async throws -> String { throw Failure() }
     func sendMessage(id: String, chatId: String, senderId: String, text: String) async throws -> ChatMessage { throw Failure() }
-    func getPropertySummary(id: String) async throws -> PropertySummary { throw Failure() }
-    func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant] { throw Failure() }
-    func getPastOccupants(propertyId: String) async throws -> [HouseOccupant] { throw Failure() }
-    func getPendingExitRequest(propertyId: String, tenantUserId: String) async throws -> ExitRequest? { throw Failure() }
-    func createExitRequest(_ request: NewExitRequest) async throws { throw Failure() }
-    func markOccupantExitProposed(occupantId: String) async throws { throw Failure() }
-    func getReviewsWritten(propertyId: String, authorUserId: String) async throws -> [Review] { throw Failure() }
-    func getAverageStars(userId: String) async throws -> Double? { throw Failure() }
     func createReview(_ review: NewReview) async throws { throw Failure() }
 }

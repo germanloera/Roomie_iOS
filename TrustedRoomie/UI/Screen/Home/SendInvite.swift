@@ -66,15 +66,7 @@ public struct SendInvite: View {
                     }
 
                     // Acuerdos
-                    DatePicker(
-                        "roomies.invite.entry_date",
-                        selection: $vm.moveInDate,
-                        in: Calendar.current.startOfDay(for: .now)...,
-                        displayedComponents: .date
-                    )
-                    .font(.dmSans(.semiBold, size: 12))
-                    .foregroundStyle(Color.roomie.mute)
-                    .tint(Color.roomie.pine)
+                    FutureDatePicker(label: "roomies.invite.entry_date", date: $vm.moveInDate)
 
                     InputWithLabel(label: "invitation.monthly_price", text: $vm.monthlyPrice, format: .currency())
                     InputWithLabel(label: "invitation.deposit", text: $vm.deposit, format: .currency())

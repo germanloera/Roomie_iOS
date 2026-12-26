@@ -47,8 +47,7 @@ public final class SendInviteViewModel {
               message.unicodeScalars.count <= 1000 else { return nil }
         return NewInvitation(
             chatId: chatId,
-            // El día que eligió el usuario en su zona horaria, no en GMT.
-            moveInDate: moveInDate.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()),
+            moveInDate: moveInDate.sqlDay,
             welcomeMessage: message,
             monthlyPrice: price,
             deposit: deposit,

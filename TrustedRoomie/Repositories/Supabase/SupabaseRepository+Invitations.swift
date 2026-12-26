@@ -54,7 +54,7 @@ public extension SupabaseRepository {
 
     func sendInvitation(_ invitation: NewInvitation) async throws {
         let client = await provider.awaitClient()
-        try await Self.translatingInvitationErrors {
+        try await Self.translatingErrors(to: InvitationError.self) {
             try await client.rpc("send_invitation", params: invitation).execute()
         }
     }
@@ -66,18 +66,22 @@ public extension SupabaseRepository {
             let p_accept: Bool
         }
         let client = await provider.awaitClient()
-        try await Self.translatingInvitationErrors {
+        try await Self.translatingErrors(to: InvitationError.self) {
             try await client
                 .rpc("respond_invitation", params: Params(p_invitation_id: id.lowercased(), p_accept: accept))
                 .execute()
         }
     }
 
-    private static func translatingInvitationErrors<T>(_ operation: () async throws -> T) async throws {
+    /// Convierte el texto que envía una función del servidor en su error de la app.
+    internal static func translatingErrors<E: Error & RawRepresentable<String>, T>(
+        to type: E.Type,
+        _ operation: () async throws -> T
+    ) async throws {
         do {
             _ = try await operation()
         } catch let error as PostgrestError {
-            throw InvitationError(rawValue: error.message) ?? error
+            throw E(rawValue: error.message) ?? error
         }
     }
 }

@@ -6010,19 +6010,444 @@
         }
       }
     },
-    "roomies.error.occupancy_not_updated" : {
+    "roomies.exit.accept" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The request was saved, but the tenant status could not be updated. Try again."
+            "value" : "Accept"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La solicitud se registró, pero no se pudo actualizar el estado del inquilino. Intenta de nuevo."
+            "value" : "Aceptar"
+          }
+        }
+      }
+    },
+    "roomies.exit.agreed_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move-out agreed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salida acordada"
+          }
+        }
+      }
+    },
+    "roomies.exit.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar solicitud"
+          }
+        }
+      }
+    },
+    "roomies.exit.complete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm move-out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar salida"
+          }
+        }
+      }
+    },
+    "roomies.exit.complete_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will no longer be part of the home and will leave its group chats. This can't be undone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarás de ser parte de la casa y saldrás de sus chats grupales. No se puede deshacer."
+          }
+        }
+      }
+    },
+    "roomies.exit.complete_message_titular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tenant will no longer be part of the home and will leave its group chats. This can't be undone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inquilino dejará de ser parte de la casa y saldrá de sus chats grupales. No se puede deshacer."
+          }
+        }
+      }
+    },
+    "roomies.exit.complete_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm the move-out?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Confirmar la salida?"
+          }
+        }
+      }
+    },
+    "roomies.exit.date %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move-out date: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de salida: %@"
+          }
+        }
+      }
+    },
+    "roomies.exit.date_label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move-out date"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de salida"
+          }
+        }
+      }
+    },
+    "roomies.exit.received_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move-out request received"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitud de salida recibida"
+          }
+        }
+      }
+    },
+    "roomies.exit.reject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar"
+          }
+        }
+      }
+    },
+    "roomies.exit.status_agreed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From that date on, either of you can confirm the move-out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde esa fecha, cualquiera de los dos podrá confirmar la salida."
+          }
+        }
+      }
+    },
+    "roomies.exit.status_no_date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The move-out date is missing. Decline the request so the host can send it again with a date."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta la fecha de salida. Rechaza la solicitud para que el titular la envíe de nuevo con una fecha."
+          }
+        }
+      }
+    },
+    "roomies.exit.status_ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The move-out can now be confirmed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya se puede confirmar la salida."
+          }
+        }
+      }
+    },
+    "roomies.exit.status_tenant_answers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The host proposes this date. You can accept or decline it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El titular propone esta fecha. Puedes aceptarla o rechazarla."
+          }
+        }
+      }
+    },
+    "roomies.exit.status_titular_answers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept and set the move-out date, or decline the request."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acepta y define la fecha de salida, o rechaza la solicitud."
+          }
+        }
+      }
+    },
+    "roomies.exit.status_waiting_tenant" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the tenant to accept the date."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando que el inquilino acepte la fecha."
+          }
+        }
+      }
+    },
+    "roomies.exit_error.exit_not_agreed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This move-out isn't agreed or was already confirmed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta salida no está acordada o ya se confirmó."
+          }
+        }
+      }
+    },
+    "roomies.exit_error.exit_not_pending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This request is no longer pending."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta solicitud ya no está pendiente."
+          }
+        }
+      }
+    },
+    "roomies.exit_error.exit_pending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is already an open move-out request for this person."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya hay una solicitud de salida abierta para esta persona."
+          }
+        }
+      }
+    },
+    "roomies.exit_error.exit_too_early" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agreed move-out date hasn't arrived yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no llega la fecha de salida acordada."
+          }
+        }
+      }
+    },
+    "roomies.exit_error.generic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the change. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el cambio. Intenta de nuevo."
+          }
+        }
+      }
+    },
+    "roomies.exit_error.invalid_date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The move-out date isn't valid. It must be today or later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fecha de salida no es válida. Debe ser de hoy en adelante."
+          }
+        }
+      }
+    },
+    "roomies.exit_error.invalid_reason" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the reason: it is required and can have up to 1000 characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el motivo: es obligatorio y admite hasta 1000 caracteres."
+          }
+        }
+      }
+    },
+    "roomies.exit_error.not_allowed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't make this change to the move-out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puedes hacer este cambio en la salida."
+          }
+        }
+      }
+    },
+    "roomies.exit_error.not_authenticated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session ended. Sign in again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sesión terminó. Vuelve a iniciar sesión."
           }
         }
       }
@@ -6346,13 +6771,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The other party must accept before ending the tenancy."
+            "value" : "Once the other party accepts, either of you can confirm the move-out from the agreed date."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La otra parte tendrá que aceptar antes de finalizar la relación."
+            "value" : "Cuando la otra parte acepte, cualquiera de los dos podrá confirmar la salida desde la fecha acordada."
           }
         }
       }
@@ -6380,13 +6805,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This action requires a final confirmation."
+            "value" : "The move-out is final only once it is confirmed."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta acción requiere una confirmación final."
+            "value" : "La salida termina solo cuando se confirma."
           }
         }
       }
@@ -6459,19 +6884,36 @@
         }
       }
     },
+    "roomies.leave_request.titular_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propose move-out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proponer salida"
+          }
+        }
+      }
+    },
     "roomies.leave_request.titular_notice" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The tenant will be notified. They must accept before ending the tenancy."
+            "value" : "Propose the move-out date. The tenant must accept it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se notificará al inquilino. Tendrá que aceptar antes de finalizar la relación."
+            "value" : "Propón la fecha de salida. El inquilino tendrá que aceptarla."
           }
         }
       }
@@ -6499,13 +6941,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for the host to set the date and confirm."
+            "value" : "Waiting for the host to set the date and accept."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esperando que el titular defina la fecha y confirme."
+            "value" : "Esperando que el titular defina la fecha y acepte."
           }
         }
       }

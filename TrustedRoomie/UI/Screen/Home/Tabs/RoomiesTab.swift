@@ -34,10 +34,8 @@ public struct RoomiesTab: View {
             // Contenido scrolleable
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
-                    if vm.pendingExitRequest != nil {
-                        LeavingRequestNotification(
-                            chipText: vm.averageStars.map { LocalizedText(verbatim: L10n.Roomies.average($0)) } ?? ""
-                        )
+                    ForEach(vm.exitRequests) { request in
+                        exitCard(request, vm: vm)
                     }
 
                     if !vm.members.isEmpty {
@@ -79,8 +77,8 @@ public struct RoomiesTab: View {
         }
         .errorAlert($vm.errorMessage)
         .onAppear {
-            // El view model vive más que la tab: al publicar un lugar, la ocupación se crea después de su carga.
-            guard vm.occupancy == nil, !vm.isLoading else { return }
+            // El view model vive más que la tab: mientras tanto se pudo publicar un lugar, salir de la casa o mudarse.
+            guard !vm.isLoading else { return }
             Task { await vm.refresh() }
         }
     }
@@ -95,7 +93,9 @@ public struct RoomiesTab: View {
     private func memberRow(_ member: HouseOccupant, vm: RoomiesViewModel) -> some View {
         let openLeave = {
             vm.selectRoomie(member)
-            router?.navigate(to: HomeRoute.LeaveRequest())
+            router?.navigate(to: vm.isTitular
+                ? HomeRoute.LeaveRequest(title: L10n.string("roomies.leave_request.titular_title"))
+                : HomeRoute.LeaveRequest())
         }
         let canRequestOwnExit = vm.canRequestOwnExit(member)
 
@@ -107,6 +107,18 @@ public struct RoomiesTab: View {
             onChipTap: canRequestOwnExit ? openLeave : nil,
             onTap: vm.canProposeExit(member) ? openLeave : nil
         )
+    }
+
+    private func exitCard(_ request: ExitRequest, vm: RoomiesViewModel) -> some View {
+        LeavingRequestNotification(
+            request: request,
+            name: vm.isTitular ? vm.members.first { $0.userId == request.tenantUserId }?.displayName : nil,
+            actions: vm.exitActions(for: request),
+            isTitular: vm.isTitular,
+            isSubmitting: vm.isSubmitting
+        ) { action, date in
+            Task { await vm.perform(action, on: request, date: date) }
+        }
     }
 
     private func memberChip(_ member: HouseOccupant, canRequestOwnExit: Bool) -> String {

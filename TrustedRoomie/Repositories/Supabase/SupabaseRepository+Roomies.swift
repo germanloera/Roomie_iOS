@@ -8,18 +8,33 @@ import Supabase
 
 /// Errores propios de las escrituras de Roomies.
 nonisolated public enum RoomiesError: LocalizedError {
-    /// El UPDATE no afectó ninguna fila (por ejemplo, bloqueado por RLS).
-    case occupancyNotUpdated
     /// El usuario ya reseñó a este inquilino en la propiedad.
     case alreadyReviewed
 
     public var errorDescription: String? {
         switch self {
-        case .occupancyNotUpdated:
-            return String(localized: "roomies.error.occupancy_not_updated")
         case .alreadyReviewed:
             return String(localized: "roomies.error.already_reviewed")
         }
+    }
+}
+
+/// Motivos por los que el servidor rechaza un paso de la salida. El `rawValue` es el texto que envían
+/// `request_exit`, `respond_exit` y `complete_exit`.
+nonisolated public enum ExitError: String, LocalizedError, CaseIterable {
+    case notAuthenticated = "not_authenticated"
+    case notAllowed = "not_allowed"
+    case invalidReason = "invalid_reason"
+    case invalidDate = "invalid_date"
+    case pending = "exit_pending"
+    case notPending = "exit_not_pending"
+    case notAgreed = "exit_not_agreed"
+    case tooEarly = "exit_too_early"
+    /// Cualquier otro fallo, como la red. No lo envía el servidor.
+    case generic
+
+    public var errorDescription: String? {
+        L10n.string("roomies.exit_error.\(rawValue)")
     }
 }
 
@@ -92,49 +107,49 @@ public extension SupabaseRepository {
             .value
     }
 
-    /// Solicitud pendiente más reciente del inquilino en la propiedad, o nil.
-    func getPendingExitRequest(propertyId: String, tenantUserId: String) async throws -> ExitRequest? {
+    /// Salidas sin finalizar: pendientes, o acordadas que aún no se confirman.
+    /// El servidor limita las filas: el titular ve las de su casa y el inquilino solo la suya.
+    func getOpenExitRequests(propertyId: String) async throws -> [ExitRequest] {
         let client = await provider.awaitClient()
-        let requests: [ExitRequest] = try await client
+        return try await client
             .from("exit_requests")
             .select()
             .eq("property_id", value: propertyId)
-            .eq("tenant_user_id", value: tenantUserId)
-            .eq("status", value: ExitRequestStatusEnum.pendiente.rawValue)
+            .in("status", values: [ExitRequestStatusEnum.pendiente.rawValue, ExitRequestStatusEnum.acordada.rawValue])
+            .is("confirmed_at", value: nil)
             .order("created_at", ascending: false)
-            .limit(1)
             .execute()
             .value
-        return requests.first
     }
 
-    func createExitRequest(_ request: NewExitRequest) async throws {
-        let client = await provider.awaitClient()
-        try await client.from("exit_requests").insert(request).execute()
+    /// `exitDate` (`yyyy-MM-dd`) solo la envía el titular.
+    func requestExit(occupantId: String, reason: String, exitDate: String?) async throws {
+        try await callExit("request_exit", [
+            "p_occupant_id": .string(occupantId),
+            "p_reason": .string(reason),
+            "p_exit_date": exitDate.map(AnyJSON.string) ?? .null
+        ])
     }
 
-    /// Pasa la ocupación de `activo` a `salida_propuesta`. Un UPDATE bloqueado por RLS afecta cero filas
-    /// sin error, así que se comprueba la fila devuelta. Si ya estaba en `salida_propuesta`, es éxito.
-    func markOccupantExitProposed(occupantId: String) async throws {
-        let client = await provider.awaitClient()
-        let updated: [HouseOccupant] = try await client
-            .from("house_occupants")
-            .update(["status": OccupantStatusEnum.salidaPropuesta.rawValue])
-            .eq("id", value: occupantId)
-            .eq("status", value: OccupantStatusEnum.activo.rawValue)
-            .select()
-            .execute()
-            .value
-        guard updated.isEmpty else { return }
+    /// Acepta, rechaza o cancela. `exitDate` solo la envía el titular al aceptar.
+    func respondExit(id: String, accept: Bool, exitDate: String?) async throws {
+        try await callExit("respond_exit", [
+            "p_request_id": .string(id),
+            "p_accept": .bool(accept),
+            "p_exit_date": exitDate.map(AnyJSON.string) ?? .null
+        ])
+    }
 
-        let current: [HouseOccupant] = try await client
-            .from("house_occupants")
-            .select()
-            .eq("id", value: occupantId)
-            .execute()
-            .value
-        guard current.first?.status == .salidaPropuesta else {
-            throw RoomiesError.occupancyNotUpdated
+    /// El servidor termina la ocupación, cambia el rol y saca a la persona de los chats grupales de la casa.
+    func completeExit(id: String) async throws {
+        try await callExit("complete_exit", ["p_request_id": .string(id)])
+    }
+
+    /// Los parámetros no tienen valor por defecto en el servidor: un null también debe enviarse.
+    private func callExit(_ function: String, _ params: [String: AnyJSON]) async throws {
+        let client = await provider.awaitClient()
+        try await Self.translatingErrors(to: ExitError.self) {
+            try await client.rpc(function, params: params).execute()
         }
     }
 
@@ -148,21 +163,6 @@ public extension SupabaseRepository {
             .eq("author_user_id", value: authorUserId)
             .execute()
             .value
-    }
-
-    /// Promedio de estrellas recibidas por el usuario, o nil si no tiene reseñas.
-    func getAverageStars(userId: String) async throws -> Double? {
-        struct StarsRow: Decodable { let stars: Int }
-
-        let client = await provider.awaitClient()
-        let rows: [StarsRow] = try await client
-            .from("reviews")
-            .select("stars")
-            .eq("target_user_id", value: userId)
-            .execute()
-            .value
-        guard !rows.isEmpty else { return nil }
-        return Double(rows.reduce(0) { $0 + $1.stars }) / Double(rows.count)
     }
 
     func createReview(_ review: NewReview) async throws {

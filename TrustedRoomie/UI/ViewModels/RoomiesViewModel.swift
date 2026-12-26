@@ -6,6 +6,11 @@
 import Foundation
 import Observation
 
+/// Lo que el usuario puede hacer con una solicitud de salida.
+public enum ExitAction: Hashable, Sendable {
+    case accept, reject, cancel, complete
+}
+
 /// Estado de la tab Roomies, compartido con las pantallas de solicitar salida y dejar reseña.
 @Observable
 @MainActor
@@ -17,8 +22,8 @@ public final class RoomiesViewModel {
     public private(set) var property: PropertySummary?
     public private(set) var members: [HouseOccupant] = []
     public private(set) var history: [HouseOccupant] = []
-    public private(set) var pendingExitRequest: ExitRequest?
-    public private(set) var averageStars: Double?
+    /// Salidas sin finalizar: el titular ve las de su casa; el inquilino, la suya.
+    public private(set) var exitRequests: [ExitRequest] = []
     public private(set) var writtenReviews: [Review] = []
     public private(set) var isLoading = false
     /// Indica si ya se consultó la ocupación del usuario actual sin error.
@@ -30,6 +35,8 @@ public final class RoomiesViewModel {
     public private(set) var selectedRoomie: HouseOccupant?
     public var leaveReason: LeaveReason?
     public var leaveComment = ""
+    /// Solo la envía el titular, que es quien define la fecha.
+    public var leaveDate = Date.now
     public var reviewStars = 0
     public var reviewComment = ""
     public private(set) var isSubmitting = false
@@ -39,6 +46,7 @@ public final class RoomiesViewModel {
 
     private let repository: any SupabaseRepositoryProtocol
     private let authRepository: any AuthRepository
+    private let sessionManager: UserSessionManager
     @ObservationIgnored private let sessionTaskHolder = TaskHolder()
     @ObservationIgnored private var userId: String?
     /// Identifica la carga vigente; las respuestas de cargas anteriores se descartan.
@@ -46,10 +54,12 @@ public final class RoomiesViewModel {
 
     public init(
         supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
-        authRepository: any AuthRepository = AuthRepositoryImpl.shared
+        authRepository: any AuthRepository = AuthRepositoryImpl.shared,
+        sessionManager: UserSessionManager? = nil
     ) {
         self.repository = supabaseRepository
         self.authRepository = authRepository
+        self.sessionManager = sessionManager ?? .shared
         startObservingSession()
     }
 
@@ -98,8 +108,7 @@ public final class RoomiesViewModel {
         property = nil
         members = []
         history = []
-        pendingExitRequest = nil
-        averageStars = nil
+        exitRequests = []
         writtenReviews = []
     }
 }
@@ -140,19 +149,29 @@ extension RoomiesViewModel {
             async let history: Void = load("getPastOccupants", revision) {
                 try await repository.getPastOccupants(propertyId: propertyId)
             } apply: { self.history = $0 }
-            async let pending: Void = load("getPendingExitRequest", revision) {
-                try await repository.getPendingExitRequest(propertyId: propertyId, tenantUserId: userId)
-            } apply: { self.pendingExitRequest = $0 }
-            async let average: Void = load("getAverageStars", revision) {
-                try await repository.getAverageStars(userId: userId)
-            } apply: { self.averageStars = $0 }
+            async let exits: Void = load("getOpenExitRequests", revision) {
+                try await repository.getOpenExitRequests(propertyId: propertyId)
+            } apply: { self.exitRequests = $0 }
             async let reviews: Void = load("getReviewsWritten", revision) {
                 try await repository.getReviewsWritten(propertyId: propertyId, authorUserId: userId)
             } apply: { self.writtenReviews = $0 }
-            _ = await (property, members, history, pending, average, reviews)
+            _ = await (property, members, history, exits, reviews)
+        } else {
+            await refreshRoleIfMovedOut()
         }
 
         if revision == loadRevision { isLoading = false }
+    }
+
+    /// Al finalizar una salida el servidor cambia el rol, quizá porque la confirmó el titular desde su teléfono.
+    /// Aquí se vuelve a leer para que desaparezcan las pestañas de la casa.
+    private func refreshRoleIfMovedOut() async {
+        guard sessionManager.userRole == .tenant else { return }
+        do {
+            _ = try await authRepository.refreshSessionUser()
+        } catch {
+            e("RoomiesViewModel -> refreshRoleIfMovedOut", error: error)
+        }
     }
 
     /// Carga una sección. Si falla, conserva lo que hubiera y no afecta a las demás.
@@ -188,17 +207,36 @@ extension RoomiesViewModel {
         occupant.userId.lowercased() == userId
     }
 
-    /// Fila propia de un inquilino activo que aún no ha solicitado su salida.
+    /// Fila propia de un inquilino sin otra salida abierta.
     public func canRequestOwnExit(_ occupant: HouseOccupant) -> Bool {
-        isCurrentUser(occupant)
-            && occupant.role != .leaseholder
-            && occupant.status == .activo
-            && pendingExitRequest == nil
+        isCurrentUser(occupant) && canStartExit(occupant)
     }
 
-    /// El titular puede iniciar la salida de cualquier inquilino activo.
+    /// El titular puede iniciar la salida de cualquier inquilino sin otra salida abierta.
     public func canProposeExit(_ occupant: HouseOccupant) -> Bool {
-        isTitular && !isCurrentUser(occupant) && occupant.role != .leaseholder && occupant.status == .activo
+        isTitular && !isCurrentUser(occupant) && canStartExit(occupant)
+    }
+
+    /// No depende del estado de la ocupación: pudo quedar en `salida_propuesta` sin solicitud.
+    private func canStartExit(_ occupant: HouseOccupant) -> Bool {
+        occupant.role != .leaseholder && !exitRequests.contains { $0.tenantUserId == occupant.userId }
+    }
+
+    /// Las mismas reglas que `respond_exit` y `complete_exit`. `today` es `yyyy-MM-dd`.
+    public func exitActions(for request: ExitRequest, today: String = Date.now.sqlDay) -> [ExitAction] {
+        guard isTitular || request.tenantUserId.lowercased() == userId else { return [] }
+        switch request.status {
+        case .pendiente:
+            if (request.initiatedBy == .titular) == isTitular { return [.cancel] }
+            // Una versión anterior dejaba al titular iniciar sin fecha: así no se puede aceptar.
+            if !isTitular && request.proposedDate == nil { return [.reject] }
+            return [.accept, .reject]
+        case .acordada:
+            guard request.confirmedAt == nil, let date = request.proposedDate, date <= today else { return [] }
+            return [.complete]
+        case .cancelada:
+            return []
+        }
     }
 
     public func hasReviewed(_ occupant: HouseOccupant) -> Bool {
@@ -219,6 +257,7 @@ extension RoomiesViewModel {
         selectedRoomie = occupant
         leaveReason = nil
         leaveComment = ""
+        leaveDate = .now
         reviewStars = 0
         reviewComment = ""
         formErrorMessage = nil
@@ -236,25 +275,47 @@ extension RoomiesViewModel {
         reviewComment.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Crea la solicitud de salida y actualiza la ocupación. Devuelve `true` solo si ambas quedaron guardadas.
+    /// Pide la salida. Devuelve `true` solo si quedó guardada.
     public func submitLeave() async -> Bool {
         guard canSubmitLeave, let roomie = selectedRoomie, let reason = leaveReason else { return false }
-        let request = NewExitRequest(
-            propertyId: roomie.propertyId,
-            tenantUserId: roomie.userId,
-            initiatedBy: isTitular ? .titular : .inquilino,
-            reason: reason.text(comment: leaveComment)
-        )
+        let reasonText = reason.text(comment: leaveComment)
+        let date = isTitular ? leaveDate.sqlDay : nil
         return await submit("submitLeave") { [repository] in
-            // Si un intento anterior creó la solicitud pero falló la ocupación, no se duplica.
-            let pending = try await repository.getPendingExitRequest(
-                propertyId: roomie.propertyId,
-                tenantUserId: roomie.userId
-            )
-            if pending == nil {
-                try await repository.createExitRequest(request)
+            try await Self.exitCall {
+                try await repository.requestExit(occupantId: roomie.id, reason: reasonText, exitDate: date)
             }
-            try await repository.markOccupantExitProposed(occupantId: roomie.id)
+        }
+    }
+
+    /// Responde, cancela o finaliza una salida. `date` solo se usa cuando acepta el titular.
+    public func perform(_ action: ExitAction, on request: ExitRequest, date: Date = .now) async {
+        guard !isSubmitting, exitActions(for: request).contains(action) else { return }
+        let exitDate = action == .accept && isTitular ? date.sqlDay : nil
+        let saved = await submit("perform \(action)") { [repository] in
+            try await Self.exitCall {
+                switch action {
+                case .accept, .reject, .cancel:
+                    try await repository.respondExit(id: request.id, accept: action == .accept, exitDate: exitDate)
+                case .complete:
+                    try await repository.completeExit(id: request.id)
+                }
+            }
+        }
+        guard !saved else { return }
+        // Aquí no hay formulario: el error se muestra en la tab.
+        errorMessage = formErrorMessage
+        formErrorMessage = nil
+    }
+
+    /// Los errores que no son del servidor de salidas, como la red, llevan un texto general.
+    private static func exitCall(_ operation: () async throws -> Void) async throws {
+        do {
+            try await operation()
+        } catch let error as ExitError {
+            throw error
+        } catch {
+            e("RoomiesViewModel -> exitCall", error: error)
+            throw ExitError.generic
         }
     }
 
@@ -279,7 +340,7 @@ extension RoomiesViewModel {
     }
 
     /// Bloquea el envío mientras guarda y refresca la tab al terminar, también si falló:
-    /// la solicitud pudo quedar creada aunque la ocupación no se actualizara.
+    /// el cambio pudo guardarse aunque se perdiera la respuesta.
     private func submit(_ name: String, operation: () async throws -> Void) async -> Bool {
         isSubmitting = true
         formErrorMessage = nil

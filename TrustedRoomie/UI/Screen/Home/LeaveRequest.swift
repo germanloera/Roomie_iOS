@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Pantalla para que un inquilino solicite su salida del departamento.
+/// Pantalla para que un inquilino solicite su salida, o el titular proponga la de un inquilino con una fecha.
 /// Equivalente en SwiftUI al composable `LeaveRequest` de Jetpack Compose (`ui.screen.home`).
 @MainActor
 public struct LeaveRequest: View {
@@ -105,6 +105,10 @@ public struct LeaveRequest: View {
                             text: reason.label
                         )
                     }
+                }
+
+                if vm.isTitular {
+                    FutureDatePicker(label: "roomies.exit.date_label", date: $vm.leaveDate)
                 }
 
                 // Campo de comentarios opcionales
