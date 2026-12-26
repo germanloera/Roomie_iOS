@@ -1344,23 +1344,6 @@
         }
       }
     },
-    "common.accept" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accept"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aceptar"
-          }
-        }
-      }
-    },
     "common.add" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3118,13 +3101,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The invited person already lives in a home and must leave it first."
+            "value" : "You already live in a home. Leave it before accepting this invitation."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La persona invitada ya vive en una casa y primero debe salir de ella."
+            "value" : "Ya vives en una casa. Sal de ella antes de aceptar esta invitación."
           }
         }
       }

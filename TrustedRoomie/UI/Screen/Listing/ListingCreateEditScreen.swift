@@ -105,6 +105,7 @@ public struct ListingCreateEditScreen: View {
                 .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .disabled(vm.isSaving)
 
             PublishButton(action: { Task { await vm.saveChanges(router: router) } })

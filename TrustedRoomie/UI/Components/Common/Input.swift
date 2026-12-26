@@ -174,6 +174,7 @@ public struct Input: View {
                             .frame(minHeight: CGFloat(lines * 22))
                     } else {
                         TextField("", text: formattedTextBinding)
+                            .keyboardType(format.keyboardType)
                             .focused($isFieldFocused)
                             .textFieldStyle(.plain)
                             .font(.dmSans(.regular, size: 15))

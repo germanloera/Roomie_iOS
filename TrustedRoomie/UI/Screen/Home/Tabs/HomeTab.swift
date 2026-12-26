@@ -40,6 +40,11 @@ public struct HomeTab: View {
         .task {
             vm.startObservingSession()
         }
+        .onAppear {
+            // Al volver de otra pantalla los datos pudieron cambiar, por ejemplo al enviar una invitación.
+            guard vm.hasLoaded, !vm.isLoading else { return }
+            Task { await vm.refresh() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .listingsChanged)) { _ in Task { await vm.refresh() } }
     }
 }

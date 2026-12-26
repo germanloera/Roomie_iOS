@@ -161,6 +161,7 @@ public struct PersonalInfoScreen: View {
                 .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .header(title: self.title.isEmpty ? L10n.string("settings.personal_info.title") : self.title) {
                 SettingsSaveButton {
                     viewmodel.save {

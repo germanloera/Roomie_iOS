@@ -49,7 +49,7 @@ extension View {
                 set: { if !$0 { message.wrappedValue = nil } }
             )
         ) {
-            Button("common.accept", role: .cancel) { }
+            Button("common.close", role: .cancel) { }
         } message: {
             Text(message.wrappedValue ?? "")
         }
