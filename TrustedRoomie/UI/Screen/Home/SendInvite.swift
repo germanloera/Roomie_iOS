@@ -84,7 +84,7 @@ public struct SendInvite: View {
                         format: .number(allowDecimals: false)
                     )
                     InputWithLabel(
-                        label: "invitation.payment_day",
+                        label: "invitation.payment_day_range",
                         text: $vm.paymentDueDay,
                         format: .number(allowDecimals: false)
                     )

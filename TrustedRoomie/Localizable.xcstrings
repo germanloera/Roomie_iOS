@@ -3288,6 +3288,23 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Payment day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día de pago"
+          }
+        }
+      }
+    },
+    "invitation.payment_day_range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Payment day (1–28)"
           }
         },
