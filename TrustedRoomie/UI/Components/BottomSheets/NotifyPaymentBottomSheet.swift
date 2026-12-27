@@ -5,122 +5,54 @@
 //  Created by German Loera on 11/18/26.
 //
 
+import PhotosUI
 import SwiftUI
 
-/// BottomSheet modal para notificar el pago de renta al titular adjuntando comprobante.
+/// El inquilino avisa que pagó su parte, con comprobante opcional.
 /// Equivalente en SwiftUI al composable `NotifyPaymentBottomSheet` de Jetpack Compose (`ui.components.botttom_sheets`).
-public struct NotifyPaymentBottomSheet: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
+struct NotifyPaymentBottomSheet: View {
+    let vm: PaymentsViewModel
+    let share: SharedPaymentShare
 
-    @Binding public var isPresented: Bool
-    public var paymentConcept: String
-    public var onDismiss: (() -> Void)?
-    public var onNotify: (() -> Void)?
+    @State private var isPicking = false
+    @State private var selection: PhotosPickerItem?
 
-    private let isExternalBinding: Bool
-    @State private var internalIsVisible: Bool = true
-
-    public init(
-        isPresented: Binding<Bool>,
-        paymentConcept: String = L10n.string("sample.rent_july"),
-        onDismiss: (() -> Void)? = nil,
-        onNotify: (() -> Void)? = nil
-    ) {
-        self._isPresented = isPresented
-        self.paymentConcept = paymentConcept
-        self.onDismiss = onDismiss
-        self.onNotify = onNotify
-        self.isExternalBinding = true
-    }
-
-    public init(
-        isVisible: Bool = true,
-        paymentConcept: String = L10n.string("sample.rent_july"),
-        onDismiss: (() -> Void)? = nil,
-        onNotify: (() -> Void)? = nil
-    ) {
-        self._isPresented = .constant(isVisible)
-        self.paymentConcept = paymentConcept
-        self.onDismiss = onDismiss
-        self.onNotify = onNotify
-        self.isExternalBinding = false
-        self._internalIsVisible = State(initialValue: isVisible)
-    }
-
-    private var currentBinding: Binding<Bool> {
-        if isExternalBinding {
-            return $isPresented
-        } else {
-            return $internalIsVisible
-        }
-    }
-
-    public var body: some View {
-        BaseBottomSheet(
-            isPresented: currentBinding,
-            showDragHandle: false,
-            onDismissRequest: {
-                onDismiss?()
-            }
+    var body: some View {
+        PaymentSheetContent(
+            title: L10n.Payments.notifyTitle(vm.payment(of: share)?.name ?? ""),
+            action: "bottomsheet.notify_payment.submit",
+            isEnabled: !vm.isLoadingReceipt,
+            isSubmitting: vm.isSubmitting,
+            errorMessage: vm.sheetErrorMessage,
+            onClose: vm.closeSheet
         ) {
-            NotifyPaymentBottomSheetContent(
-                paymentConcept: paymentConcept,
-                onClose: {
-                    currentBinding.wrappedValue = false
-                    onDismiss?()
-                },
-                onNotify: {
-                    currentBinding.wrappedValue = false
-                    onNotify?()
-                }
-            )
+            Task { await vm.reportPayment() }
+        } content: {
+            if let receipt = vm.receipt.flatMap(UIImage.init(data:)) {
+                Image(uiImage: receipt)
+                    .resizable()
+                    .scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .frame(maxWidth: .infinity, maxHeight: 180)
+                    .accessibilityLabel("payments.receipt")
+
+                BaseSimpleButton(text: "payments.receipt.remove", iconName: "trash_icon", onTap: vm.removeReceipt)
+            } else {
+                attachButton
+            }
+        }
+        .photosPicker(isPresented: $isPicking, selection: $selection, matching: .images)
+        .onChange(of: selection) { _, item in
+            guard let item else { return }
+            selection = nil
+            Task { await vm.pickReceipt(item) }
         }
     }
-}
 
-/// Contenido visual del BottomSheet para notificar el pago.
-/// Equivalente en SwiftUI a `NotifyPaymentBottomSheetContent` de Jetpack Compose.
-public struct NotifyPaymentBottomSheetContent: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
-    public var paymentConcept: String
-    public var onClose: (() -> Void)?
-    public var onNotify: (() -> Void)?
-
-    public init(
-        paymentConcept: String = L10n.string("sample.rent_july"),
-        onClose: (() -> Void)? = nil,
-        onNotify: (() -> Void)? = nil
-    ) {
-        self.paymentConcept = paymentConcept
-        self.onClose = onClose
-        self.onNotify = onNotify
-    }
-
-    public var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // Header con título e icono de cerrar
-            HStack(alignment: .center) {
-                Text("bottomsheet.notify_payment.title \(paymentConcept)")
-                    .font(.fraunces(.semiBold, size: 20))
-                    .lineSpacing(28 - 20)
-                    .foregroundStyle(Color.roomie.ink)
-
-                Spacer()
-
-                Button {
-                    onClose?()
-                } label: {
-                    Image("close_icon")
-                        .renderingMode(.template)
-                        .foregroundStyle(Color.roomie.ink)
-                        .frame(width: 24, height: 24)
-                }
-                .buttonStyle(.plain)
-            }
-            .frame(maxWidth: .infinity)
-
-            // Tarjeta para adjuntar comprobante con borde discontinuo
+    private var attachButton: some View {
+        Button {
+            isPicking = true
+        } label: {
             HStack(spacing: 12) {
                 Image("clip_icon")
                     .renderingMode(.original)
@@ -143,31 +75,13 @@ public struct NotifyPaymentBottomSheetContent: View {
             .background(Color.roomie.cardGlass)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .dashedBorder(color: Color.roomie.sand, cornerRadius: 16)
-
-            // Botón de acción principal CTA
-            GreenCTAButton(
-                text: "bottomsheet.notify_payment.submit"
-            ) {
-                onNotify?()
-                // router?.navigate(to: AppDestination.passwordRecoveryConfirmation)
-            }
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 24)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .buttonStyle(.plain)
+        .formSubmitState(isEnabled: !vm.isLoadingReceipt, isSubmitting: vm.isLoadingReceipt)
     }
 }
 
 #Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack {
-            Spacer()
-            NotifyPaymentBottomSheetContent()
-                .background(Color.roomie.card)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        }
-    }
+    NotifyPaymentBottomSheet(vm: PaymentsViewModel(), share: SharedPaymentShare(id: "1", amount: 450))
 }

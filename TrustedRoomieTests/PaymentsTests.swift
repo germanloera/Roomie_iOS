@@ -1,0 +1,379 @@
+//
+//  PaymentsTests.swift
+//  TrustedRoomieTests
+//
+
+import Foundation
+import Testing
+import UIKit
+@testable import TrustedRoomie
+
+@MainActor
+private final class FakeReceipts: PaymentReceiptRepository {
+    var uploads: [String] = []
+    var error: (any Error)?
+    var whileUploading: (() async -> Void)?
+
+    func upload(_ jpeg: Data, path: String) async throws {
+        uploads.append(path)
+        await whileUploading?()
+        if let error { throw error }
+    }
+
+    func viewUrl(path: String) async throws -> URL {
+        if let error { throw error }
+        return try #require(URL(string: "https://firmada/\(path)"))
+    }
+}
+
+@MainActor
+struct PaymentsTests {
+    private let server = FakeSupabaseRepository()
+    private let receipts = FakeReceipts()
+    private let auth = FakeAuthRepository()
+
+    init() {
+        server.members = [occupant("l"), occupant("t"), occupant("x", status: .salidaPropuesta)]
+        server.pastMembers = [HouseOccupant(id: "o-ex", propertyId: "p", userId: "ex", user: OccupantUser(name: "Eva"))]
+        server.payments = [SharedPayment(id: "g", propertyId: "p", name: "Gas", totalAmount: 100, dueDate: "2027-01-10")]
+        server.shares = [share("l", .validado), share("t"), share("x")]
+    }
+
+    /// "l" es el titular; "t" y "x", inquilinos.
+    private func makePayments(_ user: String) async -> PaymentsViewModel {
+        server.occupancy = occupant(user)
+        // Auth entrega el UUID en mayúsculas.
+        auth.current = .authenticated(userId: user.uppercased(), email: nil, userData: User(id: user))
+        let vm = PaymentsViewModel(supabaseRepository: server, receipts: receipts, authRepository: auth)
+        #expect(await eventually { vm.hasLoaded && !vm.isLoading })
+        return vm
+    }
+
+    private func occupant(_ user: String, status: OccupantStatusEnum = .activo) -> HouseOccupant {
+        HouseOccupant(id: "o-\(user)", propertyId: "p", userId: user, role: user == "l" ? .leaseholder : .tenant, status: status)
+    }
+
+    private func share(_ user: String, _ status: PaymentShareStatusEnum = .pendiente, amount: Double = 33.33) -> SharedPaymentShare {
+        SharedPaymentShare(
+            id: "s-\(user)", sharedPaymentId: "g", userId: user, amount: amount,
+            tenantConfirmed: status == .faltaTitular || status == .validado,
+            titularConfirmed: status == .validado, status: status
+        )
+    }
+
+    private func photo() -> Data {
+        UIGraphicsImageRenderer(size: CGSize(width: 40, height: 20)).image { context in
+            UIColor.orange.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 20))
+        }.pngData()!
+    }
+
+    /// Titular con un gasto válido capturado.
+    private func makeDraft() async -> PaymentsViewModel {
+        let vm = await makePayments("l")
+        vm.startPayment()
+        vm.draftName = " Gas "
+        vm.draftTotal = "900.50"
+        return vm
+    }
+
+    // MARK: - Reglas
+
+    @Test("Cada quien solo actúa sobre lo que le toca", arguments: PaymentShareStatusEnum.allCases)
+    func actions(status: PaymentShareStatusEnum) async {
+        let tenant = await makePayments("t"), titular = await makePayments("l")
+        let pays = status == .pendiente || status == .faltaInquilino
+        #expect(tenant.action(for: share("t", status)) == (pays ? .notify : nil))
+        #expect(tenant.action(for: share("x", status)) == nil)
+        #expect(titular.action(for: share("t", status)) == (status == .faltaTitular ? .review : nil))
+        #expect(titular.action(for: share("l", status)) == nil)
+    }
+
+    @Test("El titular absorbe los centavos y quien ya salió no cuenta")
+    func split() async throws {
+        let vm = await makePayments("l")
+        vm.draftTotal = "100"
+        let split = try #require(vm.draftSplit)
+        #expect(split.people == 3)
+        #expect(split.each == Decimal(string: "33.33"))
+        #expect(split.titular == Decimal(string: "33.34"))
+
+        for total in ["", ".", "0", "0.00", "0.02", "0.005", "10000000000", "-3", "abc", "٣٠"] {
+            vm.draftTotal = total
+            #expect(vm.draftSplit == nil, "\(total)")
+        }
+        vm.draftTotal = "9999999999.99"
+        #expect(vm.draftSplit != nil)
+    }
+
+    @Test("Sin inquilinos no se puede crear; el titular cuenta aunque no tenga ocupación")
+    func noTenants() async {
+        server.members = [occupant("l")]
+        let vm = await makeDraft()
+        #expect(!vm.hasTenants && vm.draftSplit == nil && !vm.canCreate)
+
+        server.members = [occupant("t")]
+        await vm.refresh()
+        #expect(vm.draftSplit?.people == 2 && vm.canCreate)
+    }
+
+    @Test("Solo se crea con nombre, monto y fecha válidos, y solo el titular")
+    func canCreate() async {
+        let vm = await makeDraft()
+        #expect(vm.canCreate)
+        vm.draftName = "   "
+        #expect(!vm.canCreate)
+        vm.draftName = String(repeating: "a", count: 120)
+        #expect(vm.canCreate)
+        vm.draftName += "a"
+        #expect(!vm.canCreate)
+        vm.draftName = "Gas"
+        vm.draftDueDate = .now.addingTimeInterval(-86_400 * 2)
+        #expect(!vm.canCreate)
+
+        let tenant = await makePayments("t")
+        tenant.startPayment()
+        #expect(tenant.sheet == nil)
+    }
+
+    @Test("La lista va del vencimiento más lejano al más próximo y nombra a quien ya se fue")
+    func list() async {
+        server.payments = ["2027-01-10", "2027-03-01", "2026-12-01"].map { SharedPayment(id: $0, dueDate: $0) }
+        let vm = await makePayments("t")
+        #expect(vm.house.payments.map(\.id) == ["2027-03-01", "2027-01-10", "2026-12-01"])
+        #expect(vm.name(of: share("ex")) == "Eva")
+    }
+
+    @Test("Si falla una lectura no se publican datos a medias y se conserva lo anterior")
+    func partialLoad() async {
+        let vm = await makePayments("t")
+        server.payments = []
+        server.canReadShares = false
+        await vm.refresh()
+        #expect(vm.loadFailed && !vm.isLoading)
+        #expect(vm.house.payments.count == 1 && vm.house.shares.count == 3)
+    }
+
+    // MARK: - Crear
+
+    @Test("Crear envía el monto exacto, el día local y el id en minúsculas; al guardar se cierra")
+    func creates() async throws {
+        let vm = await makeDraft()
+        vm.draftTotal = "1234567.10"
+        vm.draftDueDate = try #require(Calendar.current.date(from: DateComponents(year: 2099, month: 3, day: 9, hour: 23, minute: 30)))
+        guard case .create(let id) = vm.sheet else { Issue.record("sin hoja"); return }
+        #expect(id == id.lowercased())
+        await vm.createPayment()
+        #expect(server.writes == ["create \(id) p Gas 1234567.1 2099-03-09"])
+        #expect(vm.sheet == nil && vm.draftName.isEmpty && !vm.isSubmitting)
+    }
+
+    @Test("Un doble toque envía una sola vez")
+    func doubleTap() async {
+        let vm = await makeDraft()
+        async let first: Void = vm.createPayment()
+        async let second: Void = vm.createPayment()
+        _ = await (first, second)
+        #expect(server.writes.count == 1)
+    }
+
+    @Test("Un fallo de red conserva la hoja y lo capturado, y el reintento usa el mismo id")
+    func createRetry() async {
+        let vm = await makeDraft()
+        let sheet = vm.sheet
+        server.paymentError = URLError(.notConnectedToInternet)
+        await vm.createPayment()
+        #expect(vm.sheet == sheet && vm.draftName == " Gas " && vm.draftTotal == "900.50")
+        #expect(vm.sheetErrorMessage == PaymentError.generic.errorDescription)
+
+        server.paymentError = nil
+        await vm.createPayment()
+        #expect(server.writes.count == 2 && Set(server.writes).count == 1)
+        #expect(vm.sheet == nil)
+    }
+
+    @Test("Si se perdió la respuesta pero se guardó, cuenta como éxito; si se editó después, no", arguments: [900.5, 800])
+    func createLostAnswer(saved: Double) async {
+        let vm = await makeDraft()
+        guard case .create(let id) = vm.sheet else { Issue.record("sin hoja"); return }
+        server.paymentError = URLError(.timedOut)
+        server.onPaymentSaved = { [server] in
+            server.payments = [SharedPayment(id: id.uppercased(), name: "Gas", totalAmount: saved, dueDate: Date.now.sqlDay)]
+        }
+        await vm.createPayment()
+        #expect((vm.sheet == nil) == (saved == 900.5))
+        #expect((vm.sheetErrorMessage == nil) == (saved == 900.5))
+    }
+
+    // MARK: - Avisar
+
+    @Test("La foto se conserva al fallar y el reintento no la vuelve a subir")
+    func reportRetry() async throws {
+        let vm = await makePayments("t")
+        vm.open(share("t"))
+        await vm.attachReceipt { photo() }
+        let receipt = try #require(vm.receipt)
+        server.paymentError = URLError(.networkConnectionLost)
+        await vm.reportPayment()
+        #expect(vm.sheet == .notify(share("t")) && vm.receipt == receipt && vm.sheetErrorMessage != nil)
+
+        server.paymentError = nil
+        await vm.reportPayment()
+        let path = try #require(receipts.uploads.first)
+        #expect(receipts.uploads.count == 1)
+        #expect(path.hasPrefix("t/s-t/") && path.hasSuffix(".jpg") && path == path.lowercased())
+        #expect(server.writes == ["report s-t \(path)", "report s-t \(path)"])
+        #expect(vm.sheet == nil && vm.receipt == nil)
+    }
+
+    @Test("Si falla la subida, el reintento usa la misma ruta; otra foto usa otra")
+    func uploadRetry() async {
+        let vm = await makePayments("t")
+        vm.open(share("t"))
+        await vm.attachReceipt { photo() }
+        receipts.error = URLError(.timedOut)
+        await vm.reportPayment()
+        await vm.reportPayment()
+        #expect(server.writes.isEmpty)
+        #expect(receipts.uploads.count == 2 && Set(receipts.uploads).count == 1)
+
+        await vm.attachReceipt { photo() }
+        await vm.reportPayment()
+        #expect(Set(receipts.uploads).count == 2)
+    }
+
+    @Test("El comprobante es opcional, se puede quitar y una foto ilegible se avisa")
+    func optionalReceipt() async {
+        let vm = await makePayments("t")
+        vm.open(share("t"))
+        await vm.attachReceipt { Data("hola".utf8) }
+        #expect(vm.receipt == nil && !vm.isLoadingReceipt)
+        #expect(vm.sheetErrorMessage == L10n.string("payments.receipt.read_error"))
+
+        await vm.attachReceipt { photo() }
+        vm.removeReceipt()
+        await vm.reportPayment()
+        #expect(receipts.uploads.isEmpty && server.writes == ["report s-t null"])
+    }
+
+    @Test("El aviso guardado sin respuesta cuenta como éxito")
+    func reportLostAnswer() async {
+        let vm = await makePayments("t")
+        vm.open(share("t"))
+        server.paymentError = URLError(.timedOut)
+        server.onPaymentSaved = { [server] in server.shares = [share("t", .faltaTitular)] }
+        await vm.reportPayment()
+        #expect(vm.sheet == nil && vm.errorMessage == nil)
+        #expect(vm.house.shares.map(\.status) == [.faltaTitular])
+    }
+
+    @Test("La ruta del comprobante va en minúsculas")
+    func receiptPath() {
+        let path = PaymentReceiptRepositoryImpl.newPath(userId: "ABC-1", shareId: "DEF-2")
+        #expect(path.hasPrefix("abc-1/def-2/") && path == path.lowercased())
+    }
+
+    // MARK: - Revisar
+
+    @Test("Validar y rechazar cierran la hoja", arguments: [true, false])
+    func reviews(accept: Bool) async {
+        let vm = await makePayments("l")
+        vm.open(share("t", .faltaTitular))
+        #expect(vm.reviewedReceipt == .none)
+        await vm.reviewPayment(accept: accept)
+        #expect(server.writes == ["review s-t \(accept)"] && vm.sheet == nil)
+    }
+
+    @Test("El comprobante se puede reintentar")
+    func reviewedReceipt() async throws {
+        let vm = await makePayments("l")
+        receipts.error = URLError(.timedOut)
+        vm.open(share("t", .faltaTitular).copy(evidenceUrl: "t/s-t/1.jpg"))
+        #expect(await eventually { vm.reviewedReceipt == .failed })
+        receipts.error = nil
+        await vm.loadReviewedReceipt()
+        #expect(vm.reviewedReceipt == .loaded(try #require(URL(string: "https://firmada/t/s-t/1.jpg"))))
+    }
+
+    @Test("Una dirección completa se usa tal cual")
+    func testDataUrl() async throws {
+        let url = "https://picsum.photos/1"
+        #expect(try await PaymentReceiptRepositoryImpl().viewUrl(path: url).absoluteString == url)
+    }
+
+    // MARK: - Resultados tardíos
+
+    @Test("El resultado no cierra otra hoja; su error se muestra en la pestaña", arguments: [false, true])
+    func otherSheet(fails: Bool) async {
+        let vm = await makeDraft()
+        server.paymentError = fails ? PaymentError.invalidName : nil
+        server.whileSaving = {
+            vm.closeSheet()
+            vm.startPayment()
+            vm.draftName = "Agua"
+        }
+        await vm.createPayment()
+        #expect(vm.sheet != nil && vm.draftName == "Agua" && vm.sheetErrorMessage == nil)
+        #expect(vm.errorMessage == (fails ? PaymentError.invalidName.errorDescription : nil))
+    }
+
+    @Test("Al cambiar de cuenta, el envío anterior no avisa ni toca nada")
+    func otherAccount() async {
+        let vm = await makePayments("t")
+        vm.open(share("t"))
+        await vm.attachReceipt { photo() }
+        receipts.whileUploading = { [server] in
+            server.occupancy = occupant("x")
+            vm.applySession(.authenticated(userId: "X", email: nil, userData: User(id: "x")))
+            _ = await eventually { vm.hasLoaded }
+            vm.open(share("x"))
+        }
+        await vm.reportPayment()
+        #expect(server.writes.isEmpty)
+        #expect(vm.sheet == .notify(share("x")) && !vm.isSubmitting)
+        #expect(vm.sheetErrorMessage == nil && vm.errorMessage == nil)
+    }
+
+    // MARK: - Errores
+
+    @Test("Cada error tiene su texto", arguments: PaymentError.allCases)
+    func errors(error: PaymentError) async {
+        let vm = await makeDraft()
+        server.paymentError = error
+        await vm.createPayment()
+        #expect(vm.sheetErrorMessage == error.errorDescription)
+        #expect(vm.sheetErrorMessage?.contains("payments.error") == false)
+    }
+
+    // MARK: - Inicio
+
+    @Test("Lo cobrado excluye al titular, otros meses y lo no validado")
+    func collected() throws {
+        func paid(_ user: String, _ amount: Double, _ date: Date, _ status: PaymentShareStatusEnum = .validado) -> SharedPaymentShare {
+            share(user, status, amount: amount).copy(titularConfirmedAt: date.ISO8601Format())
+        }
+        let lastMonth = try #require(Calendar.current.date(byAdding: .month, value: -1, to: .now))
+        let state = HomeUiState(user: User(id: "L"), shares: [
+            paid("l", 33.34, .now), paid("t", 33.33, .now), paid("x", 0.1, .now), paid("x", 500, lastMonth),
+            paid("t", 70, .now, .faltaTitular)
+        ])
+        #expect(state.collectedThisMonth == 33.43)
+        #expect(state.pendingConfirmations == 1)
+    }
+
+    @Test("Inicio omite lo validado y ordena primero el más próximo")
+    func pending() {
+        let payments = [("a", "2027-03-01"), ("g", "2027-01-01"), ("b", "2027-02-01")].map { SharedPayment(id: $0, dueDate: $1) }
+        var state = HomeUiState(upcomingPayments: payments, shares: [share("l", .validado), share("t", .validado)])
+        #expect(state.pendingPayments.map(\.id) == ["b", "a"])
+        state.shares[1].status = .faltaTitular
+        #expect(state.pendingPayments.map(\.id) == ["g", "b", "a"])
+    }
+
+    @Test("Los plurales cuentan personas")
+    func plurals() {
+        #expect(L10n.Payments.split(people: 3, each: "$33.33").contains("3 "))
+        #expect(L10n.Payments.split(people: 3, each: "$33.33").contains("$33.33"))
+        #expect(L10n.Home.pendingConfirmations(1) != L10n.Home.pendingConfirmations(2).replacingOccurrences(of: "2", with: "1"))
+    }
+}

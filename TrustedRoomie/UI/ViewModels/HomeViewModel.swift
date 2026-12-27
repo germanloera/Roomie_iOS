@@ -17,6 +17,31 @@ public struct HomeUiState {
     public var upcomingPayments: [SharedPayment] = []
     public var incidents: [Incident] = []
     public var invitations: [Invitation] = []
+    public var shares: [SharedPaymentShare] = []
+
+    /// Suma de lo que otros pagaron y el titular validó en el mes en curso. La parte del titular no es un cobro.
+    var collectedThisMonth: Double {
+        guard let userId = user?.id?.lowercased() else { return 0 }
+        let collected = shares.filter { share in
+            guard share.status == .validado, share.userId.lowercased() != userId,
+                  let date = share.titularConfirmedAt?.serverDate else { return false }
+            return Calendar.current.isDate(date, equalTo: .now, toGranularity: .month)
+        }
+        // Se redondea a centavos: una suma de `Double` puede dar 99.99999.
+        return (collected.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
+    }
+
+    /// Partes que el inquilino ya avisó y el titular aún no valida.
+    var pendingConfirmations: Int { shares.count { $0.status == .faltaTitular } }
+
+    /// Gastos con alguna parte sin validar, primero el que vence antes.
+    var pendingPayments: [SharedPayment] {
+        upcomingPayments.filter { payment in
+            let parts = shares.filter { $0.sharedPaymentId == payment.id }
+            return parts.isEmpty || parts.contains { $0.status != .validado }
+        }
+        .sorted { ($0.dueDate, $0.id) < ($1.dueDate, $1.id) }
+    }
 }
 
 @Observable
@@ -156,10 +181,11 @@ extension HomeViewModel {
             async let events = supabaseRepository.getUpcomingEvents(propertyId: propertyId)
             async let tasks = supabaseRepository.getUncompletedTasks(propertyId: propertyId)
             async let payments = supabaseRepository.getUpcomingPayments(propertyId: propertyId)
+            async let shares = supabaseRepository.getPaymentShares(propertyId: propertyId)
             async let incidents = supabaseRepository.getIncidents(propertyId: propertyId)
             async let invitations = getInvitations(listingId: listingId)
 
-            let results = try await (events, tasks, payments, incidents, invitations)
+            let results = try await (events, tasks, payments, incidents, invitations, shares)
             guard generation == loadGeneration else { return }
 
             var newState = state
@@ -168,6 +194,7 @@ extension HomeViewModel {
             newState.upcomingPayments = results.2
             newState.incidents = results.3
             newState.invitations = results.4
+            newState.shares = results.5
             state = newState
         } catch {
             logUnlessCancelled("HomeViewModel -> loadHomeInfo", error)

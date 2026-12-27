@@ -19,29 +19,14 @@ public struct HomeGreenHeaderCard: View {
 
     public init(
         title: LocalizedText = "home.overview.collected_this_month",
-        amount: String = "$4,125",
-        subtitle: LocalizedText = "home.overview.pending_confirmation",
+        amount: String,
+        subtitle: LocalizedText,
         onTap: (() -> Void)? = nil
     ) {
         self.title = title
         self.amount = amount
         self.subtitle = subtitle
         self.onTap = onTap
-    }
-
-    
-    public init(
-        title: String,
-        amount: String = "$4,125",
-        subtitle: String = "",
-        onTap: (() -> Void)? = nil
-    ) {
-        self.init(
-            title: LocalizedText(title),
-            amount: amount,
-            subtitle: LocalizedText(subtitle),
-            onTap: onTap
-        )
     }
 
     public var body: some View {
@@ -79,7 +64,7 @@ public struct HomeGreenHeaderCard: View {
         RoomiePalette.ScreenBgBrush
             .ignoresSafeArea()
 
-        HomeGreenHeaderCard()
+        HomeGreenHeaderCard(amount: "$4,125", subtitle: "2 pagos esperan tu confirmación")
             .padding()
     }
 }

@@ -7,32 +7,30 @@
 
 import SwiftUI
 
-/// Elemento de fila para mostrar el estado de pago individual de un roomie con avatar, nombre, cuota y chip de acción.
+/// Parte de un roomie en un gasto: avatar, nombre, monto y su estado, o el botón si el usuario puede hacer algo.
 /// Equivalente en SwiftUI al composable `PaymentRoomieItem` de Jetpack Compose (`ui.components.payments.items`).
 public struct PaymentRoomieItem: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
-    public var initial: String
     public var name: String
     public var amount: String
-    public var chipText: String
+    public var status: PaymentShareStatusEnum
+    public var action: ShareAction?
     public var isLast: Bool
-    public var onChipTap: (() -> Void)?
+    public var onAction: (() -> Void)?
 
     public init(
-        initial: String = "M",
-        name: String = "Mariana",
-        amount: String = "$4,125",
-        chipText: String = L10n.string("payments.notify_payment"),
+        name: String,
+        amount: String,
+        status: PaymentShareStatusEnum,
+        action: ShareAction? = nil,
         isLast: Bool = false,
-        onChipTap: (() -> Void)? = nil
+        onAction: (() -> Void)? = nil
     ) {
-        self.initial = initial
         self.name = name
         self.amount = amount
-        self.chipText = chipText
+        self.status = status
+        self.action = action
         self.isLast = isLast
-        self.onChipTap = onChipTap
+        self.onAction = onAction
     }
 
     public var body: some View {
@@ -44,7 +42,7 @@ public struct PaymentRoomieItem: View {
                         .fill(Color.roomie.warn)
                         .frame(width: 30, height: 30)
 
-                    Text(initial)
+                    Text(name.initials())
                         .font(.dmSans(.semiBold, size: 11.4))
                         .lineSpacing(17.1 - 11.4)
                         .foregroundStyle(Color.roomie.messageText)
@@ -65,17 +63,24 @@ public struct PaymentRoomieItem: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                // Chip de acción o estado
-                Button {
-                    onChipTap?()
-                } label: {
-                    Chip(
-                        text: chipText,
-                        color: Color.roomie.pine,
-                        textColor: Color.roomie.line
-                    )
+                if let action {
+                    Button {
+                        onAction?()
+                    } label: {
+                        Chip(
+                            text: action == .notify ? "payments.notify_payment" : "payments.review",
+                            color: Color.roomie.pine,
+                            textColor: Color.roomie.line
+                        )
+                        // Área táctil de 44 puntos sin agrandar la fila.
+                        .padding(.vertical, 10)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.vertical, -10)
+                } else {
+                    statusChip
                 }
-                .buttonStyle(.plain)
             }
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -89,6 +94,15 @@ public struct PaymentRoomieItem: View {
         }
         .frame(maxWidth: .infinity)
     }
+
+    @ViewBuilder
+    private var statusChip: some View {
+        switch status {
+        case .validado: GreenChip(text: "payments.status.validated")
+        case .faltaTitular: YellowChip(text: "payments.status.to_validate")
+        case .pendiente, .faltaInquilino: Chip(text: "common.pending")
+        }
+    }
 }
 
 #Preview {
@@ -97,8 +111,8 @@ public struct PaymentRoomieItem: View {
             .ignoresSafeArea()
 
         VStack(spacing: 0) {
-            PaymentRoomieItem()
-            PaymentRoomieItem(initial: "J", name: "Juan", amount: "$4,125", isLast: true)
+            PaymentRoomieItem(name: "Mariana", amount: "$4,125", status: .pendiente, action: .notify)
+            PaymentRoomieItem(name: "Juan", amount: "$4,125", status: .validado, isLast: true)
         }
         .padding()
     }

@@ -58,7 +58,12 @@ struct HomeTabContent: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
-                HomeGreenHeaderCard()
+                if state.user?.role == .leaseholder {
+                    HomeGreenHeaderCard(
+                        amount: state.collectedThisMonth.currencyText(state.listing?.currency),
+                        subtitle: LocalizedText(verbatim: L10n.Home.pendingConfirmations(state.pendingConfirmations))
+                    )
+                }
 
                 RoomieSectionHeader(text: "home.section.invitations")
 
@@ -95,10 +100,10 @@ struct HomeTabContent: View {
                     // Navegación o filtro a pagos
                 }
 
-                if state.upcomingPayments.isEmpty {
+                if state.pendingPayments.isEmpty {
                     emptyText("home.payments.empty")
                 }
-                ForEach(state.upcomingPayments.prefix(previewCount)) { payment in
+                ForEach(state.pendingPayments.prefix(previewCount)) { payment in
                     PaymentPaymentsItem(
                         title: payment.name,
                         dueDate: L10n.Home.paymentDue(payment.dueDate.shortSQLDate),

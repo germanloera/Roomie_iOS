@@ -224,9 +224,38 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func completeExit(id: String) async throws { try exit("complete \(id)") }
 
     func getPropertySummary(id: String) async throws -> PropertySummary { try answer("property \(id)", nil) }
-    func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant] { [] }
-    func getPastOccupants(propertyId: String) async throws -> [HouseOccupant] { [] }
+    var members: [HouseOccupant] = []
+    var pastMembers: [HouseOccupant] = []
+    func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant] { members }
+    func getPastOccupants(propertyId: String) async throws -> [HouseOccupant] { pastMembers }
     func getReviewsWritten(propertyId: String, authorUserId: String) async throws -> [Review] { [] }
+
+    // MARK: - Pagos
+
+    var shares: [SharedPaymentShare] = []
+    /// Con false, falla la lectura de las partes.
+    var canReadShares = true
+    var paymentError: (any Error)?
+    /// Cambia los datos cuando el servidor guarda, aunque después se pierda la respuesta.
+    var onPaymentSaved: (() -> Void)?
+
+    private func pay(_ call: String) async throws {
+        try write(call)
+        await whileSaving?()
+        onPaymentSaved?()
+        if let paymentError { throw paymentError }
+    }
+
+    func getPaymentShares(propertyId: String) async throws -> [SharedPaymentShare] {
+        try answer("shares \(propertyId)", canReadShares ? shares : nil)
+    }
+    func createSharedPayment(id: String, propertyId: String, name: String, total: Decimal, dueDate: String) async throws {
+        try await pay("create \(id) \(propertyId) \(name) \(total) \(dueDate)")
+    }
+    func reportPayment(shareId: String, evidencePath: String?) async throws {
+        try await pay("report \(shareId) \(evidencePath ?? "null")")
+    }
+    func reviewPayment(shareId: String, accept: Bool) async throws { try await pay("review \(shareId) \(accept)") }
 
     // MARK: - Sin uso en estas pruebas
 

@@ -7,62 +7,48 @@
 
 import SwiftUI
 
-/// Modelo para los detalles de pago de un roomie dentro de la tarjeta general de pago.
+/// Parte de un roomie dentro de la tarjeta de un gasto.
 public struct RoomiePaymentEntry: Identifiable, Hashable, Sendable {
     public let id: String
-    public var initial: String
     public var name: String
     public var amount: String
-    public var chipText: String
+    public var status: PaymentShareStatusEnum
+    /// Lo que el usuario puede hacer con esta parte. Con nil se muestra el estado.
+    public var action: ShareAction?
 
-    public init(
-        id: String = UUID().uuidString,
-        initial: String,
-        name: String,
-        amount: String,
-        chipText: String = L10n.string("payments.notify_payment")
-    ) {
+    public init(id: String, name: String, amount: String, status: PaymentShareStatusEnum, action: ShareAction? = nil) {
         self.id = id
-        self.initial = initial
         self.name = name
         self.amount = amount
-        self.chipText = chipText
+        self.status = status
+        self.action = action
     }
 }
 
 /// Tarjeta principal de resumen de pago (ej. renta) con desglose opcional por cada roomie ocupante.
 /// Equivalente en SwiftUI al composable `PaymentPaymentsItem` de Jetpack Compose (`ui.components.payments.items`).
 public struct PaymentPaymentsItem: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
     public var title: String
     public var dueDate: String
     public var totalAmount: String
     public var showUserDetail: Bool
     public var roomies: [RoomiePaymentEntry]
-    public var onRoomieChipTap: ((RoomiePaymentEntry) -> Void)?
-
-    public static let defaultRoomies: [RoomiePaymentEntry] = [
-        RoomiePaymentEntry(initial: "M", name: "Mariana", amount: "$4,125"),
-        RoomiePaymentEntry(initial: "A", name: "Alejandro", amount: "$4,125"),
-        RoomiePaymentEntry(initial: "S", name: "Sofía", amount: "$4,125"),
-        RoomiePaymentEntry(initial: "C", name: "Carlos", amount: "$4,125")
-    ]
+    public var onRoomieAction: ((RoomiePaymentEntry) -> Void)?
 
     public init(
-        title: String = L10n.string("sample.rent_july"),
-        dueDate: String = L10n.Home.paymentDue("2026-07-05".shortSQLDate),
-        totalAmount: String = "$16,500",
+        title: String,
+        dueDate: String,
+        totalAmount: String,
         showUserDetail: Bool = true,
-        roomies: [RoomiePaymentEntry] = defaultRoomies,
-        onRoomieChipTap: ((RoomiePaymentEntry) -> Void)? = nil
+        roomies: [RoomiePaymentEntry] = [],
+        onRoomieAction: ((RoomiePaymentEntry) -> Void)? = nil
     ) {
         self.title = title
         self.dueDate = dueDate
         self.totalAmount = totalAmount
         self.showUserDetail = showUserDetail
         self.roomies = roomies
-        self.onRoomieChipTap = onRoomieChipTap
+        self.onRoomieAction = onRoomieAction
     }
 
     private var titleFont: Font {
@@ -105,13 +91,13 @@ public struct PaymentPaymentsItem: View {
                     VStack(spacing: 0) {
                         ForEach(Array(roomies.enumerated()), id: \.element.id) { index, roomie in
                             PaymentRoomieItem(
-                                initial: roomie.initial,
                                 name: roomie.name,
                                 amount: roomie.amount,
-                                chipText: roomie.chipText,
+                                status: roomie.status,
+                                action: roomie.action,
                                 isLast: index == roomies.count - 1
                             ) {
-                                onRoomieChipTap?(roomie)
+                                onRoomieAction?(roomie)
                             }
                         }
                     }
@@ -129,8 +115,11 @@ public struct PaymentPaymentsItem: View {
             .ignoresSafeArea()
 
         VStack(spacing: 16) {
-            PaymentPaymentsItem()
-            PaymentPaymentsItem(showUserDetail: false)
+            PaymentPaymentsItem(title: "Renta julio", dueDate: "Vence 5 jul", totalAmount: "$8,250", roomies: [
+                RoomiePaymentEntry(id: "1", name: "Mariana", amount: "$4,125", status: .faltaTitular, action: .review),
+                RoomiePaymentEntry(id: "2", name: "Alejandro", amount: "$4,125", status: .validado)
+            ])
+            PaymentPaymentsItem(title: "Internet", dueDate: "Vence 8 jul", totalAmount: "$599", showUserDetail: false)
         }
         .padding()
     }

@@ -17,6 +17,8 @@ public struct AppNavHost: View {
     @State private var router = NavigationRouter()
     /// Compartido entre la tab Roomies y sus pantallas de salida y reseña, que se abren desde este NavigationStack.
     @State private var roomiesViewModel = RoomiesViewModel()
+    /// Aquí para que un aviso que abre Pagos pueda recargarlo.
+    @State private var paymentsViewModel = PaymentsViewModel()
     /// Compartido entre la pestaña, la campana y la pantalla de avisos.
     @State private var notificationsViewModel = NotificationsViewModel()
 
@@ -32,6 +34,7 @@ public struct AppNavHost: View {
         .notificationHost()
         .environment(router)
         .environment(roomiesViewModel)
+        .environment(paymentsViewModel)
         .environment(notificationsViewModel)
         .environment(PermissionManager.shared)
         .environment(LocationRepository.shared)

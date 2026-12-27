@@ -12,6 +12,7 @@ public struct HomeTabs: View {
     
     @Environment(NotificationsViewModel.self) private var notificationsVM: NotificationsViewModel?
     @Environment(RoomiesViewModel.self) private var roomiesVM: RoomiesViewModel?
+    @Environment(PaymentsViewModel.self) private var paymentsVM: PaymentsViewModel?
     private let notificationRouter = NotificationRouter.shared
 
     @State private var selection: Int = 0
@@ -42,8 +43,11 @@ public struct HomeTabs: View {
         guard let index = notificationRouter.takeRequestedTab(for: currentUserType) else { return }
         selection = index
         // Si la pestaña ya estaba a la vista, no vuelve a aparecer ni se recarga sola.
-        if index == HomeTabsTenantLeaseholder.roomies.id, currentUserType != .registered {
-            Task { await roomiesVM?.refresh() }
+        guard currentUserType != .registered else { return }
+        switch index {
+        case HomeTabsTenantLeaseholder.roomies.id: Task { await roomiesVM?.refresh() }
+        case HomeTabsTenantLeaseholder.payments.id: Task { await paymentsVM?.refresh() }
+        default: break
         }
     }
 

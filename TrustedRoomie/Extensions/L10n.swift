@@ -122,6 +122,29 @@ public enum L10n {
         public static func paymentDue(_ date: String) -> String {
             String(localized: "home.payment.due \(date)")
         }
+
+        public static func pendingConfirmations(_ count: Int) -> String {
+            String(localized: "home.overview.pending_confirmation \(count)")
+        }
+    }
+
+    // MARK: - Pagos
+    public enum Payments {
+        public static func notifyTitle(_ payment: String) -> String {
+            String(localized: "bottomsheet.notify_payment.title \(payment)")
+        }
+
+        public static func reviewTitle(_ name: String) -> String {
+            String(localized: "payments.review_title \(name)")
+        }
+
+        public static func split(people: Int, each: String) -> String {
+            String(localized: "bottomsheet.shared_payment.split_info \(people) \(each)")
+        }
+
+        public static func titularPart(_ amount: String) -> String {
+            String(localized: "bottomsheet.shared_payment.titular_part \(amount)")
+        }
     }
 
     // MARK: - Notificaciones
