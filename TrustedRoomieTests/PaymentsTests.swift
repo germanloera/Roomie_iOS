@@ -345,6 +345,135 @@ struct PaymentsTests {
         #expect(vm.sheetErrorMessage?.contains("payments.error") == false)
     }
 
+    // MARK: - Incidentes
+
+    private func incident(by user: String = "t", _ status: IncidentStatusEnum = .abierto) -> Incident {
+        Incident(id: "i", propertyId: "p", reportedByUserId: user, title: "Fuga", status: status)
+    }
+
+    /// Inquilino con un incidente válido capturado.
+    private func makeIncidentDraft() async -> PaymentsViewModel {
+        let vm = await makePayments("t")
+        vm.startIncident()
+        vm.draftName = " Fuga "
+        vm.draftCategory = .servicioNuevo
+        vm.draftDescription = "\nEn la cocina "
+        return vm
+    }
+
+    @Test("Un incidente pide categoría, título de 1 a 150 y descripción de 1 a 1000, sin contar espacios sobrantes")
+    func canCreateIncident() async {
+        let vm = await makeIncidentDraft()
+        #expect(vm.canCreateIncident)
+        vm.draftCategory = nil
+        #expect(!vm.canCreateIncident)
+        vm.draftCategory = .multa
+
+        for (text, valid) in [("", false), (" \n ", false), ("a", true)] {
+            vm.draftName = text
+            #expect(vm.canCreateIncident == valid)
+            vm.draftName = "Fuga"
+            vm.draftDescription = text
+            #expect(vm.canCreateIncident == valid)
+            vm.draftDescription = "Cocina"
+        }
+        // El servidor cuenta 2 caracteres en 👍🏽.
+        for (unit, length) in [("a", 1), ("👍🏽", 2)] {
+            vm.draftName = " " + String(repeating: unit, count: 150 / length) + " "
+            vm.draftDescription = " " + String(repeating: unit, count: 1000 / length) + " "
+            #expect(vm.canCreateIncident)
+            vm.draftName += "a"
+            #expect(!vm.canCreateIncident)
+            vm.draftName = "Fuga"
+            vm.draftDescription += "a"
+            #expect(!vm.canCreateIncident)
+        }
+    }
+
+    @Test("Quien vive en la casa puede reportar, también el titular; sin casa, no")
+    func canReport() async {
+        for user in ["l", "t", "x"] {
+            let vm = await makePayments(user)
+            vm.startIncident()
+            #expect(vm.sheet != nil)
+        }
+        let vm = await makePayments("t")
+        server.occupancy = nil
+        await vm.refresh()
+        vm.startIncident()
+        #expect(vm.sheet == nil && !vm.canResolve(incident()))
+    }
+
+    @Test("Solo el titular o quien reportó resuelve, y solo si está abierto")
+    func canResolve() async {
+        let titular = await makePayments("l"), author = await makePayments("t"), other = await makePayments("x")
+        #expect(titular.canResolve(incident()) && author.canResolve(incident()) && author.canResolve(incident(by: "T")))
+        #expect(!other.canResolve(incident()))
+        #expect(!titular.canResolve(incident(by: "t", .resuelto)) && !author.canResolve(incident(by: "t", .resuelto)))
+        await other.resolve(incident())
+        #expect(server.writes.isEmpty)
+    }
+
+    @Test("Reportar conserva lo escrito al fallar y el reintento usa el mismo id")
+    func incidentRetry() async {
+        let vm = await makeIncidentDraft()
+        guard case .incident(let id) = vm.sheet else { Issue.record("sin hoja"); return }
+        #expect(id == id.lowercased())
+        server.paymentError = URLError(.notConnectedToInternet)
+        await vm.createIncident()
+        #expect(vm.sheet == .incident(id: id) && vm.draftName == " Fuga " && vm.draftCategory == .servicioNuevo)
+        #expect(vm.draftDescription == "\nEn la cocina " && vm.sheetErrorMessage == PaymentError.generic.errorDescription)
+
+        server.paymentError = nil
+        await vm.createIncident()
+        let call = "incident \(id) p Fuga Servicio nuevo En la cocina"
+        #expect(server.writes == [call, call])
+        #expect(vm.sheet == nil && vm.draftName.isEmpty && vm.draftCategory == nil && vm.draftDescription.isEmpty)
+    }
+
+    @Test("Un doble toque reporta y resuelve una sola vez")
+    func incidentDoubleTap() async {
+        let vm = await makeIncidentDraft()
+        async let first: Void = vm.createIncident()
+        async let second: Void = vm.createIncident()
+        _ = await (first, second)
+        #expect(server.writes.count == 1)
+
+        async let third: Void = vm.resolve(incident())
+        async let fourth: Void = vm.resolve(incident())
+        _ = await (third, fourth)
+        #expect(server.writes.count == 2 && server.writes.last == "resolve i")
+    }
+
+    @Test("Un incidente guardado sin respuesta cuenta como éxito y actualiza la lista")
+    func incidentLostAnswer() async {
+        let vm = await makeIncidentDraft()
+        guard case .incident(let id) = vm.sheet else { Issue.record("sin hoja"); return }
+        server.paymentError = URLError(.timedOut)
+        server.onPaymentSaved = { [server] in
+            server.incidents = [Incident(id: id, title: "Fuga", category: .servicioNuevo, description: "En la cocina")]
+        }
+        await vm.createIncident()
+        #expect(vm.sheet == nil && vm.house.incidents.map(\.id) == [id])
+
+        server.onPaymentSaved = { [server] in server.incidents = [incident(by: "t", .resuelto)] }
+        await vm.resolve(incident())
+        #expect(vm.errorMessage == nil && vm.house.incidents.map(\.status) == [.resuelto])
+    }
+
+    @Test("Cada error de incidentes tiene su texto, en la hoja o en la pestaña", arguments: IncidentError.allCases)
+    func incidentErrors(error: IncidentError) async {
+        let vm = await makeIncidentDraft()
+        server.paymentError = error
+        await vm.createIncident()
+        #expect(vm.sheetErrorMessage == error.errorDescription && vm.sheet != nil)
+        #expect(vm.sheetErrorMessage?.contains("incidents.error") == false)
+
+        vm.closeSheet()
+        await vm.resolve(incident())
+        #expect(vm.errorMessage == error.errorDescription && vm.sheetErrorMessage == nil && !vm.isSubmitting)
+    }
+
     // MARK: - Inicio
 
     @Test("Lo cobrado excluye al titular, otros meses y lo no validado")

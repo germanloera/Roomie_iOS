@@ -18,19 +18,28 @@ public struct PaymentIncidentItem: View {
     /// nil muestra solo la cabecera, como en Inicio.
     public var descriptionText: String?
     public var linkedPaymentDetail: String?
+    public var isSubmitting: Bool
+    /// nil si el usuario no puede resolverlo.
+    public var onResolve: (() -> Void)?
+
+    @State private var isConfirming = false
 
     public init(
         title: String,
         categoryAndDate: String,
         statusText: String,
         descriptionText: String? = nil,
-        linkedPaymentDetail: String? = nil
+        linkedPaymentDetail: String? = nil,
+        isSubmitting: Bool = false,
+        onResolve: (() -> Void)? = nil
     ) {
         self.title = title
         self.categoryAndDate = categoryAndDate
         self.statusText = statusText
         self.descriptionText = descriptionText
         self.linkedPaymentDetail = linkedPaymentDetail
+        self.isSubmitting = isSubmitting
+        self.onResolve = onResolve
     }
 
     public var body: some View {
@@ -114,8 +123,19 @@ public struct PaymentIncidentItem: View {
                             .foregroundStyle(Color.roomie.ink.opacity(0.75))
                     }
                 }
+
+                if onResolve != nil {
+                    BaseSimpleButton(text: "incidents.resolve") { isConfirming = true }
+                        .formSubmitState(isEnabled: !isSubmitting, isSubmitting: isSubmitting)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .alert("incidents.resolve_title", isPresented: $isConfirming) {
+            Button("common.cancel", role: .cancel) {}
+            Button("incidents.resolve") { onResolve?() }
+        } message: {
+            Text("incidents.resolve_message \(title)")
         }
     }
 }

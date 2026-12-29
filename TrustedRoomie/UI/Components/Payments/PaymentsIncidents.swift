@@ -20,6 +20,10 @@ public struct PaymentsIncidents: View {
         ScrollView(.vertical) {
             LazyVStack(alignment: .leading, spacing: 15) {
                 if let vm {
+                    if vm.canReport {
+                        BaseSimpleButton(text: "payments.report_incident", systemIcon: "plus", onTap: vm.startIncident)
+                    }
+
                     if vm.loadFailed {
                         Text("common.load_error")
                             .font(.dmSans(.regular, size: 14))
@@ -40,7 +44,9 @@ public struct PaymentsIncidents: View {
                             categoryAndDate: "\(incident.category.label) · \(incident.createdAt.shortSQLDate)",
                             statusText: incident.status.label,
                             descriptionText: incident.description,
-                            linkedPaymentDetail: linkedPayment(of: incident)
+                            linkedPaymentDetail: linkedPayment(of: incident),
+                            isSubmitting: vm.isSubmitting,
+                            onResolve: vm.canResolve(incident) ? { Task { await vm.resolve(incident) } } : nil
                         )
                     }
                 }

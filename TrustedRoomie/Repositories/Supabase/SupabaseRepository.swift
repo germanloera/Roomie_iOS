@@ -81,6 +81,8 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func reportPayment(shareId: String, evidencePath: String?) async throws
     func reviewPayment(shareId: String, accept: Bool) async throws
     func getIncidents(propertyId: String) async throws -> [Incident]
+    func createIncident(id: String, propertyId: String, title: String, category: IncidentCategoryEnum, description: String) async throws
+    func resolveIncident(id: String) async throws
     func getInvitations(listingId: String) async throws -> [Invitation]
     func getInvitation(id: String) async throws -> Invitation?
     func getPendingInvitation(listingId: String, recipientIds: [String]) async throws -> Invitation?

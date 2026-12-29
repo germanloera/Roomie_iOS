@@ -100,7 +100,7 @@ struct NotificationTargetTests {
     @Test("Pestañas de inquilino y titular", arguments: [UserRole.tenant, .leaseholder])
     func residentTabs(role: UserRole) {
         #expect(NotificationTarget.payments.destination(for: role) == .tab(HomeTabsTenantLeaseholder.payments.id))
-        #expect(NotificationTarget.incidents.destination(for: role) == .tab(HomeTabsTenantLeaseholder.payments.id))
+        #expect(NotificationTarget.incidents.destination(for: role) == .tab(HomeTabsTenantLeaseholder.payments.id, section: .incidents))
         #expect(NotificationTarget.planner.destination(for: role) == .tab(HomeTabsTenantLeaseholder.planner.id))
         #expect(NotificationTarget.roomies.destination(for: role) == .tab(HomeTabsTenantLeaseholder.roomies.id))
         #expect(NotificationTarget.profile.destination(for: role) == .tab(HomeTabsTenantLeaseholder.profile.id))

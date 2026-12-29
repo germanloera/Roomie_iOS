@@ -19,12 +19,15 @@ public enum PaymentSheet: Identifiable, Hashable, Sendable {
     case create(id: String)
     case notify(SharedPaymentShare)
     case review(SharedPaymentShare)
+    /// El id es el del incidente nuevo: se conserva al reintentar para no duplicarlo.
+    case incident(id: String)
 
     public var id: String {
         switch self {
         case .create(let id): "create_\(id)"
         case .notify(let share): "notify_\(share.id)"
         case .review(let share): "review_\(share.id)"
+        case .incident(let id): "incident_\(id)"
         }
     }
 }
@@ -77,6 +80,8 @@ public final class PaymentsViewModel {
 
     // MARK: - Estado de la pestaña
 
+    /// Sección a la vista. Está aquí para que Inicio y los avisos puedan elegirla.
+    public var section = PaymentsDestination.services
     private(set) var house = House()
     public private(set) var isLoading = false
     public private(set) var hasLoaded = false
@@ -90,9 +95,12 @@ public final class PaymentsViewModel {
     public private(set) var isSubmitting = false
     public private(set) var sheetErrorMessage: String?
 
+    /// Nombre del gasto o título del incidente.
     public var draftName = ""
     public var draftTotal = ""
     public var draftDueDate = Date.now
+    public var draftCategory: IncidentCategoryEnum?
+    public var draftDescription = ""
 
     /// JPEG elegido como comprobante.
     public private(set) var receipt: Data?
@@ -152,6 +160,7 @@ public final class PaymentsViewModel {
             Task { await refresh() }
         case .guest, .anonymous, .error:
             clear()
+            section = .services
         case .loading:
             break
         }
@@ -275,6 +284,23 @@ extension PaymentsViewModel {
         !isSubmitting && isTitular && draftSplit != nil && (1...120).contains(trimmedName.unicodeScalars.count)
             && draftDueDate.sqlDay >= Date.now.sqlDay
     }
+
+    /// Cualquiera que viva en la casa puede reportar.
+    public var canReport: Bool { house.occupancy != nil }
+
+    private var trimmedDescription: String { draftDescription.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    public var canCreateIncident: Bool {
+        !isSubmitting && canReport && draftCategory != nil
+            && (1...150).contains(trimmedName.unicodeScalars.count)
+            && (1...1000).contains(trimmedDescription.unicodeScalars.count)
+    }
+
+    /// La misma regla que `resolve_incident`: el titular o quien lo reportó, mientras viva en la casa.
+    public func canResolve(_ incident: Incident) -> Bool {
+        incident.status == .abierto && canReport
+            && (isTitular || incident.reportedByUserId.lowercased() == userId)
+    }
 }
 
 // MARK: - Hojas
@@ -285,6 +311,12 @@ extension PaymentsViewModel {
         guard isTitular else { return }
         closeSheet()
         sheet = .create(id: UUID().uuidString.lowercased())
+    }
+
+    public func startIncident() {
+        guard canReport else { return }
+        closeSheet()
+        sheet = .incident(id: UUID().uuidString.lowercased())
     }
 
     public func open(_ share: SharedPaymentShare) {
@@ -305,6 +337,8 @@ extension PaymentsViewModel {
         draftName = ""
         draftTotal = ""
         draftDueDate = .now
+        draftCategory = nil
+        draftDescription = ""
         reviewedReceipt = .none
         removeReceipt()
     }
@@ -405,6 +439,32 @@ extension PaymentsViewModel {
         }
     }
 
+    public func createIncident() async {
+        guard case .incident(let id) = sheet, canCreateIncident,
+              let category = draftCategory, let propertyId = house.occupancy?.propertyId else { return }
+        let title = trimmedName
+        let description = trimmedDescription
+        await submit("createIncident") { [repository] in
+            try await repository.createIncident(
+                id: id, propertyId: propertyId, title: title, category: category, description: description
+            )
+        } wasSaved: { house in
+            // Solo el id no basta: tras una respuesta perdida se pudo editar el formulario.
+            house.incidents.contains {
+                $0.id.lowercased() == id && $0.title == title && $0.category == category && $0.description == description
+            }
+        }
+    }
+
+    public func resolve(_ incident: Incident) async {
+        guard canResolve(incident) else { return }
+        await submit("resolveIncident") { [repository] in
+            try await repository.resolveIncident(id: incident.id)
+        } wasSaved: { house in
+            house.incidents.contains { $0.id == incident.id && $0.status == .resuelto }
+        }
+    }
+
     /// Un solo envío a la vez. Siempre recarga: si falló, pudo guardarse aunque se perdiera la respuesta.
     private func submit(
         _ name: String,
@@ -418,24 +478,26 @@ extension PaymentsViewModel {
         isSubmitting = true
         sheetErrorMessage = nil
 
-        var failure: PaymentError?
+        var failure: String?
         do {
             try await operation()
         } catch {
             e("PaymentsViewModel -> \(name)", error: error)
-            failure = error as? PaymentError ?? .generic
+            failure = (error as? PaymentError)?.errorDescription ?? (error as? IncidentError)?.errorDescription
+                ?? PaymentError.generic.errorDescription
         }
         guard revision == submitRevision else { return }
         let loaded = await load()
         guard revision == submitRevision else { return }
         isSubmitting = false
 
-        let isSheetOpen = sheet?.id == sheetId
+        // Resolver un incidente no usa hoja: su error va a la pestaña.
+        let isSheetOpen = sheetId != nil && sheet?.id == sheetId
         if let failure, loaded.map(wasSaved) != true {
             if isSheetOpen {
-                sheetErrorMessage = failure.errorDescription
+                sheetErrorMessage = failure
             } else {
-                errorMessage = failure.errorDescription
+                errorMessage = failure
             }
         } else if isSheetOpen {
             closeSheet()

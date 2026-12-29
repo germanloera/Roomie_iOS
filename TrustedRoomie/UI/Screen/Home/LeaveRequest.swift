@@ -136,7 +136,7 @@ public struct LeaveRequest: View {
 }
 
 /// Contenedor de flujo horizontal para envolver elementos (`FlowRow` en Compose).
-private struct WrappingHStack<Content: View>: View {
+struct WrappingHStack<Content: View>: View {
     let horizontalSpacing: CGFloat
     let verticalSpacing: CGFloat
     let content: Content

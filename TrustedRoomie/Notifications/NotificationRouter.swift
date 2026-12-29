@@ -18,6 +18,7 @@ public final class NotificationRouter {
     public struct TabRequest: Equatable {
         public let index: Int
         public let role: UserRole
+        public let section: PaymentsDestination
     }
 
     public private(set) var pending: PushMessage?
@@ -34,15 +35,15 @@ public final class NotificationRouter {
         if pending == message { pending = nil }
     }
 
-    public func requestTab(_ index: Int, role: UserRole) {
-        requestedTab = TabRequest(index: index, role: role)
+    public func requestTab(_ index: Int, role: UserRole, section: PaymentsDestination) {
+        requestedTab = TabRequest(index: index, role: role, section: section)
     }
 
     /// Entrega la pestaña pedida una sola vez, y solo si es para ese rol.
-    public func takeRequestedTab(for role: UserRole) -> Int? {
+    public func takeRequestedTab(for role: UserRole) -> TabRequest? {
         guard let requestedTab, requestedTab.role == role else { return nil }
         self.requestedTab = nil
-        return requestedTab.index
+        return requestedTab
     }
 
     public func clear() {

@@ -40,13 +40,15 @@ public struct HomeTabs: View {
 
     /// Pestaña pedida por un aviso. Se ignora si es de otro rol.
     private func openRequestedTab() {
-        guard let index = notificationRouter.takeRequestedTab(for: currentUserType) else { return }
-        selection = index
+        guard let request = notificationRouter.takeRequestedTab(for: currentUserType) else { return }
+        selection = request.index
         // Si la pestaña ya estaba a la vista, no vuelve a aparecer ni se recarga sola.
         guard currentUserType != .registered else { return }
-        switch index {
+        switch request.index {
         case HomeTabsTenantLeaseholder.roomies.id: Task { await roomiesVM?.refresh() }
-        case HomeTabsTenantLeaseholder.payments.id: Task { await paymentsVM?.refresh() }
+        case HomeTabsTenantLeaseholder.payments.id:
+            paymentsVM?.section = request.section
+            Task { await paymentsVM?.refresh() }
         default: break
         }
     }
@@ -119,7 +121,11 @@ public struct HomeTabs: View {
                 ForEach(items) { item in
                     Tab(item.text, systemImage: item.iconName, value: item.id) {
                         switch item.id {
-                        case HomeTabsTenantLeaseholder.home.id: HomeTab(id: item.id).bg()
+                        case HomeTabsTenantLeaseholder.home.id:
+                            HomeTab(id: item.id) {
+                                paymentsVM?.section = .incidents
+                                selection = HomeTabsTenantLeaseholder.payments.id
+                            }.bg()
                         case HomeTabsTenantLeaseholder.payments.id:
                             PaymentsScreen(id: item.id).bg().screenFrame()
                         case HomeTabsTenantLeaseholder.planner.id:

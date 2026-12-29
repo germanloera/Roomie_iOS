@@ -10,12 +10,16 @@ import SwiftUI
 @MainActor
 public struct HomeTab: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(PaymentsViewModel.self) private var paymentsVM: PaymentsViewModel?
     @State private var vm = HomeViewModel()
 
     public var id: Int = -1
 
-    public init(id: Int = -1) {
+    private let onShowIncidents: () -> Void
+
+    public init(id: Int = -1, onShowIncidents: @escaping () -> Void = {}) {
         self.id = id
+        self.onShowIncidents = onShowIncidents
     }
 
     public var body: some View {
@@ -29,7 +33,7 @@ public struct HomeTab: View {
             )
 
             if vm.hasLoaded {
-                HomeTabContent(state: vm.state)
+                HomeTabContent(state: vm.state, onShowIncidents: onShowIncidents)
                     .refreshable {
                         await vm.refresh()
                     }
@@ -45,6 +49,11 @@ public struct HomeTab: View {
             guard vm.hasLoaded, !vm.isLoading else { return }
             Task { await vm.refresh() }
         }
+        .onChange(of: paymentsVM?.house.incidents) {
+            // Un incidente pudo guardarse cuando Inicio ya estaba a la vista.
+            guard vm.hasLoaded else { return }
+            Task { await vm.refresh() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .listingsChanged)) { _ in Task { await vm.refresh() } }
     }
 }
@@ -52,6 +61,7 @@ public struct HomeTab: View {
 /// Contenido del Home tab: invitaciones, incidentes, pagos, tareas y eventos.
 struct HomeTabContent: View {
     var state: HomeUiState
+    var onShowIncidents: () -> Void = {}
 
     private let previewCount = 2
 
@@ -80,9 +90,7 @@ struct HomeTabContent: View {
                     )
                 }
 
-                RoomieSectionHeader(text: "home.section.incidents", rightText: "common.view_all") {
-                    //router?.navigate(to: Hashable)
-                }
+                RoomieSectionHeader(text: "home.section.incidents", rightText: "common.view_all", onTap: onShowIncidents)
 
                 if state.incidents.isEmpty {
                     emptyText("home.incidents.empty")

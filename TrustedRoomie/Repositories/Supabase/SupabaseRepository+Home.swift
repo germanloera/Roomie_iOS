@@ -55,13 +55,14 @@ public extension SupabaseRepository {
         return result
     }
 
-    /// Incidentes de la propiedad.
+    /// Incidentes de la propiedad, primero los más recientes: Inicio solo muestra los dos primeros.
     func getIncidents(propertyId: String) async throws -> [Incident] {
         let client = await provider.awaitClient()
         let result: [Incident] = try await client
             .from("incidents")
             .select()
             .eq("property_id", value: propertyId)
+            .order("created_at", ascending: false)
             .execute()
             .value
 

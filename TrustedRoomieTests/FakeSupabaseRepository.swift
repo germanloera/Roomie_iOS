@@ -279,6 +279,10 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         try await pay("report \(shareId) \(evidencePath ?? "null")")
     }
     func reviewPayment(shareId: String, accept: Bool) async throws { try await pay("review \(shareId) \(accept)") }
+    func createIncident(id: String, propertyId: String, title: String, category: IncidentCategoryEnum, description: String) async throws {
+        try await pay("incident \(id) \(propertyId) \(title) \(category.rawValue) \(description)")
+    }
+    func resolveIncident(id: String) async throws { try await pay("resolve \(id)") }
 
     // MARK: - Sin uso en estas pruebas
 

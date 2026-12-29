@@ -47,8 +47,8 @@ nonisolated public enum NotificationTarget: Hashable, Sendable {
 }
 
 public enum NotificationDestination: Hashable {
-    /// Pestaña de la barra inferior.
-    case tab(Int)
+    /// Pestaña de la barra inferior. La sección solo cuenta en Pagos.
+    case tab(Int, section: PaymentsDestination = .services)
     /// Pantalla sobre la raíz.
     case screen(HomeRoute)
 }
@@ -67,7 +67,7 @@ extension NotificationTarget {
         case .invitation(let id):
             .screen(.InvitationDetail(id: id))
         case .inbox, .payments, .incidents, .planner, .roomies, .profile:
-            tab(for: role).map { .tab($0) } ?? .screen(.NotificationRoute)
+            tab(for: role).map { .tab($0, section: self == .incidents ? .incidents : .services) } ?? .screen(.NotificationRoute)
         }
     }
 

@@ -63,9 +63,9 @@ public final class NotificationHostViewModel {
 
         navigation.dismissBottomSheet()
         switch destination {
-        case .tab(let index):
+        case .tab(let index, let section):
             navigation.popToRoot()
-            router.requestTab(index, role: request.role)
+            router.requestTab(index, role: request.role, section: section)
         case .screen(let route):
             // Una conversación reemplaza a la que esté a la vista en lugar de apilarse sobre ella.
             if case .Messages(let chatId) = route,

@@ -25,7 +25,22 @@ nonisolated public enum PaymentError: String, LocalizedError, CaseIterable {
     }
 }
 
-/// Los clientes solo leen las tablas de pagos; las escrituras pasan por funciones del servidor.
+/// Motivos por los que el servidor rechaza un cambio en un incidente. El `rawValue` es el texto que envían
+/// `create_incident` y `resolve_incident`.
+nonisolated public enum IncidentError: String, LocalizedError, CaseIterable {
+    case notAuthenticated = "not_authenticated"
+    case notAllowed = "not_allowed"
+    case invalidTitle = "invalid_title"
+    case invalidCategory = "invalid_category"
+    case invalidDescription = "invalid_description"
+    case alreadyResolved = "already_resolved"
+
+    public var errorDescription: String? {
+        L10n.string("incidents.error.\(rawValue)")
+    }
+}
+
+/// Los clientes solo leen las tablas de pagos e incidentes; las escrituras pasan por funciones del servidor.
 public extension SupabaseRepository {
 
     /// Partes de todos los gastos de la propiedad.
@@ -66,6 +81,28 @@ public extension SupabaseRepository {
     /// Valida el pago o lo devuelve a pendiente.
     func reviewPayment(shareId: String, accept: Bool) async throws {
         try await callPayment("review_payment", ["p_share_id": .string(shareId), "p_accept": .bool(accept)])
+    }
+
+    /// Repetir la llamada con el mismo `id` no duplica el incidente.
+    func createIncident(id: String, propertyId: String, title: String, category: IncidentCategoryEnum, description: String) async throws {
+        try await callIncident("create_incident", [
+            "p_id": .string(id.lowercased()),
+            "p_property_id": .string(propertyId),
+            "p_title": .string(title),
+            "p_category": .string(category.rawValue),
+            "p_description": .string(description)
+        ])
+    }
+
+    func resolveIncident(id: String) async throws {
+        try await callIncident("resolve_incident", ["p_incident_id": .string(id)])
+    }
+
+    private func callIncident(_ function: String, _ params: [String: AnyJSON]) async throws {
+        let client = await provider.awaitClient()
+        try await Self.translatingErrors(to: IncidentError.self) {
+            try await client.rpc(function, params: params).execute()
+        }
     }
 
     /// Los parámetros no tienen valor por defecto en el servidor: un null también debe enviarse.

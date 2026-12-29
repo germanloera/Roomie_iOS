@@ -28,7 +28,7 @@ public enum PaymentsDestination: Int, CaseIterable, Identifiable, Sendable {
 public struct PaymentsScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    @State private var selectedDestination: PaymentsDestination = .services
+    @Environment(PaymentsViewModel.self) private var vm: PaymentsViewModel?
 
     public var id: Int = -1
 
@@ -37,16 +37,24 @@ public struct PaymentsScreen: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        if let vm {
+            content(vm: vm)
+        }
+    }
+
+    private func content(vm: PaymentsViewModel) -> some View {
+        @Bindable var vm = vm
+
+        return VStack(alignment: .leading, spacing: 0) {
             HomeTabHeader(id: id)
         
             HStack(spacing: 0) {
                 ForEach(PaymentsDestination.allCases) { destination in
-                    let isSelected = selectedDestination == destination
+                    let isSelected = vm.section == destination
 
                     Button {
                         withAnimation(.easeInOut(duration: 0.2)) {
-                            selectedDestination = destination
+                            vm.section = destination
                         }
                     } label: {
 
@@ -76,7 +84,7 @@ public struct PaymentsScreen: View {
             .zIndex(1)
 
             Group {
-                switch selectedDestination {
+                switch vm.section {
                 case .services:
                     PaymentsServicesTab()
                 case .incidents:
@@ -86,12 +94,28 @@ public struct PaymentsScreen: View {
 
 
 
-        }.scrollIndicators(.hidden)
-           
-    
+        }
+        .scrollIndicators(.hidden)
+        .errorAlert($vm.errorMessage)
+        .roomieSheet(
+            item: Binding(get: { vm.sheet }, set: { if $0 == nil { vm.closeSheet() } }),
+            detents: detents(for: vm.sheet)
+        ) { sheet in
+            switch sheet {
+            case .create: SharedPaymentBottomSheet(vm: vm)
+            case .notify(let share): NotifyPaymentBottomSheet(vm: vm, share: share)
+            case .review(let share): ReviewPaymentBottomSheet(vm: vm, share: share)
+            case .incident: IncidentBottomSheet(vm: vm)
+            }
+        }
+    }
 
-
-
+    /// Las hojas altas abren completas para no esconder los botones.
+    private func detents(for sheet: PaymentSheet?) -> Set<PresentationDetent> {
+        switch sheet {
+        case .review, .incident: [.large]
+        default: [.medium, .large]
+        }
     }
 }
 
@@ -102,5 +126,6 @@ public struct PaymentsScreen: View {
 
         PaymentsScreen()
             .environment(NavigationRouter())
+            .environment(PaymentsViewModel())
     }
 }

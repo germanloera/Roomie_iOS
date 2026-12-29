@@ -152,8 +152,12 @@ struct NotificationFlowTests {
         try open(PushMessage(kind: .pay, title: "Pago"))
         #expect(navigation.path.isEmpty)
         #expect(router.takeRequestedTab(for: .registered) == nil)
-        #expect(router.takeRequestedTab(for: .tenant) == HomeTabsTenantLeaseholder.payments.id)
+        let request = try #require(router.takeRequestedTab(for: .tenant))
+        #expect(request.index == HomeTabsTenantLeaseholder.payments.id && request.section == .services)
         #expect(router.takeRequestedTab(for: .tenant) == nil)
+
+        try open(PushMessage(kind: .incident, title: "Fuga"))
+        #expect(router.takeRequestedTab(for: .tenant)?.section == .incidents)
     }
 
     @Test("Un aviso de otra cuenta no navega ni se marca")
