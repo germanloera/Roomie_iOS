@@ -70,11 +70,11 @@ public struct ToggleChip: View {
     }
 
     private var backgroundColor: Color {
-        selectedValue ? Color.roomie.pine : Color.roomie.buttonGlass
+        selectedValue ? Color.roomie.pineFill : Color.roomie.buttonGlass
     }
 
     private var textColor: Color {
-        selectedValue ? Color.roomie.homeGreenCardSubtitle : Color.roomie.ink
+        selectedValue ? .white : Color.roomie.ink
     }
 
     public var body: some View {
@@ -85,11 +85,11 @@ public struct ToggleChip: View {
             }
         } label: {
             Text(text)
-                .font(.dmSans(.regular, size: 12))
-                .lineSpacing(16 - 12)
+                .roomieFont(.caption)
                 .foregroundStyle(textColor)
                 .padding(.horizontal, 12)
-                .frame(height: 32)
+                .padding(.vertical, 4)
+                .frame(minHeight: 32)
                 .background(
                     RoundedRectangle(cornerRadius: 100, style: .continuous)
                         .fill(backgroundColor)

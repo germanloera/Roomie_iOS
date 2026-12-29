@@ -86,8 +86,7 @@ public struct PublishAddPaymentSection: View {
                 
             } else {
                 Text(placeHolder)
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
             }
         }

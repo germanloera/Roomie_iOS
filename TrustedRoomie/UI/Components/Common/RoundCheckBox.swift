@@ -28,7 +28,7 @@ public struct RoundCheckBox: View {
         checked: Binding<Bool>,
         enabled: Bool = true,
         size: CGFloat = 24,
-        checkedColor: Color = Color.roomie.pine,
+        checkedColor: Color = Color.roomie.pineFill,
         uncheckedBorderColor: Color = Color.roomie.inputBorder,
         checkmarkColor: Color = .white,
         onCheckedChange: ((Bool) -> Void)? = nil
@@ -48,7 +48,7 @@ public struct RoundCheckBox: View {
         checked: Bool = false,
         enabled: Bool = true,
         size: CGFloat = 24,
-        checkedColor: Color = Color.roomie.pine,
+        checkedColor: Color = Color.roomie.pineFill,
         uncheckedBorderColor: Color = Color.roomie.inputBorder,
         checkmarkColor: Color = .white,
         onCheckedChange: ((Bool) -> Void)? = nil

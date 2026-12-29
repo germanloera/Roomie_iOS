@@ -22,6 +22,7 @@ public struct PaymentIncidentItem: View {
     /// nil si el usuario no puede resolverlo.
     public var onResolve: (() -> Void)?
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var isConfirming = false
 
     public init(
@@ -40,6 +41,14 @@ public struct PaymentIncidentItem: View {
         self.linkedPaymentDetail = linkedPaymentDetail
         self.isSubmitting = isSubmitting
         self.onResolve = onResolve
+    }
+
+    private var statusChip: some View {
+        Chip(
+            text: statusText,
+            color: Color.roomie.sand,
+            textColor: Color.roomie.ink.opacity(0.7)
+        )
     }
 
     public var body: some View {
@@ -64,29 +73,28 @@ public struct PaymentIncidentItem: View {
 
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title)
-                            .font(.dmSans(.semiBold, size: 14))
-                            .lineSpacing(20 - 14)
+                            .roomieFont(.bodyStrong)
                             .foregroundStyle(Color.roomie.ink)
 
                         Text(categoryAndDate)
-                            .font(.dmSans(.regular, size: 12))
-                            .lineSpacing(16 - 12)
+                            .roomieFont(.caption)
                             .foregroundStyle(Color.roomie.mute)
+
+                        // Con texto muy grande no caben lado a lado.
+                        if typeSize.isAccessibilitySize {
+                            statusChip.padding(.top, 4)
+                        }
                     }
 
-                    Spacer()
-
-                    Chip(
-                        text: statusText,
-                        color: Color.roomie.sand,
-                        textColor: Color.roomie.ink.opacity(0.7)
-                    )
+                    if !typeSize.isAccessibilitySize {
+                        Spacer()
+                        statusChip
+                    }
                 }
 
                 if let descriptionText {
                     Text(descriptionText)
-                        .font(.dmSans(.regular, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.ink.opacity(0.75))
 
                     if let linkedPaymentDetail {
@@ -102,14 +110,12 @@ public struct PaymentIncidentItem: View {
                                     .foregroundStyle(Color.roomie.pine)
 
                                 Text("payments.incident.linked_payment")
-                                    .font(.dmSans(.semiBold, size: 14))
-                                    .lineSpacing(20 - 14)
+                                    .roomieFont(.bodyStrong)
                                     .foregroundStyle(Color.roomie.pine)
                             }
 
                             Text(linkedPaymentDetail)
-                                .font(.dmSans(.regular, size: 12))
-                                .lineSpacing(16 - 12)
+                                .roomieFont(.caption)
                                 .foregroundStyle(Color.roomie.mute)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -118,8 +124,7 @@ public struct PaymentIncidentItem: View {
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     } else {
                         Text("payments.incident.no_linked_payment")
-                            .font(.dmSans(.semiBold, size: 12))
-                            .lineSpacing(16 - 12)
+                            .roomieFont(.captionStrong)
                             .foregroundStyle(Color.roomie.ink.opacity(0.75))
                     }
                 }

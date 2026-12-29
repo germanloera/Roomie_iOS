@@ -51,14 +51,6 @@ public struct PaymentPaymentsItem: View {
         self.onRoomieAction = onRoomieAction
     }
 
-    private var titleFont: Font {
-        if showUserDetail {
-            return .fraunces(.semiBold, size: 20)
-        } else {
-            return .dmSans(.semiBold, size: 20)
-        }
-    }
-
     public var body: some View {
         BaseCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
@@ -66,21 +58,18 @@ public struct PaymentPaymentsItem: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title)
-                            .font(titleFont)
-                            .lineSpacing(28 - 20)
+                            .roomieFont(.heading)
                             .foregroundStyle(Color.roomie.ink)
 
                         Text(dueDate)
-                            .font(.dmSans(.regular, size: 12))
-                            .lineSpacing(16 - 12)
+                            .roomieFont(.caption)
                             .foregroundStyle(Color.roomie.mute)
                     }
 
                     Spacer()
 
                     Text(totalAmount)
-                        .font(.dmSans(.extraBold, size: 16))
-                        .lineSpacing(24 - 16)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.ink)
                         .multilineTextAlignment(.trailing)
                 }

@@ -68,17 +68,17 @@ struct NotificationsTabContent: View {
         } else {
             VStack(spacing: 8) {
                 Text(vm.loadFailed ? "notifications.error.load" : "notifications.empty.title")
-                    .font(.fraunces(.semiBold, size: 20))
+                    .roomieFont(.heading)
                     .foregroundStyle(Color.roomie.ink)
 
                 if vm.loadFailed {
                     Button("common.retry") { Task { await vm.load() } }
-                        .font(.dmSans(.semiBold, size: 14))
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.pine)
                         .buttonStyle(.plain)
                 } else {
                     Text("notifications.empty.desc")
-                        .font(.dmSans(.regular, size: 14))
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.mute)
                 }
             }

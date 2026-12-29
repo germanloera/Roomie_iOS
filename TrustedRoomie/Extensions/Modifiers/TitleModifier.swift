@@ -63,7 +63,7 @@ struct TitleModifier: ViewModifier {
             }label: {
                 
                 Text("common.save")
-                    .dmSansFont(size: 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink)
             }
 

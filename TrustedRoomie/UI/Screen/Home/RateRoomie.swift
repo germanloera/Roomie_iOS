@@ -42,15 +42,14 @@ public struct RateRoomie: View {
                 Text(
                     "roomies.rate.disclaimer"
                 )
-                .font(.dmSans(.regular, size: 12))
-                .lineSpacing(16 - 12)
+                .roomieFont(.caption)
                 .foregroundStyle(Color.roomie.mute)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
             BottomCTAButton(
                 text: "roomies.rate.submit",
-                color: Color.roomie.pine
+                color: Color.roomie.pineFill
             ) {
                 send(vm)
             }

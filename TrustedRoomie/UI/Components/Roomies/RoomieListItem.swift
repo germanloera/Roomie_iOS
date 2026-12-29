@@ -57,28 +57,16 @@ public struct RoomieListItem: View {
         BaseCard {
             HStack(alignment: .center, spacing: 8) {
                 // Avatar circular con inicial
-                ZStack {
-                    Circle()
-                        .fill(Color.roomie.warn)
-                        .frame(width: 30, height: 30)
-
-                    Text(initial)
-                        .font(.dmSans(.semiBold, size: 11.4))
-                        .lineSpacing(17.1 - 11.4)
-                        .foregroundStyle(Color.roomie.messageText)
-                }
-                .frame(width: 30, height: 30)
+                InitialsAvatar(initials: initial)
 
                 // Nombre y fecha de inicio
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name)
-                        .font(.dmSans(.semiBold, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.ink)
 
                     Text(sinceDate)
-                        .font(.dmSans(.regular, size: 12))
-                        .lineSpacing(16 - 12)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.mute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

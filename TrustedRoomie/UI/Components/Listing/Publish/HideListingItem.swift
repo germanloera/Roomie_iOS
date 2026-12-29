@@ -38,13 +38,11 @@ public struct HideListingItem: View {
                 // Textos descriptivos
                 VStack(alignment: .leading, spacing: 0) {
                     Text(isHidden ? "listing.visibility.hidden_title" : "listing.visibility.title")
-                        .font(.dmSans(.semiBold, size: 16))
-                        .lineSpacing(24 - 16)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.ink)
 
                     Text(isHidden ? "listing.visibility.hidden_subtitle" : "listing.visibility.subtitle")
-                        .font(.dmSans(.regular, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.mute)
                         .lineLimit(3)
                 }

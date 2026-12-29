@@ -32,9 +32,7 @@ public struct ProfileHistory: View {
             
             VStack(alignment: .leading, spacing: 8) {
                 Text(title.uppercased())
-                    .font(.dmSans(.extraBold, size: 13))
-                    .lineSpacing(19.5 - 13)
-                    .kerning(0.65)
+                    .roomieFont(.section)
                     .foregroundStyle(Color.roomie.mute)
                 
                 BaseCard {
@@ -90,14 +88,12 @@ public struct ApartmentItem: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(topText)
-                    .font(.dmSans(.semiBold, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.bodyStrong)
                     .foregroundStyle(Color.roomie.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(bottomText)
-                    .font(.dmSans(.regular, size: 12))
-                    .lineSpacing(16 - 12)
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.mute)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

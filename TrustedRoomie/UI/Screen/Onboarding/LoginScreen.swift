@@ -26,13 +26,11 @@ public struct LoginScreen: View {
                     .frame(width: 56, height: 56)
 
                 Text("auth.login.title")
-                    .font(.fraunces(.regular, size: 32))
-                    .lineSpacing(40 - 32)
+                    .roomieFont(.display)
                     .foregroundStyle(Color.roomie.ink)
 
                 Text("auth.login.subtitle")
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
 
                 InputWithLabel(
@@ -53,7 +51,7 @@ public struct LoginScreen: View {
                 Button("auth.login.forgot_password") {
                     router.navigate(to: OnboardingRoute.PasswordRecovery)
                 }
-                .font(.dmSans(.semiBold, size: 14))
+                .roomieFont(.bodyStrong)
                 .foregroundStyle(Color.roomie.pine)
 
                 FormErrorText(message: onboardingViewModel.errorMessage)

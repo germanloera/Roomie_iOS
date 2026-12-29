@@ -66,8 +66,7 @@ public struct PublishAdd: View {
                 }
 
                 Text(text)
-                    .font(.dmSans(.semiBold, size: 12))
-                    .lineSpacing(16 - 12)
+                    .roomieFont(.captionStrong)
                     .foregroundStyle(Color.roomie.pine)
                     .multilineTextAlignment(.center)
             }

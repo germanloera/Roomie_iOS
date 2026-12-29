@@ -15,7 +15,7 @@ struct PlannerEventTab: View {
 
         if vm.house.events.isEmpty {
             Text("planner.events.empty")
-                .font(.dmSans(.regular, size: 14))
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.mute)
         }
         ForEach(vm.house.events) { item($0) }

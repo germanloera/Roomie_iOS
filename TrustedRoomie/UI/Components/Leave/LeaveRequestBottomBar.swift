@@ -22,7 +22,7 @@ public struct LeaveRequestBottomBar: View {
         text: LocalizedText = "roomies.leave_request.submit",
         subtitle: LocalizedText = "roomies.leave_request.final_confirmation",
         iconName: String = "exit_icon",
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         onLeaveTap: (() -> Void)? = nil
     ) {
         self.text = text
@@ -37,7 +37,7 @@ public struct LeaveRequestBottomBar: View {
         text: String,
         subtitle: String = "",
         iconName: String = "exit_icon",
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         onLeaveTap: (() -> Void)? = nil
     ) {
         self.init(

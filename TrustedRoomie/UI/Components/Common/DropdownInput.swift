@@ -127,11 +127,11 @@ public struct DropdownInput<T: Hashable & Sendable>: View {
                     Group {
                         if let selected = currentOption {
                             Text(selected.label)
-                                .font(.dmSans(.regular, size: 15))
+                                .roomieFont(.body)
                                 .foregroundStyle(Color.roomie.ink)
                         } else {
                             Text(placeHolder)
-                                .font(.dmSans(.regular, size: 15))
+                                .roomieFont(.body)
                                 .foregroundStyle(Color.roomie.mute)
                         }
                     }
@@ -165,7 +165,7 @@ public struct DropdownInput<T: Hashable & Sendable>: View {
             // Mensaje de Error
             if shouldShowError {
                 Text(resolvedErrorMessage)
-                    .font(.dmSans(.regular, size: 12))
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.error)
                     .padding(.horizontal, 4)
                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -195,7 +195,7 @@ public struct DropdownInput<T: Hashable & Sendable>: View {
                     } label: {
                         HStack {
                             Text(option.label)
-                                .font(.dmSans(.regular, size: 15))
+                                .roomieFont(.body)
                                 .foregroundStyle(Color.roomie.ink)
 
                             Spacer()
@@ -274,7 +274,7 @@ public struct DropdownInput<T: Hashable & Sendable>: View {
 
                     if let selected = selectedType {
                         Text("Seleccionado: \(selected.label)")
-                            .font(.dmSans(.medium, size: 14))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.pine)
                     }
                 }

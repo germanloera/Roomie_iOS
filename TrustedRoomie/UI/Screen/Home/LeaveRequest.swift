@@ -46,27 +46,15 @@ public struct LeaveRequest: View {
                 // Tarjeta de información del inquilino
                 BaseCard {
                     HStack(alignment: .center, spacing: 8) {
-                        ZStack {
-                            Circle()
-                                .fill(Color.roomie.warn)
-                                .frame(width: 30, height: 30)
-
-                            Text(name.initials())
-                                .font(.dmSans(.semiBold, size: 11.4))
-                                .lineSpacing(17.1 - 11.4)
-                                .foregroundStyle(Color.roomie.messageText)
-                        }
-                        .frame(width: 30, height: 30)
+                        InitialsAvatar(initials: name.initials())
 
                         VStack(alignment: .leading, spacing: 0) {
                             Text(name)
-                                .font(.dmSans(.semiBold, size: 14))
-                                .lineSpacing(20 - 14)
+                                .roomieFont(.bodyStrong)
                                 .foregroundStyle(Color.roomie.ink)
 
                             Text(roleText(vm.selectedRoomie?.role))
-                                .font(.dmSans(.regular, size: 12))
-                                .lineSpacing(16 - 12)
+                                .roomieFont(.caption)
                                 .foregroundStyle(Color.roomie.mute)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -79,8 +67,7 @@ public struct LeaveRequest: View {
                     Text(
                         vm.isTitular ? "roomies.leave_request.titular_notice" : "roomies.invite.notice"
                     )
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink.opacity(0.7))
                 }
                 .padding(12)
@@ -90,8 +77,7 @@ public struct LeaveRequest: View {
 
                 // Etiqueta Razón
                 Text("roomies.leave_request.reason_label")
-                    .font(.dmSans(.semiBold, size: 12))
-                    .lineSpacing(16 - 12)
+                    .roomieFont(.captionStrong)
                     .foregroundStyle(Color.roomie.mute)
 
                 // Chips de selección de motivo (Flow / Wrapping)
@@ -120,8 +106,7 @@ public struct LeaveRequest: View {
 
                 // Mensaje informativo inferior
                 Text("roomies.leave_request.acceptance_notice")
-                    .font(.dmSans(.regular, size: 12))
-                    .lineSpacing(16 - 12)
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.mute)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

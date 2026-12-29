@@ -39,12 +39,12 @@ public struct RoomiePrimaryButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .roomieFont(.labelLarge)
+            .roomieFont(.captionStrong)
             .foregroundStyle(Color.white)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .background(
-                isDestructive ? Color.roomie.error : Color.roomie.clay
+                isDestructive ? Color.roomie.error : Color.roomie.clayFill
             )
             .clipShape(RoundedRectangle(cornerRadius: RoomieRadius.small, style: .continuous))
             .opacity(configuration.isPressed ? 0.85 : 1.0)
@@ -56,11 +56,11 @@ public struct RoomiePrimaryButtonStyle: ButtonStyle {
 public struct RoomiePineButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .roomieFont(.labelLarge)
+            .roomieFont(.captionStrong)
             .foregroundStyle(Color.white)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(Color.roomie.pine)
+            .background(Color.roomie.pineFill)
             .clipShape(RoundedRectangle(cornerRadius: RoomieRadius.small, style: .continuous))
             .opacity(configuration.isPressed ? 0.85 : 1.0)
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)

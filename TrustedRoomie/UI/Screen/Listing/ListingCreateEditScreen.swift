@@ -46,7 +46,7 @@ public struct ListingCreateEditScreen: View {
             } else if vm.loadFailed {
                 VStack(spacing: 12) {
                     Text("listing.error.load")
-                        .font(.dmSans(.regular, size: 14))
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.mute)
                         .multilineTextAlignment(.center)
                     Button("common.retry") { Task { await load() } }

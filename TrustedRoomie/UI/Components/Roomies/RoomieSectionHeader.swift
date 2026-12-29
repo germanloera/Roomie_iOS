@@ -42,9 +42,7 @@ public struct RoomieSectionHeader: View {
     public var body: some View {
         HStack(alignment: .center) {
             text.text.textCase(.uppercase)
-                .font(.dmSans(.semiBold, size: 13))
-                .lineSpacing(19.5 - 13)
-                .kerning(0.65)
+                .roomieFont(.section)
                 .foregroundStyle(Color.roomie.mute)
 
             Spacer()
@@ -54,8 +52,7 @@ public struct RoomieSectionHeader: View {
                     onTap?()
                 } label: {
                     rightText.text
-                        .font(.dmSans(.semiBold, size: 12))
-                        .lineSpacing(16 - 12)
+                        .roomieFont(.captionStrong)
                         .foregroundStyle(Color.roomie.pine)
                         .multilineTextAlignment(.center)
                 }

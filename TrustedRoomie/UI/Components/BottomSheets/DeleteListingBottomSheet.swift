@@ -116,8 +116,7 @@ public struct DeleteListingBottomSheetContent: View {
             // Header con título e icono de cerrar
             HStack(alignment: .center) {
                 Text("bottomsheet.delete_listing.title")
-                    .font(.fraunces(.semiBold, size: 20))
-                    .lineSpacing(28 - 20)
+                    .roomieFont(.heading)
                     .foregroundStyle(Color.roomie.ink)
 
                 Spacer()
@@ -137,10 +136,9 @@ public struct DeleteListingBottomSheetContent: View {
             // Texto descriptivo con resaltado
             Text(
                 L10n.Listing.deleteMessage(listingTitle)
-                    .highlight(words: [listingTitle], color: Color.roomie.ink, font: .dmSans(.semiBold, size: 14))
+                    .highlight(words: [listingTitle], color: Color.roomie.ink, font: RoomieTextStyle.bodyStrong.font)
             )
-            .font(.dmSans(.regular, size: 14))
-            .lineSpacing(20 - 14)
+            .roomieFont(.body)
             .foregroundStyle(Color.roomie.ink)
             .fixedSize(horizontal: false, vertical: true)
 

@@ -60,7 +60,7 @@ public struct RoomiesTab: View {
                             .padding(.top, 40)
                     } else if vm.hasLoadedOccupancy && vm.occupancy == nil {
                         Text("roomies.empty")
-                            .font(.dmSans(.regular, size: 14))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.mute)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)

@@ -28,11 +28,11 @@ public struct AddEventItem: View {
                 FutureDatePicker(label: "planner.field.date", date: $date)
 
                 DatePicker("planner.field.time", selection: $date, displayedComponents: .hourAndMinute)
-                    .font(.dmSans(.semiBold, size: 12))
+                    .roomieFont(.captionStrong)
                     .foregroundStyle(Color.roomie.mute)
                     .tint(Color.roomie.pine)
 
-                GreenCTAButton(text: "planner.events.add", systemIcon: "plus", color: Color.roomie.pine) {
+                GreenCTAButton(text: "planner.events.add", systemIcon: "plus", color: Color.roomie.pineFill) {
                     Task {
                         if await onAdd(title, date) {
                             title = ""

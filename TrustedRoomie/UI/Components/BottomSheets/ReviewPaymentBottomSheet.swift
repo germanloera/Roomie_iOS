@@ -22,7 +22,7 @@ struct ReviewPaymentBottomSheet: View {
             Task { await vm.reviewPayment(accept: true) }
         } content: {
             Text(verbatim: "\(vm.payment(of: share)?.name ?? "") · \(share.amount.currencyText(nil))")
-                .font(.dmSans(.semiBold, size: 16))
+                .roomieFont(.bodyStrong)
                 .foregroundStyle(Color.roomie.ink)
 
             receipt

@@ -169,7 +169,7 @@ struct HomeTabContent: View {
 
     private func emptyText(_ key: LocalizedStringKey) -> some View {
         Text(key)
-            .font(.dmSans(.regular, size: 14))
+            .roomieFont(.body)
             .foregroundStyle(Color.roomie.mute)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

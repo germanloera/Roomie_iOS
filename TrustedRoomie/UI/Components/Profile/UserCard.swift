@@ -15,51 +15,35 @@ public struct UserCard: View {
     public var user: User
     /// Sin reseñas llega nil y no se muestra.
     public var averageRating: Double?
-    public var avatarColor: Color
 
     public init(
         user: User = User(),
-        averageRating: Double? = nil,
-        avatarColor: Color = Color.roomie.warn
+        averageRating: Double? = nil
     ) {
         self.user = user
         self.averageRating = averageRating
-        self.avatarColor = avatarColor
     }
 
     public var body: some View {
         BaseCard {
             VStack(spacing: 8) {
-                ZStack {
-                    Circle()
-                        .fill(avatarColor)
-                        .frame(width: 72, height: 72)
-
-                    Text(user.name.initials())
-                        .font(.dmSans(.semiBold, size: 27.36))
-                        .lineSpacing(41.04 - 27.36)
-                        .foregroundStyle(Color.roomie.messageText)
-                }
-                .frame(width: 72, height: 72)
+                InitialsAvatar(initials: user.name.initials(), size: 72)
 
                 Text(user.name)
-                    .font(.fraunces(.semiBold, size: 24))
-                    .lineSpacing(32 - 24)
+                    .roomieFont(.title)
                     .foregroundStyle(Color.roomie.ink)
                     .multilineTextAlignment(.center)
 
                 if !user.nickname.orEmpty.isEmpty {
                     Text(user.nickname.orEmpty)
-                        .font(.dmSans(.regular, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.mute)
                         .multilineTextAlignment(.center)
                 }
 
                
                 Text(user.role.label)
-                        .font(.dmSans(.regular, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.mute)
                         .multilineTextAlignment(.center)
                 

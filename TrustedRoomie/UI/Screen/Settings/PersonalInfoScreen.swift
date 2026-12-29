@@ -75,8 +75,7 @@ public struct PersonalInfoScreen: View {
                     BaseListingCardSection(label: "settings.personal_info.emergency_contacts") {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("settings.personal_info.emergency_disclaimer")
-                                .font(.dmSans(.regular, size: 12))
-                                .lineSpacing(16 - 12)
+                                .roomieFont(.caption)
                                 .foregroundStyle(Color.roomie.emergencyText)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             
@@ -166,7 +165,7 @@ public struct PersonalInfoScreen: View {
             }label: {
                 
                 Text("common.save")
-                    .dmSansFont(size: 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink)
             }
             .disabled(!viewmodel.canEdit)

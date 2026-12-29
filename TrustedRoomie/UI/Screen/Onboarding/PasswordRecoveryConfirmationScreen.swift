@@ -38,13 +38,11 @@ public struct PasswordRecoveryConfirmationScreen: View {
                     .frame(width: 56, height: 56)
                 
                 Text("auth.recovery_confirm.title")
-                    .font(.fraunces(.regular, size: 32))
-                    .lineSpacing(40 - 32)
+                    .roomieFont(.display)
                     .foregroundStyle(Color.roomie.ink)
                 
                 BasicText(message)
-                    .font(.dmSans(.semiBold, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.bodyStrong)
                     .foregroundStyle(Color.roomie.mute)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 30)

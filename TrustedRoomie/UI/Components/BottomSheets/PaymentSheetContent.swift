@@ -21,7 +21,7 @@ struct PaymentSheetContent<Content: View>: View {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(alignment: .center, spacing: 12) {
                     Text(title)
-                        .font(.fraunces(.semiBold, size: 20))
+                        .roomieFont(.heading)
                         .foregroundStyle(Color.roomie.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -42,7 +42,7 @@ struct PaymentSheetContent<Content: View>: View {
 
                 if let errorMessage {
                     Text(errorMessage)
-                        .font(.dmSans(.regular, size: 14))
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.destructive)
                 }
 
@@ -62,7 +62,7 @@ struct PaymentSheetNote: View {
 
     var body: some View {
         Text(text)
-            .font(.dmSans(.regular, size: 12))
+            .roomieFont(.caption)
             .foregroundStyle(Color.roomie.mute)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

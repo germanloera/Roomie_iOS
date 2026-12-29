@@ -68,8 +68,7 @@ public struct PublishCurrentAddress: View {
                         .padding(.top, 2)
 
                     Text("listing.publish.address_disclaimer")
-                        .font(.dmSans(.regular, size: 12))
-                        .lineSpacing(16 - 12)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.pine)
                         .fixedSize(horizontal: false, vertical: true)
                 }

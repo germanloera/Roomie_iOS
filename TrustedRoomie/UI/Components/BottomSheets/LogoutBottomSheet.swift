@@ -129,8 +129,7 @@ public struct LogoutBottomSheetContent: View {
             // Header con título e icono de cerrar
             HStack(alignment: .center) {
                 Text(title)
-                    .font(.fraunces(.semiBold, size: 20))
-                    .lineSpacing(28 - 20)
+                    .roomieFont(.heading)
                     .foregroundStyle(Color.roomie.ink)
 
                 Spacer()
@@ -149,8 +148,7 @@ public struct LogoutBottomSheetContent: View {
 
             // Mensaje informativo
             Text(descriptionText)
-                .font(.dmSans(.regular, size: 14))
-                .lineSpacing(20 - 14)
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.ink)
                 .fixedSize(horizontal: false, vertical: true)
 

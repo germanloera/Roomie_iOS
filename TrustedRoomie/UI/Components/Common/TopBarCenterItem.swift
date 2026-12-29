@@ -25,12 +25,12 @@ public struct TopBarCenter: View {
                 if let _title = self.title {
                     
                     Text(_title)
-                        .frauncesFont(.semiBold ,size: 24)
+                        .roomieFont(.title)
                         .foregroundStyle(Color.roomie.ink)
                 }
                 if let _sub = self.subTitle{
                     Text(_sub)
-                        .dmSansFont(size: 12)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.mute)
                 }
             }

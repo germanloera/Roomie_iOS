@@ -75,15 +75,13 @@ public struct ListingMonthlySectionItem: View {
         VStack(spacing: 0) {
             HStack(alignment: .top) {
                 Text(item)
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
 
                 Spacer()
 
                 Text(amount)
-                    .font(.dmSans(.semiBold, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.bodyStrong)
                     .foregroundStyle(Color.roomie.ink)
             }
             .padding(.vertical, 8)

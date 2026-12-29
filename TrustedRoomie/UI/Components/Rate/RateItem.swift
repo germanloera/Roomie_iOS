@@ -42,22 +42,11 @@ public struct RateItem: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: 8) {
                     // Avatar con inicial
-                    ZStack {
-                        Circle()
-                            .fill(Color.roomie.warn)
-                            .frame(width: 30, height: 30)
-
-                        Text(initial)
-                            .font(.dmSans(.semiBold, size: 11.4))
-                            .lineSpacing(17.1 - 11.4)
-                            .foregroundStyle(Color.roomie.messageText)
-                    }
-                    .frame(width: 30, height: 30)
+                    InitialsAvatar(initials: initial)
 
                     // Nombre del usuario
                     Text(name)
-                        .font(.dmSans(.semiBold, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
 

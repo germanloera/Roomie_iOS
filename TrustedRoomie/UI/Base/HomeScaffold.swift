@@ -69,7 +69,7 @@ public extension HomeScaffold where BottomBar == EmptyView {
     NavigationStack {
         BaseScaffold(title: "Mi Perfil") {
             Text("Contenido de prueba")
-                .roomieFont(.bodyLarge)
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.ink)
         }
     }

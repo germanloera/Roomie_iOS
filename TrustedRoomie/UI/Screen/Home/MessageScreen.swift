@@ -46,7 +46,7 @@ public struct MessageScreen: View {
 
             if vm.isDraftTooLong {
                 Text("chats.error.too_long")
-                    .font(.dmSans(.regular, size: 12))
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.error)
             }
 

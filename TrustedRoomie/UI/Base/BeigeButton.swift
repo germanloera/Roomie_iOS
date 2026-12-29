@@ -28,8 +28,7 @@ public struct BeigeButton: View {
             onTap?()
         } label: {
             text.text
-                .font(.dmSans(.semiBold, size: 15))
-                .lineSpacing(22.5 - 15)
+                .roomieFont(.bodyStrong)
                 .foregroundStyle(Color.roomie.ink)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)

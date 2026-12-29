@@ -26,7 +26,7 @@ public struct PaymentsIncidents: View {
 
                     if vm.loadFailed {
                         Text("common.load_error")
-                            .font(.dmSans(.regular, size: 14))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.destructive)
                         BaseSimpleButton(text: "common.retry") { reload(vm) }
                     } else if !vm.hasLoaded {
@@ -35,7 +35,7 @@ public struct PaymentsIncidents: View {
                             .padding(.top, 40)
                     } else if vm.house.incidents.isEmpty {
                         Text("home.incidents.empty")
-                            .font(.dmSans(.regular, size: 14))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.mute)
                     }
                     ForEach(vm.house.incidents) { incident in

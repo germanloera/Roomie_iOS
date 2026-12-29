@@ -28,13 +28,11 @@ public struct SignInScreen: View {
                     .frame(width: 56, height: 56)
 
                 Text("auth.signin.title")
-                    .font(.fraunces(.regular, size: 32))
-                    .lineSpacing(40 - 32)
+                    .roomieFont(.display)
                     .foregroundStyle(Color.roomie.ink)
 
                 Text("auth.signin.subtitle")
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
 
                 InputWithLabel(
@@ -68,8 +66,7 @@ public struct SignInScreen: View {
                 )
 
                 Text("auth.signin.terms_notice")
-                    .font(.dmSans(.regular, size: 12))
-                    .lineSpacing(16 - 12)
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.mute)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, alignment: .center)

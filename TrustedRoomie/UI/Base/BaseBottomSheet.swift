@@ -256,13 +256,13 @@ public extension View {
         ) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Título del BottomSheet")
-                    .font(.dmSans(.semiBold, size: 20))
+                    .roomieFont(.heading)
                     .foregroundStyle(Color.roomie.ink)
 
                 Spacer().frame(height: 8)
 
                 Text("Este es un ejemplo del contenido renderizado dentro del BaseBottomSheet maestro.")
-                    .font(.dmSans(.regular, size: 14))
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
 
                 Spacer().frame(height: 24)

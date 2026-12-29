@@ -88,14 +88,13 @@ public struct Chip: View {
             }
 
             text.text
-                .font(.dmSans(.semiBold, size: 11))
-                .lineSpacing(16.5 - 11)
+                .roomieFont(.captionStrong)
                 .foregroundStyle(textColor)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
         .background(color)
-        .clipShape(Capsule(style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -231,8 +230,7 @@ public struct GlassChip: View {
             }
 
             text.text
-                .font(.dmSans(.semiBold, size: 16))
-                .lineSpacing(16 - 12)
+                .roomieFont(.bodyStrong)
                 .foregroundStyle(Color.roomie.ink)
                 .multilineTextAlignment(.center)
         }

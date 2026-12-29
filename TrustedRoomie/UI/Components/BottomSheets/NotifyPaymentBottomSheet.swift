@@ -59,13 +59,11 @@ struct NotifyPaymentBottomSheet: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     Text("bottomsheet.notify_payment.attach_receipt")
-                        .font(.dmSans(.semiBold, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.ink)
 
                     Text("bottomsheet.notify_payment.attach_hint")
-                        .font(.dmSans(.regular, size: 12))
-                        .lineSpacing(16 - 12)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.mute)
                 }
 

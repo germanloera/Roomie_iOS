@@ -26,17 +26,14 @@ public struct NotificationsScreen: View {
        VStack {
             VStack(alignment: .leading, spacing: 10) {
                 Text("settings.notifications.description")
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 13) {
                         Text("settings.notifications.channels")
-                            .font(.dmSans(.extraBold, size: 13))
-                            .lineSpacing(19.5 - 13)
-                            .tracking(0.65)
+                            .roomieFont(.section)
                             .foregroundStyle(Color.roomie.mute)
                             .padding(.top, 4)
 
@@ -68,8 +65,7 @@ public struct NotificationsScreen: View {
                                 .foregroundStyle(Color.roomie.pine)
 
                             Text("settings.notifications.disclaimer")
-                                .font(.dmSans(.regular, size: 12))
-                                .lineSpacing(16 - 12)
+                                .roomieFont(.caption)
                                 .foregroundStyle(Color.roomie.mute)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -104,13 +100,13 @@ public struct NotificationsScreen: View {
     private var permissionDenied: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("settings.notifications.permission_denied")
-                .font(.dmSans(.regular, size: 12))
+                .roomieFont(.caption)
                 .foregroundStyle(Color.roomie.mute)
 
             Button("permissions.settings_alert.open_settings") {
                 permissions?.openAppSettings()
             }
-            .font(.dmSans(.semiBold, size: 14))
+            .roomieFont(.bodyStrong)
             .foregroundStyle(Color.roomie.pine)
             .buttonStyle(.plain)
         }

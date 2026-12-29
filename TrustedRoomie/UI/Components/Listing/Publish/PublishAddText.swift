@@ -141,7 +141,7 @@ public struct PublishAddMultipleText: View {
 
                     HStack(spacing: 5) {
                         Text(verbatim: "$")
-                            .font(.dmSans(.regular, size: 25))
+                            .roomieFont(.heading)
                             .foregroundStyle(Color.roomie.mute)
 
                         Input(

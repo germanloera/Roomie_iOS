@@ -70,7 +70,7 @@ public struct InvitationScreen: View {
 
             if !invitation.welcomeMessage.isEmpty {
                 Text(verbatim: invitation.welcomeMessage)
-                    .font(.dmSans(.regular, size: 14))
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink)
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -83,11 +83,11 @@ public struct InvitationScreen: View {
     private func term(_ label: LocalizedStringKey, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label)
-                .font(.dmSans(.regular, size: 14))
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.mute)
             Spacer()
             Text(verbatim: value)
-                .font(.dmSans(.semiBold, size: 14))
+                .roomieFont(.bodyStrong)
                 .foregroundStyle(Color.roomie.ink)
         }
         .accessibilityElement(children: .combine)
@@ -111,7 +111,7 @@ public struct InvitationScreen: View {
 
     private func message(_ key: LocalizedStringKey) -> some View {
         Text(key)
-            .font(.dmSans(.regular, size: 14))
+            .roomieFont(.body)
             .foregroundStyle(Color.roomie.mute)
             .multilineTextAlignment(.center)
             .padding(.top, 80)

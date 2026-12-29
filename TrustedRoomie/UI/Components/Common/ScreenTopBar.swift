@@ -62,15 +62,13 @@ public struct ScreenTopBar: View {
             if !title.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     title.text
-                        .font(.fraunces(.semiBold, size: 24))
-                        .lineSpacing(30 - 24)
+                        .roomieFont(.title)
                         .foregroundStyle(Color.roomie.ink)
                         .lineLimit(1)
 
                     if let subtitle, !subtitle.isEmpty {
                         subtitle.text
-                            .font(.dmSans(.regular, size: 12))
-                            .lineSpacing(16 - 12)
+                            .roomieFont(.caption)
                             .foregroundStyle(Color.roomie.mute)
                             .lineLimit(1)
                     }

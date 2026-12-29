@@ -114,8 +114,7 @@ public struct NotifyLeaveBottomSheetContent: View {
             // Header con título e icono de cerrar
             HStack(alignment: .center) {
                 Text("bottomsheet.notify_leave.title")
-                    .font(.fraunces(.semiBold, size: 20))
-                    .lineSpacing(28 - 20)
+                    .roomieFont(.heading)
                     .foregroundStyle(Color.roomie.ink)
 
                 Spacer()
@@ -144,14 +143,12 @@ public struct NotifyLeaveBottomSheetContent: View {
                         .foregroundStyle(Color.roomie.destructive)
 
                     Text("bottomsheet.notify_leave.desc_1")
-                        .font(.dmSans(.semiBold, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.destructive)
                 }
 
                 Text("bottomsheet.notify_leave.desc_2")
-                    .font(.dmSans(.regular, size: 12))
-                    .lineSpacing(19.5 - 12)
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.emergencyText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -165,8 +162,7 @@ public struct NotifyLeaveBottomSheetContent: View {
 
             // Motivo especificado
             Text("bottomsheet.notify_leave.reason \(reason)")
-                .font(.dmSans(.regular, size: 14))
-                .lineSpacing(20 - 14)
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.mute)
 
             // Botones de acción (Cancelar y Enviar solicitud)

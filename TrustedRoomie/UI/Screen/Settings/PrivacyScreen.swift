@@ -33,9 +33,7 @@ public struct PrivacyScreen: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 13) {
                     Text(L10n.string("settings.privacy.security").uppercased())
-                        .font(.dmSans(.extraBold, size: 13))
-                        .lineSpacing(19.5 - 13)
-                        .tracking(0.65)
+                        .roomieFont(.section)
                         .foregroundStyle(Color.roomie.mute)
                         .padding(.top, 4)
 
@@ -54,9 +52,7 @@ public struct PrivacyScreen: View {
 
                     if sessionManager?.currentUser?.verified == true {
                         Text(L10n.string("settings.privacy.verification").uppercased())
-                            .font(.dmSans(.extraBold, size: 13))
-                            .lineSpacing(19.5 - 13)
-                            .tracking(0.65)
+                            .roomieFont(.section)
                             .foregroundStyle(Color.roomie.mute)
                             .padding(.top, 8)
 

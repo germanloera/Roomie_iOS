@@ -23,7 +23,7 @@ public struct BottomCTAButton: View {
         text: LocalizedText = "",
         subtitle: LocalizedText? = nil,
         icon: Image? = nil,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         isEmergency: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
@@ -39,7 +39,7 @@ public struct BottomCTAButton: View {
         text: LocalizedText = "",
         subtitle: LocalizedText? = nil,
         systemIcon: String,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         isEmergency: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
@@ -55,7 +55,7 @@ public struct BottomCTAButton: View {
         text: LocalizedText = "",
         subtitle: LocalizedText? = nil,
         iconName: String,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         isEmergency: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
@@ -72,7 +72,7 @@ public struct BottomCTAButton: View {
         text: String,
         subtitle: String? = nil,
         icon: Image? = nil,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         isEmergency: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
@@ -90,7 +90,7 @@ public struct BottomCTAButton: View {
         text: String,
         subtitle: String? = nil,
         systemIcon: String,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         isEmergency: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
@@ -108,7 +108,7 @@ public struct BottomCTAButton: View {
         text: String,
         subtitle: String? = nil,
         iconName: String,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         isEmergency: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
@@ -145,8 +145,7 @@ public struct BottomCTAButton: View {
 
             if let subtitle, !subtitle.isEmpty {
                 subtitle.text
-                    .font(.dmSans(.regular, size: 11))
-                    .lineSpacing(16.5 - 11)
+                    .roomieFont(.caption)
                     .foregroundStyle(subtitleTextColor)
                     .multilineTextAlignment(.center)
             }

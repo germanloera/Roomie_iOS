@@ -31,9 +31,7 @@ public struct ExploreList: View {
             // Cabecera: Conteo de habitaciones y botón para ver mapa
             HStack(alignment: .center) {
                 Text("explore.rooms_in_area \(vm.properties.count)")
-                    .font(.dmSans(.extraBold, size: 13))
-                    .tracking(0.65)
-                    .lineSpacing(19.5 - 13)
+                    .roomieFont(.section)
                     .foregroundStyle(Color.roomie.mute)
 
                 Spacer()
@@ -60,8 +58,8 @@ public struct ExploreList: View {
                             subtitle: "explore.login_banner_subtitle",
                             iconName: "lock_white",
                             titleColor: Color.roomie.ink,
-                            iconBackground: Color.roomie.pine,
-                            iconTint: Color.roomie.pineContainer,
+                            iconBackground: Color.roomie.pineFill,
+                            iconTint: .white,
                             rightIcon: Image("outline_chevron_right_24")
                         ) {
                             router?.navigate(to:  OnboardingRoute.Login)
@@ -69,7 +67,7 @@ public struct ExploreList: View {
                     }
                     if vm.showsEmptyMessage {
                         Text("explore.empty_area")
-                            .font(.dmSans(.regular, size: 14))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.mute)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
@@ -77,7 +75,7 @@ public struct ExploreList: View {
                     } else if vm.searchFailed {
                         VStack(spacing: 12) {
                             Text("explore.search_failed")
-                                .font(.dmSans(.regular, size: 14))
+                                .roomieFont(.body)
                                 .foregroundStyle(Color.roomie.mute)
                                 .multilineTextAlignment(.center)
                             Button("common.retry") { vm.retry() }

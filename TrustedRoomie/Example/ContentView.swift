@@ -18,11 +18,11 @@ struct ContentView: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text("example.load_error")
-                                .roomieFont(.labelLarge)
+                                .roomieFont(.captionStrong)
                                 .foregroundStyle(Color.roomie.ink)
 
                             Text(errorMessage)
-                                .roomieFont(.bodyMedium)
+                                .roomieFont(.caption)
                                 .foregroundStyle(Color.roomie.mute)
                         }
 
@@ -46,7 +46,7 @@ struct ContentView: View {
                         ProgressView()
                             .tint(Color.roomie.pine)
                         Text("planner.tasks.loading")
-                            .roomieFont(.bodyMedium)
+                            .roomieFont(.caption)
                             .foregroundStyle(Color.roomie.mute)
                     }
                     Spacer()
@@ -62,7 +62,7 @@ struct ContentView: View {
                             .onDelete(perform: viewModel.deleteTask)
                         } header: {
                             Text("example.tasks_title")
-                                .roomieFont(.titleMedium)
+                                .roomieFont(.bodyStrong)
                                 .foregroundStyle(Color.roomie.pine)
                                 .textCase(nil)
                                 .padding(.leading, 4)
@@ -74,11 +74,11 @@ struct ContentView: View {
                         if viewModel.tasks.isEmpty && !viewModel.isLoading {
                             ContentUnavailableView {
                                 Label("example.tasks_empty", systemImage: "tray")
-                                    .roomieFont(.headlineLarge)
+                                    .roomieFont(.title)
                                     .foregroundStyle(Color.roomie.ink)
                             } description: {
                                 Text("example.tasks_empty_desc")
-                                    .roomieFont(.bodyMedium)
+                                    .roomieFont(.caption)
                                     .foregroundStyle(Color.roomie.mute)
                             }
                         }
@@ -95,7 +95,7 @@ struct ContentView: View {
                             .foregroundStyle(Color.roomie.mute)
 
                         TextField("example.new_task_placeholder", text: $newTaskTitle)
-                            .roomieFont(.bodyLarge)
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.ink)
                     }
                     .padding(.horizontal, 12)
@@ -136,7 +136,7 @@ struct ContentView: View {
                             Image(systemName: "rectangle.portrait.and.arrow.right")
                             Text("example.open")
                         }
-                        .roomieFont(.labelLarge)
+                        .roomieFont(.captionStrong)
                         .foregroundStyle(Color.roomie.pine)
                     }
                 }
@@ -177,7 +177,7 @@ struct ContentView: View {
             .buttonStyle(.plain)
 
             Text(task.title)
-                .roomieFont(.bodyLarge)
+                .roomieFont(.body)
                 .strikethrough(task.completed, color: Color.roomie.mute)
                 .foregroundStyle(task.completed ? Color.roomie.mute : Color.roomie.ink)
 

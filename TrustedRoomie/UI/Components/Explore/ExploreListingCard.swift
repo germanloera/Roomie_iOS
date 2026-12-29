@@ -96,38 +96,34 @@ public struct ExploreListingCard: View {
                                 Spacer(minLength: 4)
 
                                 Text(item.roommateCount)
-                                    .font(.dmSans(.regular, size: 11))
-                                    .lineSpacing(16.5 - 11)
+                                    .roomieFont(.caption)
                                     .foregroundStyle(Color.roomie.mute)
                             }
                         }
 
                         // Property title — 1 line with ellipsis
                         Text(item.title)
-                            .font(.dmSans(.semiBold, size: 15))
-                            .lineSpacing(22.5 - 15)
+                            .roomieFont(.bodyStrong)
                             .foregroundStyle(Color.roomie.ink)
                             .lineLimit(1)
                             .truncationMode(.tail)
 
                         // Location
                         Text(item.location)
-                            .font(.dmSans(.regular, size: 12))
-                            .lineSpacing(16 - 12)
+                            .roomieFont(.caption)
                             .foregroundStyle(Color.roomie.mute)
                             .lineLimit(1)
 
                         // Price: bold pine + muted "/ mes"
                         HStack(alignment: .firstTextBaseline, spacing: 2) {
                             Text(item.price)
-                                .font(.dmSans(.extraBold, size: 15))
+                                .roomieFont(.bodyStrong)
                                 .foregroundStyle(Color.roomie.pine)
 
                             Text("listing.price.per_month_suffix")
-                                .font(.dmSans(.regular, size: 12))
+                                .roomieFont(.caption)
                                 .foregroundStyle(Color.roomie.mute)
                         }
-                        .lineSpacing(22.5 - 15)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }

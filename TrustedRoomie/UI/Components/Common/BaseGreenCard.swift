@@ -36,7 +36,7 @@ public struct BaseGreenCard<Content: View>: View {
         .padding(padding)
         .background(
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(Color.roomie.pine)
+                .fill(Color.roomie.pineFill)
                 .shadow(color: Color.roomie.ink.opacity(0.08), radius: 2, x: 0, y: 1)
         )
         .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))

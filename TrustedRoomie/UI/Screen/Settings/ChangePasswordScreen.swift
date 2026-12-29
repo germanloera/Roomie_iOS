@@ -25,8 +25,7 @@ public struct ChangePasswordScreen: View {
                     Text(
                         "settings.change_password.instructions"
                     )
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
                     .frame(maxWidth: .infinity, alignment: .leading)
 

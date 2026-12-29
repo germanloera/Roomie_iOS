@@ -65,8 +65,7 @@ public struct ProfileEmptyState: View {
 
             // Título
             title.text
-                .font(.fraunces(.semiBold, size: 24))
-                .lineSpacing(32 - 24)
+                .roomieFont(.title)
                 .foregroundStyle(Color.roomie.ink)
                 .multilineTextAlignment(.center)
 
@@ -74,11 +73,10 @@ public struct ProfileEmptyState: View {
 
             // Subtítulo
             subtitle.text
-                .font(.dmSans(.regular, size: 14))
-                .lineSpacing(20 - 14)
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.mute)
                 .multilineTextAlignment(.center)
-                .frame(width: 306)
+                .frame(maxWidth: 306)
                 .padding(.bottom, 20)
 
             // Botón CTA
@@ -89,7 +87,7 @@ public struct ProfileEmptyState: View {
                     router?.navigate(to: OnboardingRoute.Login)
                 }
             }
-            .frame(width: 300)
+            .frame(maxWidth: 300)
         }
         .frame(maxWidth: .infinity, alignment: .center)
     }

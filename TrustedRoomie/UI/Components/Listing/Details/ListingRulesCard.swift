@@ -62,8 +62,7 @@ public struct ListingRuleItem: View {
                     .foregroundStyle(Color.roomie.mute)
 
                 Text(item)
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

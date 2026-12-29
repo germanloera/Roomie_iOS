@@ -106,8 +106,7 @@ public struct DropdownInputWithLabel<T: Hashable & Sendable>: View {
         VStack(alignment: .leading, spacing: 4) {
             if !label.isEmpty {
                 Text(label)
-                    .font(.dmSans(.semiBold, size: 12))
-                    .lineSpacing(4)
+                    .roomieFont(.captionStrong)
                     .foregroundStyle(Color.roomie.mute)
             }
 
@@ -173,7 +172,7 @@ public struct DropdownInputWithLabel<T: Hashable & Sendable>: View {
 
                     if let selected = selectedZone {
                         Text("Zona seleccionada: \(selected.label)")
-                            .font(.dmSans(.regular, size: 14))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.pine)
                     }
                 }

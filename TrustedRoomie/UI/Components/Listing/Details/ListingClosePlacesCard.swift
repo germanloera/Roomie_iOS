@@ -63,8 +63,7 @@ public struct ListingPlaceItem: View {
                     .foregroundStyle(Color.roomie.clay)
 
                 Text(item)
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

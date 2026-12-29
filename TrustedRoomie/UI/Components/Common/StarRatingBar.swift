@@ -78,8 +78,7 @@ public struct StarRatingBar: View {
 
             if showRating {
                 Text(displayText)
-                    .font(.dmSans(.semiBold, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.bodyStrong)
                     .foregroundStyle(Color.roomie.ink)
                     .padding(.leading, 5)
             }

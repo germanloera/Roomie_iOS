@@ -24,7 +24,7 @@ private struct NotificationsTabModifier: ViewModifier {
                             vm.markAllAsRead()
                         } label: {
                             Text("notifications.mark_all_read")
-                                .font(.dmSans(.semiBold, size: 12))
+                                .roomieFont(.captionStrong)
                                 .foregroundStyle(Color.roomie.pine)
                                 .multilineTextAlignment(.center)
                         }

@@ -37,28 +37,16 @@ public struct PaymentRoomieItem: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 // Avatar circular con inicial
-                ZStack {
-                    Circle()
-                        .fill(Color.roomie.warn)
-                        .frame(width: 30, height: 30)
-
-                    Text(name.initials())
-                        .font(.dmSans(.semiBold, size: 11.4))
-                        .lineSpacing(17.1 - 11.4)
-                        .foregroundStyle(Color.roomie.messageText)
-                }
-                .frame(width: 30, height: 30)
+                InitialsAvatar(initials: name.initials())
 
                 // Nombre y monto
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name)
-                        .font(.dmSans(.semiBold, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.ink)
 
                     Text(amount)
-                        .font(.dmSans(.regular, size: 12))
-                        .lineSpacing(16 - 12)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.mute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -69,8 +57,8 @@ public struct PaymentRoomieItem: View {
                     } label: {
                         Chip(
                             text: action == .notify ? "payments.notify_payment" : "payments.review",
-                            color: Color.roomie.pine,
-                            textColor: Color.roomie.line
+                            color: Color.roomie.pineFill,
+                            textColor: .white
                         )
                         // Área táctil de 44 puntos sin agrandar la fila.
                         .padding(.vertical, 10)

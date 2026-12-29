@@ -56,11 +56,11 @@ public struct MapListingCard: View {
                         HStack(alignment: .firstTextBaseline) {
                             HStack(alignment: .firstTextBaseline, spacing: 2) {
                                 Text(item.price)
-                                    .font(.dmSans(.extraBold, size: 15))
+                                    .roomieFont(.bodyStrong)
                                     .foregroundStyle(Color.roomie.pine)
 
                                 Text("listing.price.per_month_suffix")
-                                    .font(.dmSans(.regular, size: 12))
+                                    .roomieFont(.caption)
                                     .foregroundStyle(Color.roomie.mute)
                             }
 
@@ -75,24 +75,21 @@ public struct MapListingCard: View {
                                     .foregroundStyle(Color.roomie.clay)
 
                                 Text(item.location)
-                                    .font(.dmSans(.regular, size: 12))
-                                    .lineSpacing(16 - 12)
+                                    .roomieFont(.caption)
                                     .foregroundStyle(Color.roomie.mute)
                             }
                         }
 
                         // Title
                         Text(item.title)
-                            .font(.dmSans(.semiBold, size: 15))
-                            .lineSpacing(22.5 - 15)
+                            .roomieFont(.bodyStrong)
                             .foregroundStyle(Color.roomie.ink)
                             .lineLimit(1)
                             .truncationMode(.tail)
 
                         // Description / Roommates
                         Text(item.description.isEmpty ? item.roommateCount : item.description)
-                            .font(.dmSans(.regular, size: 11))
-                            .lineSpacing(16.5 - 11)
+                            .roomieFont(.caption)
                             .foregroundStyle(Color.roomie.mute)
                     }
                     .padding(.horizontal, 12)

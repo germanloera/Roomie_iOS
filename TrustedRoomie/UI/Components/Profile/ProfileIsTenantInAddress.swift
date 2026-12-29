@@ -83,9 +83,7 @@ public struct ProfileIsLeaseHolderInAddress: View {
         VStack(alignment: .leading, spacing: 8) {
 
             Text(title.uppercased())
-                .font(.dmSans(.extraBold, size: 13))
-                .lineSpacing(19.5 - 13)
-                .kerning(0.65)
+                .roomieFont(.section)
                 .foregroundStyle(Color.roomie.mute)
 
             SwitchItem(

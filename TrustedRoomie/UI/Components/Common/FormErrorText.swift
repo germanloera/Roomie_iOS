@@ -12,7 +12,7 @@ struct FormErrorText: View {
     var body: some View {
         if let message {
             Text(message)
-                .font(.dmSans(.regular, size: 14))
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.error)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onAppear { AccessibilityNotification.Announcement(message).post() }

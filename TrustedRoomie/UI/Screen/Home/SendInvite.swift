@@ -32,27 +32,15 @@ public struct SendInvite: View {
                     // Tarjeta de información del inquilino
                     BaseCard {
                         HStack(alignment: .center, spacing: 8) {
-                            ZStack {
-                                Circle()
-                                    .fill(Color.roomie.warn)
-                                    .frame(width: 30, height: 30)
-
-                                Text(name.initials())
-                                    .font(.dmSans(.semiBold, size: 11.4))
-                                    .lineSpacing(17.1 - 11.4)
-                                    .foregroundStyle(Color.roomie.messageText)
-                            }
-                            .frame(width: 30, height: 30)
+                            InitialsAvatar(initials: name.initials())
 
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(name)
-                                    .font(.dmSans(.semiBold, size: 14))
-                                    .lineSpacing(20 - 14)
+                                    .roomieFont(.bodyStrong)
                                     .foregroundStyle(Color.roomie.ink)
 
                                 Text("roomies.chip.tenant")
-                                    .font(.dmSans(.regular, size: 12))
-                                    .lineSpacing(16 - 12)
+                                    .roomieFont(.caption)
                                     .foregroundStyle(Color.roomie.mute)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -101,8 +89,7 @@ public struct SendInvite: View {
                         Text(
                             "roomies.invite.disclaimer"
                         )
-                        .font(.dmSans(.regular, size: 12))
-                        .lineSpacing(16 - 12)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.pine)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }

@@ -26,9 +26,7 @@ public struct ListingPlaceReviews: View {
         if owner != nil || !reviews.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.Listing.ownerAndReviews(reviews.count).uppercased())
-                    .font(.dmSans(.extraBold, size: 13))
-                    .lineSpacing(19.5 - 13)
-                    .kerning(0.65)
+                    .roomieFont(.section)
                     .foregroundStyle(Color.roomie.mute)
 
                 if let owner {
@@ -62,37 +60,23 @@ public struct ListingTenantReview: View {
 
     public var name: String
     public var isVerified: Bool
-    public var avatarColor: Color
 
     public init(
         name: String,
-        isVerified: Bool,
-        avatarColor: Color = Color.roomie.warn
+        isVerified: Bool
     ) {
         self.name = name
         self.isVerified = isVerified
-        self.avatarColor = avatarColor
     }
 
     public var body: some View {
         BaseCard {
             HStack(alignment: .center, spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(avatarColor)
-                        .frame(width: 40, height: 40)
-
-                    Text(name.initials())
-                        .font(.dmSans(.semiBold, size: 15.2))
-                        .lineSpacing(22.8 - 15.2)
-                        .foregroundStyle(Color.roomie.messageText)
-                }
-                .frame(width: 40, height: 40)
+                InitialsAvatar(initials: name.initials(), size: 40)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
-                        .font(.dmSans(.semiBold, size: 16))
-                        .lineSpacing(24 - 16)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.ink)
 
                     if isVerified {
@@ -103,8 +87,7 @@ public struct ListingTenantReview: View {
                                 .frame(width: 13, height: 13)
 
                             Text("listing.detail.verified_owner")
-                                .font(.dmSans(.regular, size: 12))
-                                .lineSpacing(16 - 12)
+                                .roomieFont(.caption)
                                 .foregroundStyle(Color.roomie.mute)
                         }
                     }
@@ -150,8 +133,7 @@ public struct ListingReviewCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .center) {
                     BasicText(highlightedText)
-                        .font(.dmSans(.semiBold, size: 12))
-                        .lineSpacing(16 - 12)
+                        .roomieFont(.captionStrong)
                         .foregroundStyle(Color.roomie.mute)
                         .multilineTextAlignment(.leading)
 
@@ -164,8 +146,7 @@ public struct ListingReviewCard: View {
                 .frame(maxWidth: .infinity)
 
                 Text(comment)
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink.opacity(0.8))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

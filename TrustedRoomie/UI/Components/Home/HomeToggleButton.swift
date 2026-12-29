@@ -106,7 +106,7 @@ public struct HomeToggleButton: View {
                 .frame(width: 16, height: 16)
                 .foregroundStyle(active ? Color.white : Color.roomie.ink.opacity(0.6))
                 .frame(width: 36, height: 32)
-                .background(active ? Color.roomie.pine : Color.clear)
+                .background(active ? Color.roomie.pineFill : Color.clear)
                 .clipShape(Capsule(style: .continuous))
                 .contentShape(Capsule(style: .continuous))
         }

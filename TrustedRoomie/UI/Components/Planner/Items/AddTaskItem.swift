@@ -22,6 +22,14 @@ public struct AddTaskItem: View {
         self.onAdd = onAdd
     }
 
+    private var assigneeLabel: Text {
+        if let assignee = occupants.first(where: { $0.userId == assigneeId }) {
+            return Text(verbatim: assignee.displayName)
+        } else {
+            return Text("common.select_option")
+        }
+    }
+
     public var body: some View {
         BaseCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
@@ -29,21 +37,31 @@ public struct AddTaskItem: View {
 
                 HStack {
                     Text("planner.tasks.assign_to")
-                        .font(.dmSans(.semiBold, size: 12))
+                        .roomieFont(.captionStrong)
                         .foregroundStyle(Color.roomie.mute)
                         .accessibilityHidden(true)
-                    Picker("planner.tasks.assign_to", selection: $assigneeId) {
-                        Text("common.select_option").tag(String?.none)
-                        ForEach(occupants) { occupant in
-                            Text(verbatim: occupant.displayName).tag(String?.some(occupant.userId))
+                    // Menu y no Picker suelto: el Picker no crece en alto con texto grande.
+                    Menu {
+                        Picker("planner.tasks.assign_to", selection: $assigneeId) {
+                            Text("common.select_option").tag(String?.none)
+                            ForEach(occupants) { occupant in
+                                Text(verbatim: occupant.displayName).tag(String?.some(occupant.userId))
+                            }
                         }
+                    } label: {
+                        HStack(spacing: 4) {
+                            assigneeLabel.roomieFont(.body)
+                            Image(systemName: "chevron.up.chevron.down").font(.footnote)
+                        }
+                        .foregroundStyle(Color.roomie.pine)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
                     }
-                    .labelsHidden()
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .tint(Color.roomie.pine)
+                    .accessibilityLabel(Text("planner.tasks.assign_to"))
+                    .accessibilityValue(assigneeLabel)
                 }
 
-                GreenCTAButton(text: "planner.tasks.add", systemIcon: "plus", color: Color.roomie.pine) {
+                GreenCTAButton(text: "planner.tasks.add", systemIcon: "plus", color: Color.roomie.pineFill) {
                     guard let assigneeId else { return }
                     Task {
                         if await onAdd(title, assigneeId) {

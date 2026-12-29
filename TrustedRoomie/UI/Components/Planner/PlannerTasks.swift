@@ -15,7 +15,7 @@ struct PlannerTasks: View {
 
         if vm.house.tasks.isEmpty {
             Text("planner.tasks.empty")
-                .font(.dmSans(.regular, size: 14))
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.mute)
         }
         ForEach(vm.house.tasks, content: item)

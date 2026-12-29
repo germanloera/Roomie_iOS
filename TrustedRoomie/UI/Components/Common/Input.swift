@@ -154,7 +154,7 @@ public struct Input: View {
                 ZStack(alignment: .topLeading) {
                     if displayFormattedText.isEmpty {
                         placeHolder.text
-                            .font(.dmSans(.regular, size: 15))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.mute)
                             .padding(.top, lines > 1 ? 2 : 0)
                     }
@@ -163,12 +163,12 @@ public struct Input: View {
                         SecureField("", text: formattedTextBinding)
                             .focused($isFieldFocused)
                             .textFieldStyle(.plain)
-                            .font(.dmSans(.regular, size: 15))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.ink)
                     } else if lines > 1 {
                         TextEditor(text: formattedTextBinding)
                             .focused($isFieldFocused)
-                            .font(.dmSans(.regular, size: 15))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.ink)
                             .scrollContentBackground(.hidden)
                             .frame(minHeight: CGFloat(lines * 22))
@@ -177,7 +177,7 @@ public struct Input: View {
                             .keyboardType(format.keyboardType)
                             .focused($isFieldFocused)
                             .textFieldStyle(.plain)
-                            .font(.dmSans(.regular, size: 15))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.ink)
                     }
                 }
@@ -204,7 +204,7 @@ public struct Input: View {
 
             if shouldShowError, let firstError = failedRestrictions.first {
                 Text(firstError.errorMessage)
-                    .font(.dmSans(.regular, size: 12))
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.error)
                     .padding(.horizontal, 4)
                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -418,13 +418,13 @@ public struct InputWithIcon: View {
             ZStack(alignment: .leading) {
                 if currentTextBinding.wrappedValue.isEmpty {
                     placeHolder.text
-                        .font(.dmSans(.regular, size: 15))
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.mute)
                 }
 
                 TextField("", text: currentTextBinding)
                     .textFieldStyle(.plain)
-                    .font(.dmSans(.regular, size: 15))
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink)
             }
         }

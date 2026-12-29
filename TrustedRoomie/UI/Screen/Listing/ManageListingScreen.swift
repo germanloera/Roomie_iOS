@@ -21,8 +21,7 @@ public struct ManageListingScreen: View {
         ScrollView {
             LazyVStack(alignment: .center, spacing: 8) {
                 Text("listing.manage.description")
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -71,7 +70,7 @@ public struct ManageListingScreen: View {
 
     private func message(_ key: LocalizedStringKey) -> some View {
         Text(key)
-            .font(.dmSans(.regular, size: 14))
+            .roomieFont(.body)
             .foregroundStyle(Color.roomie.mute)
             .padding(.vertical, 24)
     }

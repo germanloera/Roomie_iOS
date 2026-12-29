@@ -43,13 +43,13 @@ public struct ListingLoaderScreen: View {
     private func message(_ key: LocalizedStringKey, onRetry: (() -> Void)? = nil) -> some View {
         VStack(spacing: 12) {
             Text(key)
-                .font(.dmSans(.regular, size: 14))
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.mute)
                 .multilineTextAlignment(.center)
 
             if let onRetry {
                 Button("common.retry", action: onRetry)
-                    .font(.dmSans(.semiBold, size: 14))
+                    .roomieFont(.bodyStrong)
                     .foregroundStyle(Color.roomie.pine)
                     .buttonStyle(.plain)
             }

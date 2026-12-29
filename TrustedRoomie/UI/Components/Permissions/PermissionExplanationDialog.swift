@@ -47,18 +47,18 @@ public struct PermissionExplanationDialog: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(permissionType.title)
-                            .font(.dmSans(.semiBold, size: 18))
+                            .roomieFont(.heading)
                             .foregroundStyle(Color.roomie.ink)
 
                         Text("permissions.dialog.status_label \(currentStatus.displayName)")
-                            .font(.dmSans(.regular, size: 13))
+                            .roomieFont(.body)
                             .foregroundStyle(currentStatus.isAuthorized ? Color.roomie.pine : Color.roomie.mute)
                     }
                 }
 
                 // Razón contextual
                 Text(permissionType.rationaleDescription)
-                    .font(.dmSans(.regular, size: 14))
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)

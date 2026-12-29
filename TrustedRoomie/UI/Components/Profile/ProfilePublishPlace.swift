@@ -39,9 +39,7 @@ public struct ProfilePublishPlaceItem: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(headerTitle.uppercased())
-                .font(.dmSans(.extraBold, size: 13))
-                .lineSpacing(19.5 - 13)
-                .kerning(0.65)
+                .roomieFont(.section)
                 .foregroundStyle(Color.roomie.mute)
 
             SettingOptionItem(

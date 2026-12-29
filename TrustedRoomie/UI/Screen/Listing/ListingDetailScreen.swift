@@ -132,7 +132,7 @@ public struct ListingDetailScreen: View {
     private var contactBar: some View {
         switch sessionManager?.session {
         case .authenticated where isOwner:
-            BottomCTAButton(text: "listing.edit.title", color: Color.roomie.pine) {
+            BottomCTAButton(text: "listing.edit.title", color: Color.roomie.pineFill) {
                 router?.navigate(to: HomeRoute.EditListing(id: selectedId))
             }
             .padding(.vertical, 12)
@@ -173,7 +173,7 @@ public struct ContactButton: View {
         buttonText: LocalizedText = "listing.detail.contact_login",
         helperText: LocalizedText = "listing.detail.contact_helper",
         iconName: String = "lock_white",
-        buttonColor: Color = Color.roomie.clay,
+        buttonColor: Color = Color.roomie.clayFill,
         isLoading: Bool = false,
         onContactTap: (() -> Void)? = nil
     ) {
@@ -189,7 +189,7 @@ public struct ContactButton: View {
         buttonText: String,
         helperText: String = "",
         iconName: String = "lock_white",
-        buttonColor: Color = Color.roomie.clay,
+        buttonColor: Color = Color.roomie.clayFill,
         onContactTap: (() -> Void)? = nil
     ) {
         self.init(
@@ -223,8 +223,7 @@ public struct ContactButton: View {
 
                 if !helperText.isEmpty {
                     helperText.text
-                        .font(.dmSans(.regular, size: 11))
-                        .lineSpacing(16.5 - 11)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.mute)
                         .multilineTextAlignment(.center)
                 }

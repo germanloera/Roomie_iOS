@@ -56,23 +56,24 @@ public struct PlannerScreen: View {
                         }
                     } label: {
                         Text(destination.label)
-                            .font(.dmSans(.semiBold, size: 14))
-                            .lineLimit(1)
+                            .roomieFont(.bodyStrong)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
                             .foregroundStyle(isSelected ? Color.white : Color.roomie.pine)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 44)
+                            .frame(minHeight: 44)
                             .background(
                                 isSelected
                                     ? RoundedRectangle(cornerRadius: 100, style: .continuous)
-                                        .fill(Color.roomie.pine)
+                                        .fill(Color.roomie.pineFill)
                                     : nil
                             )
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
             }
             .padding(4)
-            .frame(height: 40)
             .background(
                 RoundedRectangle(cornerRadius: 100, style: .continuous)
                     .fill(Color.roomie.sand)
@@ -84,7 +85,7 @@ public struct PlannerScreen: View {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     if vm.loadFailed {
                         Text("common.load_error")
-                            .font(.dmSans(.regular, size: 14))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.destructive)
                         BaseSimpleButton(text: "common.retry") { Task { await load() } }
                     }
@@ -96,7 +97,7 @@ public struct PlannerScreen: View {
                         }
                     } else if vm.hasLoaded {
                         Text("roomies.empty")
-                            .font(.dmSans(.regular, size: 14))
+                            .roomieFont(.body)
                             .foregroundStyle(Color.roomie.mute)
                     } else if !vm.loadFailed {
                         ProgressView()

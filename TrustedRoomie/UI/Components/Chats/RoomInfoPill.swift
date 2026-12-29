@@ -34,8 +34,7 @@ public struct RoomInfoPill: View {
     public var body: some View {
         HStack(alignment: .center) {
             BasicText(highlightedText)
-                .font(.dmSans(.semiBold, size: 12))
-                .lineSpacing(16 - 12)
+                .roomieFont(.captionStrong)
                 .foregroundStyle(Color.roomie.mute)
                 .multilineTextAlignment(.leading)
 

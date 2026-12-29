@@ -17,7 +17,7 @@ struct FutureDatePicker: View {
             in: Calendar.current.startOfDay(for: .now)...,
             displayedComponents: .date
         )
-        .font(.dmSans(.semiBold, size: 12))
+        .roomieFont(.captionStrong)
         .foregroundStyle(Color.roomie.mute)
         .tint(Color.roomie.pine)
     }

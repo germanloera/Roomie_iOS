@@ -34,15 +34,13 @@ public struct ChatBalloonLeft: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text(text)
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if !time.isEmpty {
                     Text(time)
-                        .font(.dmSans(.regular, size: 10))
-                        .lineSpacing(14.29 - 10)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.mute)
                 }
             }
@@ -104,22 +102,20 @@ public struct ChatBalloonRight: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(text)
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.messageText)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if !time.isEmpty {
                     Text(time)
-                        .font(.dmSans(.regular, size: 10))
-                        .lineSpacing(14.29 - 10)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.messageTime)
                 }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .frame(width: 257, alignment: .leading)
-            .background(Color.roomie.pine)
+            .background(Color.roomie.pineFill)
             .clipShape(balloonShape)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)

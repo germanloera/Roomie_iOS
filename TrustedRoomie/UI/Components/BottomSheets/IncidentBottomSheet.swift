@@ -28,7 +28,7 @@ struct IncidentBottomSheet: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("incidents.category_label")
-                    .font(.dmSans(.semiBold, size: 12))
+                    .roomieFont(.captionStrong)
                     .foregroundStyle(Color.roomie.mute)
 
                 WrappingHStack {

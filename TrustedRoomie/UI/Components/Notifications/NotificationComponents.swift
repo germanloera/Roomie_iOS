@@ -30,13 +30,13 @@ struct NotificationText: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: title)
-                .font(.dmSans(.semiBold, size: 16))
+                .roomieFont(.bodyStrong)
                 .foregroundStyle(Color.roomie.ink)
                 .lineLimit(1)
 
             if !subtitle.isEmpty {
                 Text(verbatim: subtitle)
-                    .font(.dmSans(.regular, size: 14))
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
                     .lineLimit(2)
             }
@@ -77,11 +77,12 @@ struct UnreadBadge: View {
     var body: some View {
         if count > 0 {
             Text(verbatim: count > 9 ? "9+" : "\(count)")
-                .font(.dmSans(.semiBold, size: 11))
+                .roomieFont(.captionStrong)
                 .foregroundStyle(.white)
+                .dynamicTypeSize(...DynamicTypeSize.large) // si crece tapa la campana
                 .padding(.horizontal, 4)
                 .frame(minWidth: 18, minHeight: 18)
-                .background(Capsule().fill(Color.roomie.clay))
+                .background(Capsule().fill(Color.roomie.clayFill))
                 .accessibilityHidden(true)
         }
     }

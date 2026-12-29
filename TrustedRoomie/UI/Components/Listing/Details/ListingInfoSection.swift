@@ -53,8 +53,7 @@ public struct ListingInfoSection: View {
             .padding(.top, 8)
 
             Text(title)
-                .font(.fraunces(.regular, size: 26))
-                .lineSpacing(32.5 - 26)
+                .roomieFont(.title)
                 .foregroundStyle(Color.roomie.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -68,8 +67,7 @@ public struct ListingInfoSection: View {
                         .foregroundStyle(Color.roomie.mute)
 
                     Text(locationDetails)
-                        .font(.dmSans(.regular, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.mute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

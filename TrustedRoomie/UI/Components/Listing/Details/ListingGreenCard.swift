@@ -31,21 +31,18 @@ public struct ListingGreenCard: View {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(monthlyContributionTitle)
-                        .font(.dmSans(.regular, size: 12))
-                        .lineSpacing(16 - 12)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.white)
 
                     Text(price)
-                        .font(.fraunces(.regular, size: 30))
-                        .lineSpacing(36 - 30)
+                        .roomieFont(.display)
                         .foregroundStyle(Color.white)
                 }
 
                 Spacer()
 
                 Text(roomsInfo)
-                    .font(.dmSans(.regular, size: 12))
-                    .lineSpacing(16 - 12)
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.white)
                     .multilineTextAlignment(.trailing)
             }

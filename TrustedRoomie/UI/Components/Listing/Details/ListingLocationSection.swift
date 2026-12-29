@@ -35,9 +35,7 @@ public struct ListingLocationSection: View {
 
         VStack(alignment: .leading, spacing: 8) {
             Text(listing.name.orEmpty.uppercased())
-                .font(.dmSans(.extraBold, size: 13))
-                .lineSpacing(19.5 - 13)
-                .kerning(0.65)
+                .roomieFont(.section)
                 .foregroundStyle(Color.roomie.mute)
 
             ZStack {
@@ -100,8 +98,7 @@ public struct LocationInfoMessage: View {
                 .frame(width: 18, height: 18)
 
             BasicText(highlightedText)
-                .font(.dmSans(.semiBold, size: 12))
-                .lineSpacing(16 - 12)
+                .roomieFont(.captionStrong)
                 .foregroundStyle(Color.roomie.mute)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)

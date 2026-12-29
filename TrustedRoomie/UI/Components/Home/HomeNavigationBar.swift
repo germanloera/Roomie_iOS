@@ -89,8 +89,7 @@ public struct HomeNavigationBar: View {
                             .foregroundStyle(isSelected ? Color.roomie.pine : Color.roomie.ink.opacity(0.6))
 
                         Text(tab.text)
-                            .font(.dmSans(isSelected ? .semiBold : .regular, size: 11))
-                            .lineSpacing(14 - 11)
+                            .roomieFont(isSelected ? .captionStrong : .caption)
                             .foregroundStyle(isSelected ? Color.roomie.pine : Color.roomie.ink.opacity(0.7))
                     }
                     .frame(maxWidth: .infinity)

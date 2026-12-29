@@ -51,13 +51,11 @@ public struct TaskItem: View {
 
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title)
-                            .font(.dmSans(.semiBold, size: 14))
-                            .lineSpacing(20 - 14)
+                            .roomieFont(.bodyStrong)
                             .foregroundStyle(Color.roomie.ink)
 
                         Text(time)
-                            .font(.dmSans(.regular, size: 12))
-                            .lineSpacing(16 - 12)
+                            .roomieFont(.caption)
                             .foregroundStyle(Color.roomie.mute)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

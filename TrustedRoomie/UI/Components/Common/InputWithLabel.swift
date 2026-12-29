@@ -200,8 +200,7 @@ public struct InputWithLabel: View {
         VStack(alignment: .leading, spacing: 4) {
             if !label.isEmpty {
                 label.text
-                    .font(.dmSans(.semiBold, size: 12))
-                    .lineSpacing(4) // 16sp lineHeight - 12sp fontSize
+                    .roomieFont(.captionStrong)
                     .foregroundStyle(Color.roomie.mute)
             }
 

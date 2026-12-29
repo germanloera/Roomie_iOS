@@ -56,9 +56,7 @@ public struct BaseListingCardSection<Content: View>: View {
             HStack {
                 if !label.isEmpty {
                     label.text.textCase(.uppercase)
-                        .font(.dmSans(.extraBold, size: 13))
-                        .lineSpacing(19.5 - 13)
-                        .kerning(0.65)
+                        .roomieFont(.section)
                         .foregroundStyle(Color.roomie.mute)
                 }
 
@@ -102,7 +100,7 @@ public extension BaseListingCardSection where Content == EmptyView {
         VStack(spacing: 16) {
             BaseListingCardSection(label: "Información") {
                 Text("Contenido de prueba de la sección dentro de la tarjeta.")
-                    .font(.dmSans(.regular, size: 14))
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink)
             }
 
@@ -110,12 +108,12 @@ public extension BaseListingCardSection where Content == EmptyView {
                 label: "Reglas",
                 rightItem: {
                     Text("Editar")
-                        .font(.dmSans(.semiBold, size: 12))
+                        .roomieFont(.captionStrong)
                         .foregroundStyle(Color.roomie.pine)
                 }
             ) {
                 Text("No fumar en áreas comunes.")
-                    .font(.dmSans(.regular, size: 14))
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink)
             }
         }

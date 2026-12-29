@@ -21,7 +21,7 @@ public struct DefaultButton: View {
     public init(
         text: LocalizedText = "",
         icon: Image? = nil,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         textColor: Color = .white,
         onTap: (() -> Void)? = nil
     ) {
@@ -35,7 +35,7 @@ public struct DefaultButton: View {
     public init(
         text: LocalizedText = "",
         iconName: String,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         textColor: Color = .white,
         onTap: (() -> Void)? = nil
     ) {
@@ -49,7 +49,7 @@ public struct DefaultButton: View {
     public init(
         text: LocalizedText = "",
         systemIcon: String,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         textColor: Color = .white,
         onTap: (() -> Void)? = nil
     ) {
@@ -64,7 +64,7 @@ public struct DefaultButton: View {
     public init(
         text: String,
         icon: Image? = nil,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         textColor: Color = .white,
         onTap: (() -> Void)? = nil
     ) {
@@ -74,7 +74,7 @@ public struct DefaultButton: View {
     public init(
         text: String,
         iconName: String,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         textColor: Color = .white,
         onTap: (() -> Void)? = nil
     ) {
@@ -84,7 +84,7 @@ public struct DefaultButton: View {
     public init(
         text: String,
         systemIcon: String,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         textColor: Color = .white,
         onTap: (() -> Void)? = nil
     ) {
@@ -103,8 +103,7 @@ public struct DefaultButton: View {
                 }
                 if !text.isEmpty {
                     text.text
-                        .font(.dmSans(.semiBold, size: 15))
-                        .lineSpacing(22.5 - 15)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(textColor)
                         .multilineTextAlignment(.center)
                 }

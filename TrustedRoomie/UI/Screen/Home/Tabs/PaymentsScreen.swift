@@ -63,15 +63,16 @@ public struct PaymentsScreen: View {
                     } label: {
 
                         Text(destination.label)
-                            .font(.dmSans(.semiBold, size: 14))
-                            .lineLimit(1)
+                            .roomieFont(.bodyStrong)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
                             .foregroundStyle(isSelected ? Color.white : Color.roomie.pine)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 44)
+                            .frame(minHeight: 44)
                             .background(
                                 isSelected
                                     ? RoundedRectangle(cornerRadius: 100, style: .continuous)
-                                        .fill(Color.roomie.pine)
+                                        .fill(Color.roomie.pineFill)
                                     : nil
                             )
                             .contentShape(Rectangle())

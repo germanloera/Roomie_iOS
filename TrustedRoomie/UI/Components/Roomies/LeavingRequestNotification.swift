@@ -28,12 +28,12 @@ struct LeavingRequestNotification: View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.dmSans(.semiBold, size: 14))
+                    .roomieFont(.bodyStrong)
                     .foregroundStyle(Color.roomie.ink)
 
                 if let name, !name.isEmpty {
                     Text(verbatim: name)
-                        .font(.dmSans(.semiBold, size: 12))
+                        .roomieFont(.captionStrong)
                         .foregroundStyle(Color.roomie.ink)
                 }
 
@@ -44,7 +44,7 @@ struct LeavingRequestNotification: View {
                     }
                     Text(status)
                 }
-                .font(.dmSans(.regular, size: 12))
+                .roomieFont(.caption)
                 .foregroundStyle(Color.roomie.mute)
             }
             .accessibilityElement(children: .combine)

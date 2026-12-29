@@ -18,7 +18,6 @@ public struct ChatTenantConversationCard: View {
     public var lastMessage: String
     public var time: String
     public var unreadCount: Int
-    public var avatarColor: Color
     public var onTap: (() -> Void)?
 
     public init(
@@ -28,7 +27,6 @@ public struct ChatTenantConversationCard: View {
         lastMessage: String = L10n.string("sample.chat_message"),
         time: String = "",
         unreadCount: Int = 0,
-        avatarColor: Color = Color.roomie.warn,
         onTap: (() -> Void)? = nil
     ) {
         self.initials = initials
@@ -37,7 +35,6 @@ public struct ChatTenantConversationCard: View {
         self.lastMessage = lastMessage
         self.time = time
         self.unreadCount = unreadCount
-        self.avatarColor = avatarColor
         self.onTap = onTap
     }
 
@@ -51,23 +48,12 @@ public struct ChatTenantConversationCard: View {
         } label: {
             BaseCard {
                 HStack(alignment: .center, spacing: 12) {
-                    ZStack {
-                        Circle()
-                            .fill(avatarColor)
-                            .frame(width: 40, height: 40)
-
-                        Text(initials)
-                            .font(.dmSans(.semiBold, size: 15.2))
-                            .lineSpacing(22.8 - 15.2)
-                            .foregroundStyle(Color.roomie.messageText)
-                    }
-                    .frame(width: 40, height: 40)
+                    InitialsAvatar(initials: initials, size: 40)
 
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .center, spacing: 8) {
                             Text(name)
-                                .font(.dmSans(.semiBold, size: 16))
-                                .lineSpacing(24 - 16)
+                                .roomieFont(.bodyStrong)
                                 .foregroundStyle(Color.roomie.ink)
                                 .lineLimit(1)
 
@@ -79,7 +65,7 @@ public struct ChatTenantConversationCard: View {
 
                             if !time.isEmpty {
                                 Text(time)
-                                    .font(.dmSans(.regular, size: 12))
+                                    .roomieFont(.caption)
                                     .foregroundStyle(Color.roomie.mute)
                                     .fixedSize()
                             }
@@ -88,8 +74,7 @@ public struct ChatTenantConversationCard: View {
 
                         HStack(alignment: .center, spacing: 8) {
                             Text(lastMessage)
-                                .font(.dmSans(.regular, size: 14))
-                                .lineSpacing(20 - 14)
+                                .roomieFont(.body)
                                 .foregroundStyle(Color.roomie.mute)
                                 .lineLimit(1)
                                 .truncationMode(.tail)
@@ -97,11 +82,11 @@ public struct ChatTenantConversationCard: View {
 
                             if unreadCount > 0 {
                                 Text(verbatim: unreadCount > 99 ? "99+" : "\(unreadCount)")
-                                    .font(.dmSans(.semiBold, size: 12))
+                                    .roomieFont(.captionStrong)
                                     .foregroundStyle(Color.roomie.messageText)
                                     .padding(.horizontal, 7)
                                     .padding(.vertical, 2)
-                                    .background(Color.roomie.pine, in: Capsule())
+                                    .background(Color.roomie.pineFill, in: Capsule())
                                     .accessibilityLabel(Text("chats.unread \(unreadCount)"))
                             }
                         }

@@ -91,7 +91,7 @@ public struct ChatTabContent: View {
             ChatLoadError(onRetry: onRetry)
         } else if hasLoaded {
             Text("chats.empty")
-                .font(.dmSans(.regular, size: 14))
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.mute)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -111,7 +111,7 @@ struct ChatLoadError: View {
     var body: some View {
         VStack(spacing: 12) {
             Text("chats.error.load")
-                .font(.dmSans(.regular, size: 14))
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.mute)
                 .multilineTextAlignment(.center)
 
@@ -119,7 +119,7 @@ struct ChatLoadError: View {
                 onRetry?()
             } label: {
                 Text("common.retry")
-                    .font(.dmSans(.semiBold, size: 14))
+                    .roomieFont(.bodyStrong)
                     .foregroundStyle(Color.roomie.pine)
             }
             .buttonStyle(.plain)

@@ -48,16 +48,14 @@ public struct HomeTabHeader: View {
 
                     if !listingTitle.isEmpty {
                         Text(verbatim: L10n.Home.titular(listingTitle))
-                            .font(.dmSans(.regular, size: 12))
-                            .lineSpacing(16 - 12)
+                            .roomieFont(.caption)
                             .lineLimit(1)
                             .foregroundStyle(Color.roomie.mute)
                     }
 
                     Text(verbatim: userName.isEmpty ? "" : L10n.Home.greeting(userName))
-                        .font(.fraunces(.regular, size: 24))
+                        .roomieFont(.title)
                         .lineLimit(1)
-                        .lineSpacing(30 - 24)
                         .foregroundStyle(Color.roomie.ink)
                 }
 
@@ -95,8 +93,7 @@ public struct HomeTabHeader: View {
             case HomeTabsTenantLeaseholder.payments.id:
 
                 Text("navigation.tab.payments")
-                    .font(.fraunces(.regular, size: 24))
-                    .lineSpacing(30 - 24)
+                    .roomieFont(.title)
                     .foregroundStyle(Color.roomie.ink)
 
                 Spacer()
@@ -113,22 +110,19 @@ public struct HomeTabHeader: View {
                 }
             case HomeTabsTenantLeaseholder.planner.id:
                 Text("navigation.tab.planner")
-                    .font(.fraunces(.regular, size: 24))
-                    .lineSpacing(30 - 24)
+                    .roomieFont(.title)
                     .foregroundStyle(Color.roomie.ink)
 
             case HomeTabsTenantLeaseholder.roomies.id:
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title ?? L10n.string("navigation.tab.roomies"))
-                        .font(.fraunces(.regular, size: 24))
-                        .lineSpacing(30 - 24)
+                        .roomieFont(.title)
                         .lineLimit(1)
                         .foregroundStyle(Color.roomie.ink)
 
                     if let subtitle {
                         Text(subtitle)
-                            .font(.dmSans(.regular, size: 12))
-                            .lineSpacing(16 - 12)
+                            .roomieFont(.caption)
                             .lineLimit(1)
                             .foregroundStyle(Color.roomie.mute)
                     }
@@ -137,8 +131,7 @@ public struct HomeTabHeader: View {
             case HomeTabsTenantLeaseholder.profile.id, HomeTabsRegistered.profile.id:
 
                 Text("navigation.tab.profile")
-                    .font(.fraunces(.regular, size: 24))
-                    .lineSpacing(30 - 24)
+                    .roomieFont(.title)
                     .foregroundStyle(Color.roomie.ink)
 
                 Spacer()
@@ -161,7 +154,8 @@ public struct HomeTabHeader: View {
         }
 
         .padding(.trailing, 2)
-        .frame(maxWidth: .infinity, maxHeight: 60, alignment: .leading)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
 
     }
 }

@@ -20,7 +20,7 @@ public struct SendInviteBottomBar: View {
     public init(
         text: LocalizedText = "roomies.invite.submit",
         iconName: String = "outline_mail_24",
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         onSendTap: (() -> Void)? = nil
     ) {
         self.text = text
@@ -33,7 +33,7 @@ public struct SendInviteBottomBar: View {
     public init(
         text: String,
         iconName: String = "outline_mail_24",
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         onSendTap: (() -> Void)? = nil
     ) {
         self.init(

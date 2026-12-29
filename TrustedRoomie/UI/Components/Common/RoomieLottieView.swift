@@ -212,7 +212,7 @@ public extension RoomieLottieView where Placeholder == EmptyView {
             .frame(width: 120, height: 120)
 
         Text("Soporte para Lottie")
-            .roomieFont(.bodyMedium)
+            .roomieFont(.caption)
             .foregroundStyle(Color.roomie.ink)
     }
     .padding()

@@ -100,8 +100,7 @@ public struct UpdateRentBottomSheetContent: View {
             // Header con título e icono de cerrar
             HStack(alignment: .center) {
                 Text("bottomsheet.update_rent.title")
-                    .font(.fraunces(.semiBold, size: 20))
-                    .lineSpacing(28 - 20)
+                    .roomieFont(.heading)
                     .foregroundStyle(Color.roomie.ink)
 
                 Spacer()
@@ -120,8 +119,7 @@ public struct UpdateRentBottomSheetContent: View {
 
             // Texto explicativo
             Text("bottomsheet.update_rent.desc")
-                .font(.dmSans(.regular, size: 14))
-                .lineSpacing(20 - 14)
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.mute)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -144,13 +142,11 @@ public struct UpdateRentBottomSheetContent: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     Text("bottomsheet.update_rent.attach_evidence")
-                        .font(.dmSans(.semiBold, size: 14))
-                        .lineSpacing(20 - 14)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.ink)
 
                     Text("bottomsheet.update_rent.attach_hint")
-                        .font(.dmSans(.regular, size: 12))
-                        .lineSpacing(16 - 12)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.mute)
                 }
 

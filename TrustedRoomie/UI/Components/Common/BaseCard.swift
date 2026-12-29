@@ -59,18 +59,18 @@ public extension BaseCard where Content == EmptyView {
             BaseCard {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Título de la Tarjeta")
-                        .roomieFont(.headlineLarge)
+                        .roomieFont(.title)
                         .foregroundStyle(Color.roomie.ink)
 
                     Text("Este es el contenido de prueba dentro del componente BaseCard traducido desde Compose.")
-                        .roomieFont(.bodyMedium)
+                        .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.mute)
                 }
             }
 
             BaseCard(padding: 24, cornerRadius: 16) {
                 Text("Tarjeta con padding y radio personalizados")
-                    .roomieFont(.bodyLarge)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink)
             }
         }

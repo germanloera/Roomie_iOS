@@ -84,8 +84,7 @@ public struct BaseSimpleButton: View {
 
                 if !text.isEmpty {
                     text.text
-                        .font(.dmSans(.semiBold, size: 15))
-                        .lineSpacing(22.5 - 15)
+                        .roomieFont(.bodyStrong)
                         .foregroundStyle(textColor)
                         .multilineTextAlignment(.center)
                 }

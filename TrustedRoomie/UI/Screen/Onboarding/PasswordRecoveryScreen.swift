@@ -25,13 +25,11 @@ public struct PasswordRecoveryScreen: View {
                     .frame(width: 56, height: 56)
 
                 Text("auth.recovery.title")
-                    .font(.fraunces(.regular, size: 32))
-                    .lineSpacing(40 - 32)
+                    .roomieFont(.display)
                     .foregroundStyle(Color.roomie.ink)
 
                 Text("auth.recovery.subtitle")
-                    .font(.dmSans(.regular, size: 14))
-                    .lineSpacing(20 - 14)
+                    .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
 
                 InputWithLabel(

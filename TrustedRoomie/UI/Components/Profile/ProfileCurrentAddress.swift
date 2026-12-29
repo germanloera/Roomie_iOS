@@ -23,9 +23,7 @@ public struct ProfileCurrentAddress: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.string("profile.current_address.title").uppercased())
-                .font(.dmSans(.extraBold, size: 13))
-                .lineSpacing(19.5 - 13)
-                .kerning(0.65)
+                .roomieFont(.section)
                 .foregroundStyle(Color.roomie.mute)
 
             BaseCard {
@@ -47,14 +45,12 @@ public struct ProfileCurrentAddress: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(home.exactAddress)
-                                .font(.dmSans(.semiBold, size: 14))
-                                .lineSpacing(20 - 14)
+                                .roomieFont(.bodyStrong)
                                 .foregroundStyle(Color.roomie.ink)
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
                             Text([home.zone, home.city].filter { !$0.isEmpty }.joined(separator: ", "))
-                                .font(.dmSans(.regular, size: 12))
-                                .lineSpacing(16 - 12)
+                                .roomieFont(.caption)
                                 .foregroundStyle(Color.roomie.mute)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }

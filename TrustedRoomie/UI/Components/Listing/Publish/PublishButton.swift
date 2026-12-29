@@ -18,7 +18,7 @@ public struct PublishButton: View {
 
     public init(
         title: LocalizedText = "listing.publish.save_changes",
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         action: (() -> Void)? = nil
     ) {
         self.title = title
@@ -29,7 +29,7 @@ public struct PublishButton: View {
     
     public init(
         title: String,
-        color: Color = Color.roomie.pine,
+        color: Color = Color.roomie.pineFill,
         action: (() -> Void)? = nil
     ) {
         self.init(

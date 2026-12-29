@@ -67,7 +67,7 @@ public enum RoomiePalette {
     // Textos y Neutros
     public static let inkLight = Color(hex: 0x1F2A27)
     public static let inkDark = Color(hex: 0xF0F4F2)
-    public static let muteLight = Color(hex: 0x7A837F)
+    public static let muteLight = Color(hex: 0x5E6763)
     public static let muteDark = Color(hex: 0x9AA5A1)
     public static let ColorInk = inkLight
     public static let ColorMute = muteLight
@@ -84,7 +84,7 @@ public enum RoomiePalette {
     // Estados de Validación
     public static let okLight = Color(hex: 0x2E7D55)
     public static let okDark = Color(hex: 0x38A169)
-    public static let warnLight = Color(hex: 0xB7791F)
+    public static let warnLight = Color(hex: 0x8F5C14)
     public static let warnDark = Color(hex: 0xD69E2E)
     public static let errorLight = Color(hex: 0xBA1A1A)
     public static let errorDark = Color(hex: 0xFFB4AB)
@@ -124,9 +124,9 @@ public enum RoomiePalette {
     public static let colorMapBorder = lineLight
     public static let mapBorder = colorMapBorder
     public static let messageText = Color.white
-    public static let messageTime = Color(argb: 0x99FFFFFF)
+    public static let messageTime = Color(argb: 0xE6FFFFFF)
     public static let messageTextDark = Color.white
-    public static let messageTimeDark = Color(argb: 0x99FFFFFF)
+    public static let messageTimeDark = Color(argb: 0xE6FFFFFF)
 
     // Alpha colors / Helpers
     public static let white_A68 = Color.white.opacity(0.68)
@@ -135,7 +135,7 @@ public enum RoomiePalette {
     public static let white_A45 = Color.white.opacity(0.45)
 
     // Acciones destructivas / Salir (Cerrar sesión)
-    public static let destructiveLight = Color(hex: 0xE7000B)
+    public static let destructiveLight = Color(hex: 0xB80007)
     public static let destructiveDark = Color(hex: 0xFFB4AB)
     public static let destructiveContainerLight = Color(hex: 0xFFFFC9C9)
     public static let destructiveContainerDark = Color(hex: 0x410002)
@@ -533,6 +533,13 @@ public struct RoomieColorTokens {
         homeGreenCardText: RoomiePalette.homeGreenCardTextDark,
         homeGreenCardSubtitle: RoomiePalette.homeGreenCardSubtitleDark
     )
+}
+
+// Fondos sobre los que va texto blanco: contraste de 4.5:1 o más en claro y oscuro.
+public extension RoomieColorTokens {
+    var pineFill: Color { .dynamic(light: RoomiePalette.pinePrimaryLight, dark: Color(hex: 0x2D776A)) }
+    var clayFill: Color { Color(hex: 0xB4552E) }
+    var warnFill: Color { Color(hex: 0x8F5C14) }
 }
 
 /// Typealias for Kotlin `RoomieColors` alignment

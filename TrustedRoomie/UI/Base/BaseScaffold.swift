@@ -120,7 +120,7 @@ public extension BaseScaffold where BottomBar == EmptyView {
             scrollable: true
         ) {
             Text("Contenido de prueba")
-                .roomieFont(.bodyLarge)
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.ink)
         }
     }

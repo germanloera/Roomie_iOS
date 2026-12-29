@@ -2,110 +2,53 @@ import SwiftUI
 
 // MARK: - Roomie Typography
 
+/// Escala tipográfica de la app: Fraunces para títulos y cifras, DM Sans para lo demás.
+/// Todos los estilos crecen con el tamaño de texto del sistema.
 public enum RoomieTextStyle {
-    case displayLarge
-    case displayMedium
-    case headlineLarge
-    case headlineMedium
-    case titleLarge
-    case titleMedium
-    case bodyLarge
-    case bodyMedium
-    case labelLarge
-    case labelSmall
+    /// Cifras grandes y bienvenida.
+    case display
+    /// Título de pantalla.
+    case title
+    /// Título de hoja o de tarjeta.
+    case heading
+    case body
+    /// Nombres, montos y botones.
+    case bodyStrong
+    /// Texto secundario.
+    case caption
+    /// Etiquetas, chips y acciones pequeñas.
+    case captionStrong
+    /// Encabezado de sección; se muestra en mayúsculas.
+    case section
 
     public var font: Font {
         switch self {
-        case .displayLarge:
-            return .system(size: 34, weight: .semibold, design: .serif)
-        case .displayMedium:
-            return .system(size: 28, weight: .medium, design: .serif)
-        case .headlineLarge:
-            return .system(size: 24, weight: .semibold, design: .serif)
-        case .headlineMedium:
-            return .system(size: 20, weight: .semibold, design: .default)
-        case .titleLarge:
-            return .system(size: 17, weight: .bold, design: .default)
-        case .titleMedium:
-            return .system(size: 15, weight: .semibold, design: .default)
-        case .bodyLarge:
-            return .system(size: 15, weight: .regular, design: .default)
-        case .bodyMedium:
-            return .system(size: 13, weight: .regular, design: .default)
-        case .labelLarge:
-            return .system(size: 13, weight: .semibold, design: .default)
-        case .labelSmall:
-            return .system(size: 11, weight: .medium, design: .default)
+        case .display: .fraunces(.regular, size: 32, relativeTo: .largeTitle)
+        case .title: .fraunces(.semiBold, size: 24, relativeTo: .title)
+        case .heading: .fraunces(.semiBold, size: 20, relativeTo: .title3)
+        case .body: .dmSans(.regular, size: 15, relativeTo: .body)
+        case .bodyStrong: .dmSans(.semiBold, size: 15, relativeTo: .body)
+        case .caption: .dmSans(.regular, size: 13, relativeTo: .footnote)
+        case .captionStrong, .section: .dmSans(.semiBold, size: 13, relativeTo: .footnote)
         }
     }
 
-    public var tracking: CGFloat {
-        switch self {
-        case .displayLarge:
-            return -0.5
-        case .displayMedium:
-            return -0.3
-        default:
-            return 0
-        }
-    }
+    public var tracking: CGFloat { self == .section ? 0.65 : 0 }
 
+    /// Se suma al interlineado propio de la fuente.
     public var lineSpacing: CGFloat {
         switch self {
-        case .displayLarge:
-            return 6 // 40 line height - 34 font size
-        case .displayMedium:
-            return 6 // 34 - 28
-        case .headlineLarge:
-            return 6 // 30 - 24
-        case .headlineMedium:
-            return 6 // 26 - 20
-        case .titleLarge:
-            return 5 // 22 - 17
-        case .titleMedium:
-            return 5 // 20 - 15
-        case .bodyLarge:
-            return 7 // 22 - 15
-        case .bodyMedium:
-            return 5 // 18 - 13
-        case .labelLarge:
-            return 3 // 16 - 13
-        case .labelSmall:
-            return 3 // 14 - 11
+        case .body, .bodyStrong: 2
+        default: 0
         }
-    }
-}
-
-public struct RoomieFontTokens {
-    public let displayLarge: Font = RoomieTextStyle.displayLarge.font
-    public let displayMedium: Font = RoomieTextStyle.displayMedium.font
-    public let headlineLarge: Font = RoomieTextStyle.headlineLarge.font
-    public let headlineMedium: Font = RoomieTextStyle.headlineMedium.font
-    public let titleLarge: Font = RoomieTextStyle.titleLarge.font
-    public let titleMedium: Font = RoomieTextStyle.titleMedium.font
-    public let bodyLarge: Font = RoomieTextStyle.bodyLarge.font
-    public let bodyMedium: Font = RoomieTextStyle.bodyMedium.font
-    public let labelLarge: Font = RoomieTextStyle.labelLarge.font
-    public let labelSmall: Font = RoomieTextStyle.labelSmall.font
-}
-
-public extension Font {
-    static let roomie = RoomieFontTokens()
-}
-
-public struct RoomieTypographyModifier: ViewModifier {
-    let style: RoomieTextStyle
-
-    public func body(content: Content) -> some View {
-        content
-            .font(style.font)
-            .tracking(style.tracking)
-            .lineSpacing(style.lineSpacing)
     }
 }
 
 public extension View {
     func roomieFont(_ style: RoomieTextStyle) -> some View {
-        modifier(RoomieTypographyModifier(style: style))
+        font(style.font)
+            .tracking(style.tracking)
+            .lineSpacing(style.lineSpacing)
+            .textCase(style == .section ? .uppercase : nil)
     }
 }

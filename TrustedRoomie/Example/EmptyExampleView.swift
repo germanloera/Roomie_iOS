@@ -15,11 +15,11 @@ public struct EmptyExampleView: View {
 
             ContentUnavailableView {
                 Label(title, systemImage: "arrow.triangle.branch")
-                    .roomieFont(.headlineLarge)
+                    .roomieFont(.title)
                     .foregroundStyle(Color.roomie.ink)
             } description: {
                 Text("example.description")
-                    .roomieFont(.bodyMedium)
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.mute)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)

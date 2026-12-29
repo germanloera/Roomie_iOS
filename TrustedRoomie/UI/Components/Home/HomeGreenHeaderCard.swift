@@ -35,19 +35,16 @@ public struct HomeGreenHeaderCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 title.text
-                    .font(.dmSans(.regular, size: 12))
-                    .lineSpacing(16 - 12)
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.homeGreenCardSubtitle)
 
                 Text(amount)
-                    .font(.fraunces(.semiBold, size: 36))
-                    .lineSpacing(40 - 36)
+                    .roomieFont(.display)
                     .foregroundStyle(Color.roomie.homeGreenCardText)
                     .padding(.vertical, 2)
 
                 subtitle.text
-                    .font(.dmSans(.regular, size: 12))
-                    .lineSpacing(16 - 12)
+                    .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.homeGreenCardSubtitle)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

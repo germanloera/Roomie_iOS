@@ -30,7 +30,7 @@ public struct PaymentsServicesTab: View {
 
                 if vm.loadFailed {
                     Text("payments.load_error")
-                        .font(.dmSans(.regular, size: 14))
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.destructive)
                     BaseSimpleButton(text: "common.retry") { reload(vm) }
                 } else if !vm.hasLoaded {
@@ -39,7 +39,7 @@ public struct PaymentsServicesTab: View {
                         .padding(.top, 40)
                 } else if vm.house.payments.isEmpty {
                     Text(vm.isTitular ? "payments.empty_titular" : "payments.empty")
-                        .font(.dmSans(.regular, size: 14))
+                        .roomieFont(.body)
                         .foregroundStyle(Color.roomie.mute)
                 }
 

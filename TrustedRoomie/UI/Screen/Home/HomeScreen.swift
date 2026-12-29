@@ -42,7 +42,7 @@ public struct HomeScreen: View {
     private var loadError: some View {
         VStack(spacing: 16) {
             Text("common.load_error")
-                .font(.dmSans(.regular, size: 14))
+                .roomieFont(.body)
                 .foregroundStyle(Color.roomie.ink)
                 .multilineTextAlignment(.center)
             BaseSimpleButton(text: "common.retry") { startupViewmodel.retry() }
