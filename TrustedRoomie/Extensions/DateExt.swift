@@ -8,7 +8,8 @@
 import Foundation
 
 extension String {
-    /// Convierte una fecha SQL (`yyyy-MM-dd` o un timestamp que empiece así) a un formato corto, p. ej. "12 jul".
+    /// Convierte una fecha SQL a un formato corto, p. ej. "12 jul". Un `yyyy-MM-dd` conserva su día;
+    /// un timestamp usa el día en la zona horaria del usuario.
     /// Devuelve el texto original si no se puede interpretar.
     public var shortSQLDate: String {
         sqlDate(.dateTime.day().month(.abbreviated))
@@ -22,7 +23,7 @@ extension String {
     private func sqlDate(_ format: Date.FormatStyle) -> String {
         // Se interpreta y se muestra en la misma zona para que un `date` no cambie de día.
         let strategy = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
-        guard let date = try? strategy.parse(String(prefix(10))) else { return self }
+        guard let date = try? strategy.parse(serverDate?.sqlDay ?? String(prefix(10))) else { return self }
 
         var style = format
         style.timeZone = .gmt

@@ -461,6 +461,15 @@ struct PaymentsTests {
         #expect(vm.errorMessage == nil && vm.house.incidents.map(\.status) == [.resuelto])
     }
 
+    @Test("La fecha de un incidente es la del día local, también cerca de la medianoche", arguments: [(0, 15), (23, 45)])
+    func incidentDate(hour: Int, minute: Int) throws {
+        let date = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 28, hour: hour, minute: minute)))
+        let utc = date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
+        for timestamp in [utc, utc.replacingOccurrences(of: "Z", with: "+00:00"), date.ISO8601Format()] {
+            #expect(timestamp.shortSQLDate == "2026-12-28".shortSQLDate)
+        }
+    }
+
     @Test("Cada error de incidentes tiene su texto, en la hoja o en la pestaña", arguments: IncidentError.allCases)
     func incidentErrors(error: IncidentError) async {
         let vm = await makeIncidentDraft()
