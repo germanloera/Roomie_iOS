@@ -43,6 +43,15 @@ public struct HomeTab: View {
                 userName: vm.state.user?.displayName ?? ""
             )
 
+            if vm.loadFailed {
+                Text("common.load_error")
+                    .roomieFont(.body)
+                    .foregroundStyle(Color.roomie.destructive)
+                BaseSimpleButton(text: "common.retry") { Task { await vm.refresh() } }
+                    .disabled(vm.isLoading)
+                    .padding(.vertical, 8)
+            }
+
             if vm.hasLoaded {
                 HomeTabContent(
                     state: vm.state,
@@ -55,7 +64,7 @@ public struct HomeTab: View {
                     .refreshable {
                         await vm.refresh()
                     }
-            } else {
+            } else if !vm.loadFailed {
                 LoadingScreen()
             }
         }
@@ -65,12 +74,12 @@ public struct HomeTab: View {
         }
         .onAppear {
             // Al volver de otra pantalla los datos pudieron cambiar, por ejemplo al enviar una invitación.
-            guard vm.hasLoaded, !vm.isLoading else { return }
+            guard vm.hasLoaded || vm.loadFailed, !vm.isLoading else { return }
             Task { await vm.refresh() }
         }
         .onChange(of: paymentsVM?.house.incidents) {
             // Un incidente pudo guardarse cuando Inicio ya estaba a la vista.
-            guard vm.hasLoaded else { return }
+            guard vm.hasLoaded || vm.loadFailed else { return }
             Task { await vm.refresh() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .listingsChanged)) { _ in Task { await vm.refresh() } }

@@ -8,7 +8,7 @@ import Testing
 @testable import TrustedRoomie
 
 @MainActor
-private final class FakeLocation: LocationRepositoryProtocol {
+final class FakeLocation: LocationRepositoryProtocol {
     struct Failure: Error {}
     var currentLocation: LocationModel?
     var isLoading = false

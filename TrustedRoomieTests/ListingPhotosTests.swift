@@ -4,6 +4,7 @@
 //
 
 import CoreLocation
+import MapKit
 import ImageIO
 import Testing
 import UIKit
@@ -37,13 +38,14 @@ final class FakePhotoFiles: ListingPhotoRepository {
 struct ListingPhotosTests {
     private let server = FakeSupabaseRepository()
     private let files = FakePhotoFiles()
+    private let auth = FakeAuthRepository()
 
     init() {
         server.currentUser = User(id: "user-1", role: .leaseholder)
     }
 
     private func makeModel(geocoded: @escaping () -> Void = {}) -> ListingViewModel {
-        let vm = ListingViewModel(supabaseRepository: server, photoFiles: files, geocode: { _ in
+        let vm = ListingViewModel(supabaseRepository: server, authRepository: auth, photoFiles: files, geocode: { _ in
             geocoded()
             return CLLocationCoordinate2D(latitude: 18.5, longitude: -88.3)
         })
@@ -64,6 +66,7 @@ struct ListingPhotosTests {
         server.rules = []
         server.places = []
         server.amenities = []
+        server.occupancy = HouseOccupant(id: "o", propertyId: "p", userId: "user-1", role: .leaseholder)
     }
 
     // MARK: - Selección
@@ -138,6 +141,89 @@ struct ListingPhotosTests {
         #expect(vm.errorMessage != nil)
     }
 
+    // MARK: - Titular
+
+    @Test("Si falla la ocupación o el rol se avisa, no se cierra la pantalla y el reintento no duplica nada",
+          arguments: ["occupant", "role", "rol ignorado"])
+    func incompleteTitular(failure: String) async {
+        server.currentUser = User(id: "user-1", role: .registered)
+        auth.refreshedUser = User(id: "user-1", role: failure == "rol ignorado" ? .registered : .leaseholder)
+        server.failingWrite = failure
+        let router = NavigationRouter()
+        router.navigate(to: "publicar")
+        let vm = makeModel()
+        vm.addPhotos(["1"])
+        await vm.saveChanges(router: router)
+        #expect(vm.errorMessage == L10n.string("listing.publish.titular_error"))
+        #expect(router.path.count == 1 && !vm.isSaving)
+        // El contenido del anuncio no se pierde.
+        #expect(server.savedPhotos.count == 1)
+
+        server.failingWrite = nil
+        auth.refreshedUser = User(id: "user-1", role: .leaseholder)
+        await vm.saveChanges(router: router)
+        #expect(vm.errorMessage == nil && router.path.isEmpty)
+        #expect(vm.user.role == .leaseholder && server.occupancy?.propertyId == vm.property.id)
+        for insert in ["insert property", "insert listing", "insert listing_photos"] {
+            #expect(server.writes.filter { $0 == insert }.count == 1)
+        }
+        #expect(server.writes.filter { $0 == "occupant" }.count == (failure == "occupant" ? 2 : 1))
+        // La ocupación siempre va antes que el rol.
+        let occupant = server.writes.lastIndex(of: "occupant") ?? .max
+        #expect(occupant < server.writes.firstIndex(of: "role") ?? -1)
+    }
+
+    @Test("Modificar el anuncio repara a quien quedó sin ocupación o sin rol", arguments: [UserRole.registered, .leaseholder])
+    func repair(role: UserRole) async {
+        prepareEdit()
+        server.occupancy = nil
+        server.currentUser = User(id: "user-1", role: role)
+        auth.refreshedUser = User(id: "user-1", role: .leaseholder)
+        let vm = makeModel()
+        await vm.startEditing(id: "l")
+        await vm.saveChanges(router: nil)
+        #expect(vm.errorMessage == nil && vm.user.role == .leaseholder)
+        #expect(server.writes == ["update property", "update listing", "occupant"] + (role == .registered ? ["role"] : []))
+    }
+
+    // MARK: - Ubicación
+
+    private func makeLocated(_ location: FakeLocation, _ address: [String: Any]?) -> ListingViewModel {
+        let vm = ListingViewModel(supabaseRepository: server, authRepository: auth, locationrepository: location, reverseGeocode: { place in
+            address.map { MKPlacemark(coordinate: place.coordinate, addressDictionary: $0) }
+        })
+        vm.property.exactAddress = "Calle 5"
+        vm.property.city = "Chetumal"
+        vm.property.zone = "Centro"
+        return vm
+    }
+
+    @Test("Si falla la ubicación o la dirección se avisa y se conserva lo escrito",
+          arguments: ["ubicación", "sin resultado", "sin calle"])
+    func locationFails(failure: String) async {
+        let location = FakeLocation()
+        location.result = failure == "ubicación" ? nil : LocationModel(latitude: 20, longitude: -100)
+        location.currentLocation = location.result
+        let vm = makeLocated(location, failure == "sin resultado" ? nil : ["City": "Querétaro"])
+        vm.getLocationAddress()
+        #expect(await eventually { vm.errorMessage != nil })
+        #expect(vm.errorMessage == L10n.string("listing.publish.location_error"))
+        #expect(vm.property.exactAddress == "Calle 5" && vm.property.city == "Chetumal")
+        #expect(vm.property.latitude == nil)
+    }
+
+    @Test("Con la dirección encontrada se llena el formulario; lo que no venga se conserva")
+    func locationFound() async {
+        let location = FakeLocation()
+        location.result = LocationModel(latitude: 20, longitude: -100)
+        location.currentLocation = location.result
+        let vm = makeLocated(location, ["Thoroughfare": "Hidalgo", "SubThoroughfare": "12", "City": "Querétaro"])
+        vm.getLocationAddress()
+        #expect(await eventually { vm.property.city == "Querétaro" })
+        #expect(vm.property.exactAddress == "Hidalgo 12" && vm.property.zone == "Centro")
+        #expect(vm.property.latitude == 20 && vm.errorMessage == nil)
+    }
+
     // MARK: - Modificar y eliminar
 
     @Test("Al modificar solo se reescriben las listas que cambiaron y las filas nuevas van primero")
@@ -200,7 +286,6 @@ struct ListingPhotosTests {
     @Test("Sin anuncio, el titular conserva los datos de su propiedad y no se piden invitaciones")
     func homeWithoutListing() async {
         server.occupancy = HouseOccupant(id: "o", propertyId: "p", userId: "user-1", role: .leaseholder)
-        let auth = FakeAuthRepository()
         auth.current = .authenticated(userId: "USER-1", email: nil, userData: User(id: "user-1"))
         let vm = HomeViewModel(supabaseRepository: server, authRepository: auth)
         vm.startObservingSession()

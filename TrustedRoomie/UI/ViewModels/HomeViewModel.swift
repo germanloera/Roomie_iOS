@@ -39,8 +39,9 @@ public final class HomeViewModel {
 
     public private(set) var state = HomeUiState()
     public private(set) var isLoading = false
-    /// `true` cuando terminó la primera carga del usuario actual, haya tenido éxito o no.
+    /// `true` cuando ya hay datos del usuario actual. Se conservan aunque falle una recarga.
     public private(set) var hasLoaded = false
+    public private(set) var loadFailed = false
     public var errorMessage: String?
     public var bottomBarIndex: Int = 0
 
@@ -127,6 +128,8 @@ extension HomeViewModel {
         state = HomeUiState()
         isLoading = false
         hasLoaded = false
+        loadFailed = false
+        errorMessage = nil
     }
 }
 
@@ -134,61 +137,64 @@ extension HomeViewModel {
 
 extension HomeViewModel {
 
+    /// La casa es la de la ocupación vigente, igual que en las demás pestañas. El titular que aún no tiene ocupación ve la de su anuncio.
     private func loadCurrentListing(userId: String) async {
         let generation = beginLoading()
-        defer { endLoading(generation) }
 
         do {
-            let listing = try await supabaseRepository.getLeaseHolderCurrentListing(userId: userId)
-            guard generation == loadGeneration else { return }
-
-            state.listing = listing
-            if let listing {
-                await loadHomeInfo(propertyId: listing.propertyId, listingId: listing.id)
-                return
-            }
-
-            // Un inquilino no tiene anuncio, y el titular que lo elimina conserva su propiedad.
             let occupancy = try await supabaseRepository.getUserOccupancy(userId: userId)
-            guard generation == loadGeneration else { return }
-            guard let occupancy else {
-                i("HomeViewModel -> el usuario no tiene anuncio ni propiedad")
-                state = HomeUiState(user: state.user)
-                return
+            let listing = if let occupancy {
+                try await getListing(of: occupancy)
+            } else {
+                try await supabaseRepository.getLeaseHolderCurrentListing(userId: userId)
             }
-            await loadHomeInfo(propertyId: occupancy.propertyId, listingId: nil)
+
+            var loaded = HomeUiState()
+            if let propertyId = occupancy?.propertyId ?? listing?.propertyId {
+                loaded = try await loadHomeInfo(propertyId: propertyId, listing: listing)
+            } else {
+                i("HomeViewModel -> el usuario no tiene anuncio ni propiedad")
+            }
+            guard generation == loadGeneration else { return }
+            loaded.user = state.user
+            state = loaded
+            hasLoaded = true
+            loadFailed = false
+            isLoading = false
         } catch {
-            logUnlessCancelled("HomeViewModel -> loadCurrentListing", error)
+            guard generation == loadGeneration else { return }
+            isLoading = false
+            if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
+            e("HomeViewModel -> loadCurrentListing", error: error)
+            loadFailed = true
         }
     }
 
-    /// Sin anuncio no se piden invitaciones. Lanza las consultas en paralelo y actualiza el estado una sola vez cuando todas terminan.
-    public func loadHomeInfo(propertyId: String, listingId: String?) async {
-        let generation = beginLoading()
-        defer { endLoading(generation) }
+    /// Un inquilino no tiene anuncio, y el titular que lo elimina conserva su propiedad.
+    private func getListing(of occupancy: HouseOccupant) async throws -> Listing? {
+        guard occupancy.role == .leaseholder,
+              let id = try await supabaseRepository.getPropertyListingId(propertyId: occupancy.propertyId) else { return nil }
+        return try await supabaseRepository.getListingRow(id: id)
+    }
 
-        do {
-            async let events = supabaseRepository.getUpcomingEvents(propertyId: propertyId)
-            async let tasks = supabaseRepository.getUncompletedTasks(propertyId: propertyId)
-            async let payments = supabaseRepository.getUpcomingPayments(propertyId: propertyId)
-            async let shares = supabaseRepository.getPaymentShares(propertyId: propertyId)
-            async let incidents = supabaseRepository.getIncidents(propertyId: propertyId)
-            async let invitations = getInvitations(listingId: listingId)
+    /// Sin anuncio no se piden invitaciones. Lanza las consultas en paralelo y devuelve todo junto para no mezclar dos cargas.
+    private func loadHomeInfo(propertyId: String, listing: Listing?) async throws -> HomeUiState {
+        async let events = supabaseRepository.getUpcomingEvents(propertyId: propertyId)
+        async let tasks = supabaseRepository.getUncompletedTasks(propertyId: propertyId)
+        async let payments = supabaseRepository.getUpcomingPayments(propertyId: propertyId)
+        async let shares = supabaseRepository.getPaymentShares(propertyId: propertyId)
+        async let incidents = supabaseRepository.getIncidents(propertyId: propertyId)
+        async let invitations = getInvitations(listingId: listing?.id)
 
-            let results = try await (events, tasks, payments, incidents, invitations, shares)
-            guard generation == loadGeneration else { return }
-
-            var newState = state
-            newState.upcomingEvents = results.0
-            newState.uncompletedTasks = results.1
-            newState.upcomingPayments = results.2
-            newState.incidents = results.3
-            newState.invitations = results.4
-            newState.shares = results.5
-            state = newState
-        } catch {
-            logUnlessCancelled("HomeViewModel -> loadHomeInfo", error)
-        }
+        return try await HomeUiState(
+            listing: listing,
+            upcomingEvents: events,
+            uncompletedTasks: tasks,
+            upcomingPayments: payments,
+            incidents: incidents,
+            invitations: invitations,
+            shares: shares
+        )
     }
 
     private func getInvitations(listingId: String?) async throws -> [Invitation] {
@@ -217,16 +223,5 @@ extension HomeViewModel {
         loadGeneration += 1
         isLoading = true
         return loadGeneration
-    }
-
-    private func endLoading(_ generation: Int) {
-        guard generation == loadGeneration else { return }
-        isLoading = false
-        hasLoaded = true
-    }
-
-    private func logUnlessCancelled(_ message: String, _ error: Error) {
-        if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
-        e(message, error: error)
     }
 }

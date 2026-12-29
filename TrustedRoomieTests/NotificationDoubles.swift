@@ -38,8 +38,14 @@ final class FakeAuthRepository: AuthRepository, @unchecked Sendable {
     var current: UserSession?
     var session: AsyncStream<UserSession> {
         AsyncStream { continuation in
+            self.continuation = continuation
             if let current { continuation.yield(current) }
         }
+    }
+    private var continuation: AsyncStream<UserSession>.Continuation?
+    func send(_ session: UserSession) {
+        current = session
+        continuation?.yield(session)
     }
     var sessionPublisher: AnyPublisher<UserSession, Never> { Empty().eraseToAnyPublisher() }
 
@@ -57,9 +63,10 @@ final class FakeAuthRepository: AuthRepository, @unchecked Sendable {
         return result
     }
     private(set) var refreshes = 0
+    var refreshedUser = User()
     func refreshSessionUser() async throws -> User {
         refreshes += 1
-        return User()
+        return refreshedUser
     }
     var signOutFails = false
     var onSignOut: (() -> Void)?

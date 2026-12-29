@@ -17,11 +17,12 @@ import PhotosUI
 @MainActor
 public final class ListingViewModel : ObservableObject{
     
-    private let location: LocationRepository
+    private let location: any LocationRepositoryProtocol
     private let repository: any SupabaseRepositoryProtocol
     private let authRepository: any AuthRepository
     private let photoFiles: any ListingPhotoRepository
     private let geocode: (String) async throws -> CLLocationCoordinate2D
+    private let reverseGeocode: (CLLocation) async throws -> CLPlacemark?
     private let flags: any FlagsmithService
     private let flagTimeout: Duration
     
@@ -72,19 +73,21 @@ public final class ListingViewModel : ObservableObject{
     public init(
         supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
         authRepository: any AuthRepository = AuthRepositoryImpl.shared,
-        locationrepository : LocationRepository? = nil,
+        locationrepository : (any LocationRepositoryProtocol)? = nil,
         photoFiles: any ListingPhotoRepository = ListingPhotoRepositoryImpl(),
         geocode: @escaping (String) async throws -> CLLocationCoordinate2D = { try await ListingViewModel.searchCoordinates(address: $0) },
+        reverseGeocode: @escaping (CLLocation) async throws -> CLPlacemark? = { try await MKReverseGeocodingRequest(location: $0)?.mapItems.first?.placemark },
         flags: any FlagsmithService = FlagsmithServiceImpl.shared,
         flagTimeout: Duration = .seconds(3)
     ) {
         self.photoFiles = photoFiles
         self.geocode = geocode
+        self.reverseGeocode = reverseGeocode
         self.flags = flags
         self.flagTimeout = flagTimeout
         self.repository = supabaseRepository
         self.authRepository = authRepository
-        self.location = locationrepository ?? .shared
+        self.location = locationrepository ?? LocationRepository.shared
         self.getUser()
     }
     
@@ -101,59 +104,27 @@ public final class ListingViewModel : ObservableObject{
         }
     }
     
+    /// Llena la dirección con la ubicación actual. Si falla, avisa y conserva lo escrito.
     public func getLocationAddress(){
         Task{
             do{
-                try await  location.updateLocation()
-                if let current = location.currentLocation{
-                    self.property.latitude = current.latitude
-                    self.property.longitude = current.longitude
-                    let clLocation = CLLocation(latitude: current.latitude, longitude: current.longitude)
-                    
-                    
-                    if let request = MKReverseGeocodingRequest(location:  clLocation){
-                        let addr = try await request.mapItems
-                        
-                        guard let item = addr.first else { return }
-                        /*  // Dirección ya formateada
-                         print("Completa: \(item.address?.fullAddress ?? "-")")
-                         print("Corta: \(item.address?.shortAddress ?? "-")")
-                         
-                         // Ciudad y región
-                         let rep = item.addressRepresentations
-                         print("Ciudad: \(rep?.cityName ?? "-")")
-                         print("Ciudad con contexto: \(rep?.cityWithContext ?? "-")")
-                         print("Región/país: \(rep?.regionName ?? "-")")
-                         
-                         // Componentes individuales (calle, número, estado, CP...)
-                         let p = item.placemark   // MKPlacemark, hereda de CLPlacemark
-                         print("Calle: \(p.thoroughfare ?? "-")")
-                         print("Número: \(p.subThoroughfare ?? "-")")
-                         print("Colonia: \(p.subLocality ?? "-")")
-                         print("Ciudad: \(p.locality ?? "-")")
-                         print("Estado: \(p.administrativeArea ?? "-")")
-                         print("CP: \(p.postalCode ?? "-")")
-                         print("País: \(p.country ?? "-")")*/
-                        
-                        let p = item.placemark
-                        property.exactAddress = "\(p.thoroughfare ?? "") \(p.subThoroughfare ?? "" )"
-                        property.zone = p.subLocality ?? ""
-                        property.zip = p.postalCode ?? ""
-                        property.city = p.locality ?? ""
-                        property.state = p.administrativeArea ?? ""
-                        
-                        
-                    }
-                    
-                    
+                let current = try await location.updateLocation()
+                let place = try await reverseGeocode(CLLocation(latitude: current.latitude, longitude: current.longitude))
+                guard let place, let street = place.thoroughfare else {
+                    throw LocationError.unableToFindLocation("sin dirección")
                 }
+                property.latitude = current.latitude
+                property.longitude = current.longitude
+                property.exactAddress = [street, place.subThoroughfare].compactMap { $0 }.joined(separator: " ")
+                property.zone = place.subLocality ?? property.zone
+                property.zip = place.postalCode ?? property.zip
+                property.city = place.locality ?? property.city
+                property.state = place.administrativeArea ?? property.state
             }catch{
-                e("getLocation Error")
-                e(error)
+                e("ListingViewModel -> getLocationAddress", error: error)
+                errorMessage = L10n.string("listing.publish.location_error")
             }
         }
-        
-        
     }
     
     func updateSharedServices(items: [ListingSharedService]){
@@ -520,14 +491,11 @@ public extension ListingViewModel{
             listing.titularUserId = userId
             listing.currency = "MXN"
             listing = try await repository.saveListing(listing: listing, saveLocally: false)
-            storedListing = listing
-            // La ocupación va primero para que exista cuando aparezcan las tabs de titular.
-            await saveTitularOccupant()
-            await saveLeaseholderRole()
         } else {
             listing = try await repository.updateListing(listing)
-            storedListing = listing
         }
+        storedListing = listing
+        let isTitular = await saveTitular()
 
         try await savePhotos(listingId: listingId)
         try await saveAmenities(listingId: listingId)
@@ -535,6 +503,8 @@ public extension ListingViewModel{
         try await savePlaces(listingId: listingId)
         try await saveServices(listingId: listingId)
         await removeUnusedFiles(listingId: listingId, keepUrls: formPhotos)
+        // Hasta el final para que un fallo aquí no impida guardar el contenido del anuncio.
+        guard isTitular else { throw TitularError() }
     }
 
     /// Conserva las coordenadas guardadas mientras no cambie la dirección.
@@ -638,38 +608,29 @@ public extension ListingViewModel{
 
     private static func newId() -> String { UUID().uuidString.lowercased() }
 
-    private func saveTitularOccupant() async {
-        guard let propertyId = self.property.id, let userId = self.user.id else {
-            e("saveTitularOccupant Error: falta el id de la propiedad o del usuario")
-            return
-        }
-        do{
-            try await self.repository.addTitularOccupant(propertyId: propertyId, userId: userId)
-        }catch{
-            e("saveTitularOccupant Error")
-            e(error)
-        }
-    }
-    
-    /// Al publicar, el usuario pasa a `LEASEHOLDER`; si ya lo era, se queda como está.
-    private func saveLeaseholderRole() async {
-        guard self.user.role != .leaseholder else { return }
-        guard let userId = self.user.id else {
-            e("saveLeaseholderRole Error: falta el id del usuario")
-            return
-        }
-        do{
-            try await self.repository.markUserAsLeaseholder(userId: userId)
-            self.user = try await self.authRepository.refreshSessionUser()
+    /// Se repite en cada guardado para reparar a quien quedó a medias; si ya es titular no cambia nada.
+    /// La ocupación va primero para que exista cuando aparezcan las tabs de titular.
+    private func saveTitular() async -> Bool {
+        guard let propertyId = property.id, let userId = user.id else { return false }
+        do {
+            try await repository.addTitularOccupant(propertyId: propertyId, userId: userId)
+            guard user.role != .leaseholder else { return true }
+            try await repository.markUserAsLeaseholder(userId: userId)
+            user = try await authRepository.refreshSessionUser()
             // RLS puede ignorar el UPDATE sin lanzar error, por eso se revisa el rol guardado.
-            if self.user.role != .leaseholder {
-                e("saveLeaseholderRole Error: el rol sigue siendo \(self.user.role.rawValue)")
+            if user.role != .leaseholder {
+                e("ListingViewModel -> saveTitular: el rol sigue siendo \(user.role.rawValue)")
             }
-        }catch{
-            e("saveLeaseholderRole Error")
-            e(error)
+            return user.role == .leaseholder
+        } catch {
+            e("ListingViewModel -> saveTitular", error: error)
+            return false
         }
     }
+}
+
+private struct TitularError: LocalizedError {
+    var errorDescription: String? { L10n.string("listing.publish.titular_error") }
 }
 
 private struct PhotoUploadError: LocalizedError {

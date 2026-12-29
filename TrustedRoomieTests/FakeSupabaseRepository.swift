@@ -128,7 +128,9 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func getCurrentUserData(policy: PersistencePolicy) async throws -> User { try answer("user", currentUser) }
     func getListing(id: String) async throws -> ListingWithProperty? { try answer("listing \(id)", listing) }
     func getListingRow(id: String) async throws -> Listing { try answer("listingRow \(id)", listingRow) }
-    func getPropertyListingId(propertyId: String) async throws -> String? { listingRow?.id }
+    func getPropertyListingId(propertyId: String) async throws -> String? {
+        listingRow?.propertyId == propertyId ? listingRow?.id : nil
+    }
     func getPropertyRow(id: String) async throws -> Property { try answer("propertyRow \(id)", propertyRow) }
     func getOwnListings(userId: String) async throws -> [ListingWithProperty] { try answer("own \(userId)", ownListings) }
 
@@ -166,7 +168,12 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func deleteOtherListingRows(table: String, listingId: String, keepIds: [String]) async throws {
         try write("clean \(table) \(keepIds.count)")
     }
-    func addTitularOccupant(propertyId: String, userId: String) async throws { try write("occupant") }
+    /// Como el repositorio real, no hace nada si el usuario ya vive en una casa.
+    func addTitularOccupant(propertyId: String, userId: String) async throws {
+        guard occupancy == nil else { return }
+        try write("occupant")
+        occupancy = HouseOccupant(id: "o", propertyId: propertyId, userId: userId, role: .leaseholder)
+    }
     func markUserAsLeaseholder(userId: String) async throws { try write("role") }
 
     // MARK: - Eliminar la cuenta
@@ -197,9 +204,14 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     var currentListing: Listing?
     var occupancy: HouseOccupant?
     var payments: [SharedPayment] = []
+    /// Error de cada lectura: "occupancy" o "incidents".
+    var homeErrors: [String: any Error] = [:]
 
     func getLeaseHolderCurrentListing(userId: String) async throws -> Listing? { currentListing }
-    func getUserOccupancy(userId: String) async throws -> HouseOccupant? { occupancy }
+    func getUserOccupancy(userId: String) async throws -> HouseOccupant? {
+        if let error = homeErrors["occupancy"] { throw error }
+        return occupancy
+    }
     var events: [Event] = []
     var tasks: [HouseTask] = []
     var incidents: [Incident] = []
@@ -228,7 +240,10 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         calls.append("payments \(propertyId)")
         return payments
     }
-    func getIncidents(propertyId: String) async throws -> [Incident] { incidents }
+    func getIncidents(propertyId: String) async throws -> [Incident] {
+        if let error = homeErrors["incidents"] { throw error }
+        return incidents
+    }
     func getInvitations(listingId: String) async throws -> [Invitation] {
         calls.append("invitations \(listingId)")
         return []

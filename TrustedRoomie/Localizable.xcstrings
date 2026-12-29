@@ -10474,6 +10474,40 @@
           }
         }
       }
+    },
+    "listing.publish.location_error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't get your address. Enter it manually."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos obtener tu dirección. Escríbela a mano."
+          }
+        }
+      }
+    },
+    "listing.publish.titular_error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your listing was saved, but we couldn't set up your leaseholder profile. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu anuncio se guardó, pero no pudimos activar tu perfil de titular. Intenta de nuevo."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
