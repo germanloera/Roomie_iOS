@@ -263,4 +263,14 @@ struct ListingPhotosTests {
         let property = try JSONDecoder().decode(Property.self, from: Data(json.utf8))
         #expect(property.state.isEmpty && property.zone.isEmpty && property.city == "Chetumal")
     }
+
+    @Test("Ocultar o mostrar el anuncio se guarda con el formulario", arguments: [ListingStatusEnum.oculto, .disponible])
+    func visibility(status: ListingStatusEnum) async {
+        prepareEdit()
+        let vm = makeModel()
+        await vm.startEditing(id: "l")
+        vm.listing.status = status
+        await vm.saveChanges(router: nil)
+        #expect(server.savedListing?.status == status)
+    }
 }

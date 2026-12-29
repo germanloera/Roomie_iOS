@@ -20,7 +20,6 @@ public final class ProfileViewModel {
     public var user: User = User(id: "", email: "", name: "")
     public var contact1 = EmergencyContact()
     public var contact2 = EmergencyContact()
-    public var emergencyContact: [EmergencyContact] = []
     public var history: [TenantResidenceHistory] = []
     public var reviews: [Review] = []
     /// Casa donde vive y su anuncio, o nil si no tiene.
@@ -33,6 +32,10 @@ public final class ProfileViewModel {
     }
 
     public var isLoading = false
+    public var errorMessage: String?
+
+    /// Antes de cargar, `user` está vacío y guardarlo borraría los datos reales.
+    public var canEdit: Bool { !user.id.orEmpty.isEmpty }
     
     private let supabaseRepository: any SupabaseRepositoryProtocol
     private let authRepository: any AuthRepository
@@ -89,10 +92,6 @@ public final class ProfileViewModel {
         user.phone = phone
     }
     
-    public func setEmail(_ email: String) {
-        user.email = email
-    }
-    
  
     
 
@@ -109,26 +108,22 @@ extension ProfileViewModel{
     
     /// Guarda los datos personales del usuario y los contactos de emergencia en Supabase.
     public func save(onSuccess: (() -> Void)? = nil)  {
-        
-        Task{
-            
-            do {
-                try await supabaseRepository.updateUserData(user)
-                try await supabaseRepository.updateEmergencyContact(emergencyContact)
-                await refreshUser()
-                onSuccess?()
-            } catch {
-                e("ProfileViewModel -> Save ", error: error)
-            }
-        }
+        Task { if await saveChanges() { onSuccess?() } }
     }
-    
-    /// Actualiza ambos contactos de emergencia asociándolos al `id` del usuario en sesión.
-    public func updateEmergencyContacts(contact1: EmergencyContact, contact2: EmergencyContact) {
-        
-        self.emergencyContact[0] = contact1
-        self.emergencyContact[1] = contact2
-        
+
+    /// Devuelve si se guardó.
+    func saveChanges() async -> Bool {
+        guard canEdit else { return false }
+        do {
+            try await supabaseRepository.updateUserData(user)
+            try await supabaseRepository.updateEmergencyContact([contact1, contact2])
+        } catch {
+            e("ProfileViewModel -> Save ", error: error)
+            errorMessage = L10n.string("payments.error.generic")
+            return false
+        }
+        await refreshUser()
+        return true
     }
     
     /// Cierra la sesión activa a través de AuthRepository.
@@ -169,7 +164,6 @@ extension ProfileViewModel{
                 
                 self.user = updatedData
                 sessionManager.updateLocalUser(updatedData)
-                self.emergencyContact = contacts
                 contact1 = contacts.first ?? contact1
                 contact2 = contacts.last ?? contact2
                 self.history = history
@@ -181,6 +175,7 @@ extension ProfileViewModel{
             isLoading = false
         } catch {
             e("ProfileViewModel -> refreshUser ", error: error)
+            errorMessage = L10n.string("common.load_error")
             isLoading = false
             
         }

@@ -14,16 +14,13 @@ public struct MapView: View {
     @EnvironmentObject public var vm: ExploreTabViewModel
     @Namespace private var mapScope
 
-    private let topPadding: CGFloat
     public var onListButtonTap: (() -> Void)?
     public var onCardTap: ((String) -> Void)?
 
     public init(
-        topPadding: CGFloat = 60,
         onListTap: (() -> Void)? = nil,
         onCardTap: ((String) -> Void)? = nil
     ) {
-        self.topPadding = topPadding
         self.onListButtonTap = onListTap
         self.onCardTap = onCardTap
     }
@@ -101,7 +98,7 @@ public struct MapView: View {
                 }
             }
         }
-        .padding(.top, topPadding)
+        .padding(.top, 8)
     }
 
     private var resultsText: LocalizedText {
@@ -131,7 +128,7 @@ public struct MapView: View {
                 item: ListingCardItem(
                     title: selected.name.orEmpty,
                     location: selected.zone.orEmpty,
-                    price: "\(selected.price.orZero)",
+                    price: selected.price.orZero.currencyText(selected.currency),
                     roommateCount: "\(selected.roomsCount.orZero)",
                     description: selected.description.orEmpty,
                     photoUrl: selected.coverPhotoUrl

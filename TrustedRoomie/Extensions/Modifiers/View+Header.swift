@@ -35,9 +35,6 @@ extension View {
     public func mapTabModifier(config: ScreenConfig, tab: TabEnum, router: NavigationRouter) -> some View {
         self.navigationBarTitleDisplayMode(.inline)
             .toolbarVisibility(.hidden, for: .navigationBar)
-            .safeAreaInset(edge: .top) {
-                MapTop()
-            }
     }
 
     @ViewBuilder

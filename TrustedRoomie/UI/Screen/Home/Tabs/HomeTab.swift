@@ -16,10 +16,19 @@ public struct HomeTab: View {
     public var id: Int = -1
 
     private let onShowIncidents: () -> Void
+    private let onShowPayments: () -> Void
+    private let onShowTasks: () -> Void
 
-    public init(id: Int = -1, onShowIncidents: @escaping () -> Void = {}) {
+    public init(
+        id: Int = -1,
+        onShowIncidents: @escaping () -> Void = {},
+        onShowPayments: @escaping () -> Void = {},
+        onShowTasks: @escaping () -> Void = {}
+    ) {
         self.id = id
         self.onShowIncidents = onShowIncidents
+        self.onShowPayments = onShowPayments
+        self.onShowTasks = onShowTasks
     }
 
     public var body: some View {
@@ -33,7 +42,12 @@ public struct HomeTab: View {
             )
 
             if vm.hasLoaded {
-                HomeTabContent(state: vm.state, onShowIncidents: onShowIncidents)
+                HomeTabContent(
+                    state: vm.state,
+                    onShowIncidents: onShowIncidents,
+                    onShowPayments: onShowPayments,
+                    onShowTasks: onShowTasks
+                )
                     .refreshable {
                         await vm.refresh()
                     }
@@ -62,6 +76,8 @@ public struct HomeTab: View {
 struct HomeTabContent: View {
     var state: HomeUiState
     var onShowIncidents: () -> Void = {}
+    var onShowPayments: () -> Void = {}
+    var onShowTasks: () -> Void = {}
 
     private let previewCount = 2
 
@@ -103,9 +119,7 @@ struct HomeTabContent: View {
                     )
                 }
 
-                RoomieSectionHeader(text: "home.section.pending_payments", rightText: "common.view_all") {
-                    // Navegación o filtro a pagos
-                }
+                RoomieSectionHeader(text: "home.section.pending_payments", rightText: "common.view_all", onTap: onShowPayments)
 
                 if state.pendingPayments.isEmpty {
                     emptyText("home.payments.empty")
@@ -119,9 +133,7 @@ struct HomeTabContent: View {
                     )
                 }
 
-                RoomieSectionHeader(text: "home.section.floor_tasks", rightText: "common.view_all") {
-                    // Navegación o filtro a tareas
-                }
+                RoomieSectionHeader(text: "home.section.floor_tasks", rightText: "common.view_all", onTap: onShowTasks)
 
                 if state.uncompletedTasks.isEmpty {
                     emptyText("home.tasks.empty")

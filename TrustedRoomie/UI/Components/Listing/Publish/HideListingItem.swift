@@ -12,22 +12,10 @@ import SwiftUI
 public struct HideListingItem: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var title: String
-    public var subtitle: String
-    public var actionText: String
-    public var onToggleVisibility: (() -> Void)?
+    /// Se guarda con el resto del formulario.
+    @Binding var status: ListingStatusEnum
 
-    public init(
-        title: String = L10n.string("listing.visibility.title"),
-        subtitle: String = L10n.string("listing.visibility.subtitle"),
-        actionText: String = L10n.string("listing.visibility.hide"),
-        onToggleVisibility: (() -> Void)? = nil
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        self.actionText = actionText
-        self.onToggleVisibility = onToggleVisibility
-    }
+    private var isHidden: Bool { status == .oculto }
 
     public var body: some View {
         BaseListingCardSection(label: "listing.visibility.section") {
@@ -49,12 +37,12 @@ public struct HideListingItem: View {
 
                 // Textos descriptivos
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(title)
+                    Text(isHidden ? "listing.visibility.hidden_title" : "listing.visibility.title")
                         .font(.dmSans(.semiBold, size: 16))
                         .lineSpacing(24 - 16)
                         .foregroundStyle(Color.roomie.ink)
 
-                    Text(subtitle)
+                    Text(isHidden ? "listing.visibility.hidden_subtitle" : "listing.visibility.subtitle")
                         .font(.dmSans(.regular, size: 14))
                         .lineSpacing(20 - 14)
                         .foregroundStyle(Color.roomie.mute)
@@ -64,10 +52,10 @@ public struct HideListingItem: View {
 
                 // Chip de acción
                 Button {
-                    onToggleVisibility?()
+                    status = isHidden ? .disponible : .oculto
                 } label: {
                     Chip(
-                        text: actionText,
+                        text: L10n.string(isHidden ? "listing.visibility.show" : "listing.visibility.hide"),
                         color: Color.roomie.pineContainer,
                         textColor: Color.roomie.pine
                     )
@@ -85,7 +73,7 @@ public struct HideListingItem: View {
             .ignoresSafeArea()
 
         VStack {
-            HideListingItem()
+            HideListingItem(status: .constant(.disponible))
         }
         .padding()
     }

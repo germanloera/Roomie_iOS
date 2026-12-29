@@ -2507,6 +2507,23 @@
         }
       }
     },
+    "explore.place_not_found" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't find that place. Check the text or your connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No encontramos ese lugar. Revisa el texto o tu conexión."
+          }
+        }
+      }
+    },
     "explore.search_area" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4778,6 +4795,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oculto"
+          }
+        }
+      }
+    },
+    "listing.visibility.hidden_subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It doesn't appear in searches. Save to apply the change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No aparece en las búsquedas. Guarda para aplicar el cambio."
+          }
+        }
+      }
+    },
+    "listing.visibility.hidden_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing hidden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuncio oculto"
+          }
+        }
+      }
+    },
+    "listing.visibility.show" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar"
           }
         }
       }
@@ -7986,57 +8054,6 @@
         }
       }
     },
-    "settings.dark_mode" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dark mode"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modo oscuro"
-          }
-        }
-      }
-    },
-    "settings.dark_mode.off" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Off"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desactivado"
-          }
-        }
-      }
-    },
-    "settings.dark_mode.on" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activado"
-          }
-        }
-      }
-    },
     "settings.delete_account" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8615,23 +8632,6 @@
         }
       }
     },
-    "settings.privacy.contact_visibility" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contact visibility"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Visibilidad de contactos"
-          }
-        }
-      }
-    },
     "settings.privacy.identity_verified" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8696,40 +8696,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguridad"
-          }
-        }
-      }
-    },
-    "settings.privacy.show_phone" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show phone number to accepted roommates"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar teléfono a roomies aceptados"
-          }
-        }
-      }
-    },
-    "settings.privacy.show_phone.subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phone and emergencies for host and roommates"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teléfono y emergencias para titular y roomies"
           }
         }
       }

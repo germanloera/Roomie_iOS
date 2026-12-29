@@ -16,7 +16,6 @@ public struct SettingsScreen: View {
     @State private var onboarding : OnboardingViewModel = OnboardingViewModel()
 
     @State private var bottomSheetVisibility: Bool = false
-    @State private var darkModeEnabled: Bool = false
     
     private var title = ""
     public init(title: String) {
@@ -54,13 +53,6 @@ public struct SettingsScreen: View {
                         router.navigate(to: SettingsRoute.PrivacyScreen())
                     }
                     
-                    SwitchItem(
-                        title: "settings.dark_mode",
-                        subtitle: "settings.dark_mode.off",
-                        systemIcon: "lightbulb.slash", //lightbulb encendido
-                        iconBackground: .clear,
-                        isOn: $darkModeEnabled
-                    )
                     
                     
                   

@@ -51,11 +51,11 @@ public struct PersonalInfoScreen: View {
                         InputWithLabel(
                             label: "auth.login.email_label",
                             placeHolder: "",
-                            text: $vm.user.email,
-                            onTextChanged: { text in
-                                viewmodel.setEmail(text)
-                            }
+                            text: $vm.user.email
                         )
+                        // Es el correo de la cuenta: cambiarlo aquí no cambiaría el de inicio de sesión.
+                        .disabled(true)
+                        .opacity(0.6)
                         
                         InputWithLabel(
                             label: "settings.personal_info.phone",
@@ -85,21 +85,13 @@ public struct PersonalInfoScreen: View {
                                     InputWithLabel(
                                         label: "settings.personal_info.first_name",
                                         placeHolder: "",
-                                        text: $vm.contact1.name ,
-                                        onTextChanged: { t in
-                                            vm.contact1.name = t
-                                            vm.updateEmergencyContacts(contact1: vm.contact1, contact2: vm.contact2)
-                                        }
+                                        text: $vm.contact1.name
                                     )
                                     
                                     InputWithLabel(
                                         label: "settings.personal_info.relationship",
                                         placeHolder: "",
-                                        text: $vm.contact1.relation,
-                                        onTextChanged: { t in
-                                            vm.contact1.relation = t
-                                            vm.updateEmergencyContacts(contact1: vm.contact1, contact2: vm.contact2)
-                                        }
+                                        text: $vm.contact1.relation
                                     )
                                     
                                     InputWithLabel(
@@ -109,11 +101,7 @@ public struct PersonalInfoScreen: View {
                                         format: .phone(),
                                         restrictions: [
                                             .minLength(min: 10, message: L10n.string("validation.phone_digits"))
-                                        ],
-                                        onTextChanged: { t in
-                                            vm.contact1.phone = t
-                                            vm.updateEmergencyContacts(contact1: vm.contact1, contact2: vm.contact2)
-                                        }
+                                        ]
                                     )
                                 }
                             }
@@ -122,21 +110,13 @@ public struct PersonalInfoScreen: View {
                                     InputWithLabel(
                                         label: "settings.personal_info.first_name",
                                         placeHolder: "",
-                                        text: $vm.contact2.name,
-                                        onTextChanged: { t in
-                                            vm.contact2.name = t
-                                            vm.updateEmergencyContacts(contact1: vm.contact1, contact2: vm.contact2)
-                                        }
+                                        text: $vm.contact2.name
                                     )
                                     
                                     InputWithLabel(
                                         label: "settings.personal_info.relationship",
                                         placeHolder: "",
-                                        text: $vm.contact2.relation,
-                                        onTextChanged: { t in
-                                            vm.contact2.relation = t
-                                            vm.updateEmergencyContacts(contact1: vm.contact1, contact2: vm.contact2)
-                                        }
+                                        text: $vm.contact2.relation
                                     )
                                     
                                     InputWithLabel(
@@ -146,11 +126,7 @@ public struct PersonalInfoScreen: View {
                                         format: .phone(),
                                         restrictions: [
                                             .minLength(min: 10, message: L10n.string("validation.phone_digits"))
-                                        ],
-                                        onTextChanged: { t in
-                                            vm.contact2.phone = t
-                                            vm.updateEmergencyContacts(contact1: vm.contact1, contact2: vm.contact2)
-                                        }
+                                        ]
                                     )
                                 }
                             }
@@ -162,6 +138,8 @@ public struct PersonalInfoScreen: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
+            .disabled(!vm.canEdit)
+            .errorAlert($vm.errorMessage)
             .header(title: self.title.isEmpty ? L10n.string("settings.personal_info.title") : self.title) {
                 SettingsSaveButton {
                     viewmodel.save {
@@ -191,6 +169,7 @@ public struct PersonalInfoScreen: View {
                     .dmSansFont(size: 14)
                     .foregroundStyle(Color.roomie.ink)
             }
+            .disabled(!viewmodel.canEdit)
 
         }
     }

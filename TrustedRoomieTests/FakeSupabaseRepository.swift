@@ -165,6 +165,19 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func addTitularOccupant(propertyId: String, userId: String) async throws { try write("occupant") }
     func markUserAsLeaseholder(userId: String) async throws { try write("role") }
 
+    // MARK: - Perfil
+
+    private(set) var savedContacts: [EmergencyContact] = []
+
+    func updateUserData(_ newData: User, saveLocally: Bool) async throws -> User {
+        try write("update user \(newData.name)")
+        return newData
+    }
+    func updateEmergencyContact(_ contacts: [EmergencyContact], saveLocally: Bool) async throws {
+        try write("contacts")
+        savedContacts = contacts
+    }
+
     // MARK: - Inicio
 
     var currentListing: Listing?
@@ -288,8 +301,6 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
 
     func hasActiveAuthenticatedSession() async -> Bool { false }
     func getEmergencyContacts(userId: String, policy: PersistencePolicy) async throws -> [EmergencyContact] { throw Failure() }
-    func updateUserData(_ newData: User, saveLocally: Bool) async throws -> User { throw Failure() }
-    func updateEmergencyContact(_ contacts: [EmergencyContact], saveLocally: Bool) async throws { throw Failure() }
     func getAvailableListing(policy: PersistencePolicy) async throws -> [Listing] { throw Failure() }
     func getUserHistory(userId: String, policy: PersistencePolicy) async throws -> [TenantResidenceHistory] { throw Failure() }
     func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review] { throw Failure() }

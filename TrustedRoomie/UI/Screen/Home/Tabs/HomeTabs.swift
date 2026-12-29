@@ -53,6 +53,11 @@ public struct HomeTabs: View {
         }
     }
 
+    private func showPayments(_ section: PaymentsDestination) {
+        paymentsVM?.section = section
+        selection = HomeTabsTenantLeaseholder.payments.id
+    }
+
     @ViewBuilder
     private var tabs: some View {
 
@@ -65,7 +70,7 @@ public struct HomeTabs: View {
                     Tab(item.text, systemImage: item.iconName, value: item.id) {
                         switch item.id {
                         case HomeTabsUnregistered.explore.id:
-                            ExploreTab(mapTopPadding: 8)
+                            ExploreTab()
                         case HomeTabsUnregistered.profile.id:
                             ProfileTab().screenSetup(config: ScreenConfig())
                         default: EmptyView()
@@ -122,10 +127,12 @@ public struct HomeTabs: View {
                     Tab(item.text, systemImage: item.iconName, value: item.id) {
                         switch item.id {
                         case HomeTabsTenantLeaseholder.home.id:
-                            HomeTab(id: item.id) {
-                                paymentsVM?.section = .incidents
-                                selection = HomeTabsTenantLeaseholder.payments.id
-                            }.bg()
+                            HomeTab(
+                                id: item.id,
+                                onShowIncidents: { showPayments(.incidents) },
+                                onShowPayments: { showPayments(.services) },
+                                onShowTasks: { selection = HomeTabsTenantLeaseholder.planner.id }
+                            ).bg()
                         case HomeTabsTenantLeaseholder.payments.id:
                             PaymentsScreen(id: item.id).bg().screenFrame()
                         case HomeTabsTenantLeaseholder.planner.id:

@@ -8,15 +8,15 @@ import Supabase
 
 /// Eventos y tareas de la casa. Los pendientes se leen en `SupabaseRepository+Home`.
 public extension SupabaseRepository {
-    /// Los últimos 5 eventos finalizados.
+    /// Los últimos 5 eventos completados o de días anteriores.
     func getCompletedEvents(propertyId: String) async throws -> [Event] {
         let client = await provider.awaitClient()
         return try await client
             .from("events")
             .select()
             .eq("property_id", value: propertyId)
-            .eq("is_completed", value: true)
-            .order("updated_at", ascending: false)
+            .or("is_completed.eq.true,event_date.lt.\(Date.now.sqlDay)")
+            .order("event_date", ascending: false)
             .limit(5)
             .execute()
             .value

@@ -11,7 +11,7 @@ import Supabase
 /// Consultas del Home tab.
 public extension SupabaseRepository {
 
-    /// Eventos de la propiedad que aún no se han completado.
+    /// Eventos de hoy en adelante que no se han completado.
     func getUpcomingEvents(propertyId: String) async throws -> [Event] {
         let client = await provider.awaitClient()
         let result: [Event] = try await client
@@ -19,6 +19,7 @@ public extension SupabaseRepository {
             .select()
             .eq("property_id", value: propertyId)
             .eq("is_completed", value: false)
+            .gte("event_date", value: Date.now.sqlDay)
             .order("event_date")
             .order("event_time")
             .execute()

@@ -14,8 +14,6 @@ public struct PrivacyScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
 
-    @State private var showContactNumbers: Bool = true
-
     public var onBackTap: (() -> Void)?
     public var onChangePasswordTap: (() -> Void)?
     public var onPersonalInfoTap: (() -> Void)?
@@ -53,21 +51,6 @@ public struct PrivacyScreen: View {
                             router?.navigate(to: SettingsRoute.ChangePasswordScreen())
                         }
                     }
-
-                    Text(L10n.string("settings.privacy.contact_visibility").uppercased())
-                        .font(.dmSans(.extraBold, size: 13))
-                        .lineSpacing(19.5 - 13)
-                        .tracking(0.65)
-                        .foregroundStyle(Color.roomie.mute)
-                        .padding(.top, 8)
-
-                    SwitchItem(
-                        title: "settings.privacy.show_phone",
-                        subtitle: "settings.privacy.show_phone.subtitle",
-                        iconName: "ic_person_large",
-                        iconBackground: Color.roomie.pineContainer,
-                        isOn: $showContactNumbers
-                    )
 
                     if sessionManager?.currentUser?.verified == true {
                         Text(L10n.string("settings.privacy.verification").uppercased())

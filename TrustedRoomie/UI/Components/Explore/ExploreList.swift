@@ -28,12 +28,6 @@ public struct ExploreList: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Buscador con icono
-            InputWithIcon(
-                placeHolder: "explore.search_placeholder",
-                iconName: "outline_search_24"
-            )
-
             // Cabecera: Conteo de habitaciones y botón para ver mapa
             HStack(alignment: .center) {
                 Text("explore.rooms_in_area \(vm.properties.count)")
@@ -99,7 +93,7 @@ public struct ExploreList: View {
                                          ListingCardItem(
                                             title: item.name.orEmpty,
                                             location: item.zone.orEmpty,
-                                            price: "\(item.price.orZero)",
+                                            price: item.price.orZero.currencyText(item.currency),
                                             roommateCount: "\(item.roomsCount.orZero)",
                                             description: item.description.orEmpty,
                                             photoUrl: item.coverPhotoUrl
@@ -119,6 +113,7 @@ public struct ExploreList: View {
             .scrollIndicators(.hidden)
         }
         .padding(.horizontal, 10)
+        .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }

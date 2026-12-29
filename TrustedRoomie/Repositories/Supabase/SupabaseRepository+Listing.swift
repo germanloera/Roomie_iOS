@@ -149,6 +149,7 @@ public extension SupabaseRepository {
             "price": .double(listing.price),
             "size_description": .string(listing.sizeDescription),
             "rooms_count": .integer(listing.roomsCount),
+            "status": .string(listing.status.rawValue),
             // Se envía null para quitar la portada cuando ya no hay fotos.
             "cover_photo_url": listing.coverPhotoUrl.map(AnyJSON.string) ?? .null
         ]

@@ -55,14 +55,19 @@ struct ExploreTabViewModelTests {
     /// Con `cameraTimeout` corto, la cámara "se detiene" sola en la región pedida.
     private func makeModel(
         cameraTimeout: Duration = .milliseconds(5),
-        locationTimeout: Duration = .seconds(5)
+        locationTimeout: Duration = .seconds(5),
+        place: CLLocationCoordinate2D? = nil
     ) -> ExploreTabViewModel {
         ExploreTabViewModel(
             locationRepository: location,
             permissionManager: permissions,
             supabaseRepository: server,
             locationTimeout: locationTimeout,
-            cameraTimeout: cameraTimeout
+            cameraTimeout: cameraTimeout,
+            geocode: { _ in
+                guard let place else { throw FakeLocation.Failure() }
+                return place
+            }
         )
     }
 
@@ -163,7 +168,7 @@ struct ExploreTabViewModelTests {
     @Test("Una posición tardía centra el mapa si nadie lo ha movido", arguments: [false, true])
     func lateLocation(userMoves: Bool) async {
         location.result = user
-        location.delay = .milliseconds(300)
+        location.delay = .seconds(1) // Más que la pausa del hilo principal al arrancar la suite.
         server.onSearch = { _, _ in [room] }
         let vm = makeModel(locationTimeout: .milliseconds(10))
         vm.start()
@@ -235,5 +240,27 @@ struct ExploreTabViewModelTests {
         #expect(await eventually { vm.properties.map(\.id) == ["b"] })
         #expect(!vm.searchFailed)
         #expect(server.searches[1] == server.searches[2])
+    }
+
+    @Test("Buscar un lugar lleva ahí el mapa y busca en esa zona, sin ampliarla")
+    func searchesThePlace() async {
+        server.onSearch = { _, _ in [] }
+        let vm = makeModel(place: CLLocationCoordinate2D(latitude: 20.97, longitude: -89.62))
+        vm.searchText = " Mérida "
+        vm.searchPlace()
+        #expect(await eventually { vm.showsEmptyMessage })
+        #expect(server.searches.count == 1)
+        #expect(abs((vm.searchedRegion?.center.latitude ?? 0) - 20.97) < 0.001)
+    }
+
+    @Test("Un lugar que no existe se avisa y conserva la zona")
+    func unknownPlace() async {
+        let vm = makeModel()
+        vm.searchText = "  "
+        vm.searchPlace()
+        vm.searchText = "xyz"
+        vm.searchPlace()
+        #expect(await eventually { vm.placeError != nil })
+        #expect(server.searches.isEmpty)
     }
 }

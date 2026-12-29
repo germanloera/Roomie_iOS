@@ -47,6 +47,8 @@ public final class ExploreTabViewModel: ObservableObject {
     var activeView: ExplorerView = .map
     var cameraPosition: MapCameraPosition = .automatic
     var selectedPlaceID: String?
+    var searchText = ""
+    var placeError: String?
     private(set) var visibleRegion: MKCoordinateRegion?
     private(set) var searchedRegion: MKCoordinateRegion?
 
@@ -62,24 +64,28 @@ public final class ExploreTabViewModel: ObservableObject {
     private let repository: any SupabaseRepositoryProtocol
     private let locationTimeout: Duration
     private let cameraTimeout: Duration
+    private let geocode: (String) async throws -> CLLocationCoordinate2D
 
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private var searchID = UUID()
     @ObservationIgnored private var searchTask: Task<Void, Never>?
     @ObservationIgnored private var locateTask: Task<Void, Never>?
+    @ObservationIgnored private var placeTask: Task<Void, Never>?
 
     public init(
         locationRepository: (any LocationRepositoryProtocol)? = nil,
         permissionManager: (any PermissionManagerProtocol)? = nil,
         supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
         locationTimeout: Duration = .seconds(8),
-        cameraTimeout: Duration = .seconds(2)
+        cameraTimeout: Duration = .seconds(2),
+        geocode: @escaping (String) async throws -> CLLocationCoordinate2D = { try await ListingViewModel.searchCoordinates(address: $0) }
     ) {
         location = locationRepository ?? LocationRepository.shared
         permissions = permissionManager ?? PermissionManager.shared
         repository = supabaseRepository
         self.locationTimeout = locationTimeout
         self.cameraTimeout = cameraTimeout
+        self.geocode = geocode
     }
 
     // MARK: - Lo que muestra la pantalla
@@ -135,6 +141,28 @@ public final class ExploreTabViewModel: ObservableObject {
     func searchVisibleArea() {
         guard let visibleRegion else { return }
         search(.region(visibleRegion, level: nil))
+    }
+
+    /// Lleva el mapa al lugar escrito y busca ahí.
+    func searchPlace() {
+        let text = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        placeTask?.cancel()
+        placeTask = Task {
+            do {
+                let place = try await geocode(text)
+                guard !Task.isCancelled else { return }
+                // El usuario eligió la zona: ni su ubicación ni la ampliación automática la cambian.
+                locateTask?.cancel()
+                userMovedMap = true
+                cancelSearch()
+                moveCamera(to: Self.region(around: place, level: 1), goal: .search(level: 1))
+            } catch {
+                guard !Task.isCancelled else { return }
+                e("ExploreTabViewModel -> searchPlace", error: error)
+                placeError = L10n.string("explore.place_not_found")
+            }
+        }
     }
 
     func retry() {

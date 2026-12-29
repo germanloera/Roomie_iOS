@@ -86,7 +86,7 @@ public struct ListingCreateEditScreen: View {
                     PublishNearbyPlaces(vm: vm)
                     
                     if mode == .edit {
-                        HideListingItem()
+                        HideListingItem(status: $vm.listing.status)
                         
                         BaseSimpleButton(
                             text: "listing.publish.delete_button",
