@@ -92,7 +92,7 @@ public struct ProfileContactSection: View {
                             
                         }
                         
-                        if vm.contact1.phone != ""{
+                        if vm.contact2.phone != "" {
                             
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("settings.personal_info.emergency_contacts")
