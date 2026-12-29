@@ -13,18 +13,26 @@ public struct HomeTabHeader: View {
     var userName: String = ""
     var listingTitle: String = ""
 
+    /// Solo lo usa Pagos. Sin acción no se muestra el "+".
+    var onAdd: (() -> Void)?
+    var addLabel: LocalizedStringKey = ""
+
     init(
         id: Int = -1,
         title: String? = nil,
         subtitle: String? = nil,
         userName: String = "",
-        listingTitle: String = ""
+        listingTitle: String = "",
+        addLabel: LocalizedStringKey = "",
+        onAdd: (() -> Void)? = nil
     ) {
         self.id = id
         self.title = title
         self.subtitle = subtitle
         self.userName = userName
         self.listingTitle = listingTitle
+        self.addLabel = addLabel
+        self.onAdd = onAdd
     }
 
     private var unreadCount: Int { notificationsVM?.unreadCount ?? 0 }
@@ -93,10 +101,16 @@ public struct HomeTabHeader: View {
 
                 Spacer()
 
-                Image(systemName: "plus")
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(width: 40.0, height: 40.0)
-                    .glassEffect()
+                if let onAdd {
+                    Button(action: onAdd) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 14, weight: .semibold))
+                            .frame(width: 40.0, height: 40.0)
+                            .glassEffect()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(addLabel))
+                }
             case HomeTabsTenantLeaseholder.planner.id:
                 Text("navigation.tab.planner")
                     .font(.fraunces(.regular, size: 24))

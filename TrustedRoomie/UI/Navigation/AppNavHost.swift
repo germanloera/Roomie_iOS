@@ -32,6 +32,7 @@ public struct AppNavHost: View {
         }
         .BottomSheetGraph()
         .notificationHost()
+        .tint(Color.roomie.pine)
         .environment(router)
         .environment(roomiesViewModel)
         .environment(paymentsViewModel)

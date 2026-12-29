@@ -46,7 +46,11 @@ public struct PaymentsScreen: View {
         @Bindable var vm = vm
 
         return VStack(alignment: .leading, spacing: 0) {
-            HomeTabHeader(id: id)
+            HomeTabHeader(
+                id: id,
+                addLabel: vm.section == .services ? "payments.new_shared_expense" : "payments.report_incident",
+                onAdd: addAction(vm)
+            )
         
             HStack(spacing: 0) {
                 ForEach(PaymentsDestination.allCases) { destination in
@@ -107,6 +111,14 @@ public struct PaymentsScreen: View {
             case .review(let share): ReviewPaymentBottomSheet(vm: vm, share: share)
             case .incident: IncidentBottomSheet(vm: vm)
             }
+        }
+    }
+
+    /// El "+" crea lo de la sección visible; nil si el usuario no puede crearlo.
+    private func addAction(_ vm: PaymentsViewModel) -> (() -> Void)? {
+        switch vm.section {
+        case .services: return vm.isTitular ? { vm.startPayment() } : nil
+        case .incidents: return vm.canReport ? { vm.startIncident() } : nil
         }
     }
 

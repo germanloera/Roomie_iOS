@@ -132,13 +132,13 @@ public struct HomeTabs: View {
                                 onShowIncidents: { showPayments(.incidents) },
                                 onShowPayments: { showPayments(.services) },
                                 onShowTasks: { selection = HomeTabsTenantLeaseholder.planner.id }
-                            ).bg()
+                            ).screenFrame().bg()
                         case HomeTabsTenantLeaseholder.payments.id:
-                            PaymentsScreen(id: item.id).bg().screenFrame()
+                            PaymentsScreen(id: item.id).screenFrame().bg()
                         case HomeTabsTenantLeaseholder.planner.id:
-                            PlannerScreen(id: item.id).bg().screenFrame()
+                            PlannerScreen(id: item.id).screenFrame().bg()
                         case HomeTabsTenantLeaseholder.roomies.id:
-                            RoomiesTab(id: item.id).bg().screenFrame()
+                            RoomiesTab(id: item.id).screenFrame().bg()
                         case HomeTabsTenantLeaseholder.profile.id:
                             ProfileTab(id: item.id).screenSetup(config: ScreenConfig())
                         default: EmptyView()
@@ -146,7 +146,7 @@ public struct HomeTabs: View {
                         }
                     }
                 }
-            }.screenFrame().bg()
+            }
                 .toolbarVisibility(.hidden, for: .navigationBar)
 
         }

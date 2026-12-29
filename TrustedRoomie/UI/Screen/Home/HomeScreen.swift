@@ -21,30 +21,34 @@ public struct HomeScreen: View {
 
     public var body: some View {
 
-        switch startupViewmodel.session{
-         
+        switch startupViewmodel.session {
         case .loading:
-          
+            // Si no se pudo conectar, la sesión nunca sale de `.loading`.
+            if case .error = startupViewmodel.state {
+                loadError
+            } else {
                 LoadingScreen().bg()
-            
-        case .authenticated(_,_, let userData):
+            }
+        case .authenticated(_, _, let userData):
             // `userData` puede ser el usuario de reserva si falló la primera carga.
             HomeTabs(userType: sessionManager?.currentUser?.role ?? userData.role)
-        case .guest:
+        case .guest, .anonymous:
             HomeTabs(userType: .new)
-        default:
-            VStack(spacing: 16) {
-             
-                ProgressView()
-                
-                
-                ProgressView("common.error")
-                    .tint(.blue)
-                    .controlSize(.large)
-            }
-       
+        case .error:
+            loadError
         }
-      
+    }
+
+    private var loadError: some View {
+        VStack(spacing: 16) {
+            Text("common.load_error")
+                .font(.dmSans(.regular, size: 14))
+                .foregroundStyle(Color.roomie.ink)
+                .multilineTextAlignment(.center)
+            BaseSimpleButton(text: "common.retry") { startupViewmodel.retry() }
+        }
+        .frame(maxHeight: .infinity)
+        .screenFrame()
+        .bg()
     }
 }
-
