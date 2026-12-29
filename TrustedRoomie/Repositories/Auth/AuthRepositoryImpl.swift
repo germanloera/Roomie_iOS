@@ -129,7 +129,7 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
             result = .error(message: String(localized: "error.cancelled"))
         } catch {
             e(error)
-            result = .error(message: error.localizedDescription)
+            result = .error(message: error.authMessage())
         }
         
         return result
@@ -149,7 +149,43 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
         } catch is CancellationError {
             return .error(message: String(localized: "error.cancelled"))
         } catch {
-            return .error(message: error.localizedDescription)
+            return .error(message: error.authMessage())
+        }
+    }
+
+    public func changePassword(current: String, new: String) async -> AuthResult {
+        do {
+            let client = await supabase.awaitClient()
+            guard let email = client.auth.currentUser?.email else { throw AuthError.sessionMissing }
+            // `update` no revisa la contraseña anterior: se comprueba iniciando sesión.
+            _ = try await client.auth.signIn(email: email, password: current)
+            _ = try await client.auth.update(user: UserAttributes(password: new))
+            return .success
+        } catch {
+            return .error(message: error.authMessage(invalidCredentials: "auth.error.wrong_current_password"))
+        }
+    }
+
+    public func sendRecoveryCode(email: String) async -> AuthResult {
+        do {
+            try await supabase.awaitClient().auth.resetPasswordForEmail(email)
+            return .success
+        } catch {
+            return .error(message: error.authMessage())
+        }
+    }
+
+    public func resetPassword(email: String, code: String, newPassword: String) async -> AuthResult {
+        do {
+            let client = await supabase.awaitClient()
+            // El código sirve una sola vez: si ya se aceptó y falló la contraseña, no se vuelve a pedir.
+            if client.auth.currentUser?.email?.lowercased() != email {
+                _ = try await client.auth.verifyOTP(email: email, token: code, type: .recovery)
+            }
+            _ = try await client.auth.update(user: UserAttributes(password: newPassword))
+            return .success
+        } catch {
+            return .error(message: error.authMessage())
         }
     }
 

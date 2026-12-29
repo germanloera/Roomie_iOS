@@ -12,6 +12,7 @@ import SwiftUI
 @MainActor
 public struct PrivacyScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
 
     @State private var showContactNumbers: Bool = true
 
@@ -33,7 +34,7 @@ public struct PrivacyScreen: View {
       VStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 13) {
-                    Text("settings.privacy.security".uppercased())
+                    Text(L10n.string("settings.privacy.security").uppercased())
                         .font(.dmSans(.extraBold, size: 13))
                         .lineSpacing(19.5 - 13)
                         .tracking(0.65)
@@ -53,7 +54,7 @@ public struct PrivacyScreen: View {
                         }
                     }
 
-                    Text("settings.privacy.contact_visibility".uppercased())
+                    Text(L10n.string("settings.privacy.contact_visibility").uppercased())
                         .font(.dmSans(.extraBold, size: 13))
                         .lineSpacing(19.5 - 13)
                         .tracking(0.65)
@@ -68,23 +69,25 @@ public struct PrivacyScreen: View {
                         isOn: $showContactNumbers
                     )
 
-                    Text("settings.privacy.verification".uppercased())
-                        .font(.dmSans(.extraBold, size: 13))
-                        .lineSpacing(19.5 - 13)
-                        .tracking(0.65)
-                        .foregroundStyle(Color.roomie.mute)
-                        .padding(.top, 8)
+                    if sessionManager?.currentUser?.verified == true {
+                        Text(L10n.string("settings.privacy.verification").uppercased())
+                            .font(.dmSans(.extraBold, size: 13))
+                            .lineSpacing(19.5 - 13)
+                            .tracking(0.65)
+                            .foregroundStyle(Color.roomie.mute)
+                            .padding(.top, 8)
 
-                    SettingOptionItem(
-                        title: "settings.privacy.identity_verified",
-                        subtitle: "settings.privacy.identity_verified.subtitle",
-                        iconName: "shield_check",
-                        rightIcon: nil
-                    ) {
-                        if let onPersonalInfoTap {
-                            onPersonalInfoTap()
-                        } else {
-                            router?.navigate(to: SettingsRoute.PersonalInfoScreen())
+                        SettingOptionItem(
+                            title: "settings.privacy.identity_verified",
+                            subtitle: "settings.privacy.identity_verified.subtitle",
+                            iconName: "shield_check",
+                            rightIcon: nil
+                        ) {
+                            if let onPersonalInfoTap {
+                                onPersonalInfoTap()
+                            } else {
+                                router?.navigate(to: SettingsRoute.PersonalInfoScreen())
+                            }
                         }
                     }
                 }

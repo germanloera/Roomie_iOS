@@ -1,6 +1,159 @@
 {
   "sourceLanguage" : "es",
   "strings" : {
+    "auth.error.email_exists" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An account with this email already exists."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya existe una cuenta con este correo."
+          }
+        }
+      }
+    },
+    "auth.error.generic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo completar. Intenta de nuevo."
+          }
+        }
+      }
+    },
+    "auth.error.invalid_code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The code is incorrect or has expired."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código es incorrecto o ya venció."
+          }
+        }
+      }
+    },
+    "auth.error.invalid_credentials" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incorrect email or password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo o contraseña incorrectos."
+          }
+        }
+      }
+    },
+    "auth.error.invalid_email" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the email address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el correo electrónico."
+          }
+        }
+      }
+    },
+    "auth.error.same_password" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new password must be different from the current one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nueva contraseña debe ser distinta a la actual."
+          }
+        }
+      }
+    },
+    "auth.error.too_many_attempts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many attempts. Wait a few minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Espera unos minutos."
+          }
+        }
+      }
+    },
+    "auth.error.weak_password" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The password is too weak."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña es demasiado débil."
+          }
+        }
+      }
+    },
+    "auth.error.wrong_current_password" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The current password is incorrect."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña actual es incorrecta."
+          }
+        }
+      }
+    },
     "auth.login.email_label" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -137,19 +290,19 @@
         }
       }
     },
-    "auth.recovery_confirm.back_to_login" : {
+    "auth.recovery_confirm.code_label" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Back to sign in"
+            "value" : "Code from the email"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volver a iniciar sesión"
+            "value" : "Código del correo"
           }
         }
       }
@@ -177,13 +330,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If an account associated with %@ exists, you will receive instructions to reset your password."
+            "value" : "If there is an account associated with %@, you will receive a code to reset your password."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si existe una cuenta asociada a %@, recibirás instrucciones para restablecer tu contraseña."
+            "value" : "Si existe una cuenta asociada a %@, recibirás un código para restablecer tu contraseña."
           }
         }
       }
@@ -296,13 +449,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We'll send a link to your email to reset your access."
+            "value" : "We’ll email you a code to create a new password."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te enviaremos un enlace a tu correo para restablecer tu acceso."
+            "value" : "Te enviaremos un código a tu correo para crear una nueva contraseña."
           }
         }
       }
@@ -1602,6 +1755,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cargando..."
+          }
+        }
+      }
+    },
+    "common.load_error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the information. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar la información. Intenta de nuevo."
           }
         }
       }
@@ -5446,6 +5616,23 @@
         }
       }
     },
+    "planner.events.completed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past events"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventos finalizados"
+          }
+        }
+      }
+    },
     "planner.events.delete" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5565,6 +5752,23 @@
         }
       }
     },
+    "planner.tasks.assign_to" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assign to"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asignar a"
+          }
+        }
+      }
+    },
     "planner.tasks.add" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5578,6 +5782,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar tarea"
+          }
+        }
+      }
+    },
+    "planner.tasks.completed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed tasks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tareas finalizadas"
           }
         }
       }
@@ -7217,57 +7438,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hola Diego, la habitación sigue libre. ¿Quieres agendar una visita?"
-          }
-        }
-      }
-    },
-    "sample.event_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Roommates dinner"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cena de roomies"
-          }
-        }
-      }
-    },
-    "sample.incident_description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The window glass broke during a visit. A replacement was requested."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se rompió el cristal de la ventana durante una visita. Se solicitó reemplazo."
-          }
-        }
-      }
-    },
-    "sample.incident_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Broken window in the living room"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cristal roto en la sala"
           }
         }
       }

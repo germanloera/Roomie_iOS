@@ -30,7 +30,22 @@ extension String {
     }
 }
 
+nonisolated extension String {
+    /// "20:30" con el formato de hora del usuario. Devuelve el texto original si tiene otro formato, como "8:00 pm".
+    var shortTime: String {
+        let parts = split(separator: ":")
+        guard parts.count >= 2, let hour = Int(parts[0]), let minute = Int(parts[1]),
+              let date = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) else { return self }
+        return date.formatted(date: .omitted, time: .shortened)
+    }
+}
+
 nonisolated extension Date {
+    /// `HH:mm` de la hora local, en 24 horas.
+    var sqlTime: String {
+        String(formatted(Date.ISO8601FormatStyle(timeZone: .current).time(includingFractionalSeconds: false)).prefix(5))
+    }
+
     /// `yyyy-MM-dd` del día en la zona horaria del usuario, no en GMT.
     public var sqlDay: String {
         formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())

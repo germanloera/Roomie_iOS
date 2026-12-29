@@ -11,20 +11,10 @@ import Observation
 /// Pantalla de recuperación de contraseña de TrustedRoomie.
 /// Equivalente en SwiftUI al composable `PasswordRecoveryScreen` de Jetpack Compose (`ui.screen.onboarding`).
 public struct PasswordRecoveryScreen: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(NavigationRouter.self) private var router
+    @State private var vm = OnboardingViewModel()
 
     @State private var email: String = ""
-
-    public var onBackTap: (() -> Void)?
-    public var onSubmitTap: ((String) -> Void)?
-
-    public init(
-        onBackTap: (() -> Void)? = nil,
-        onSubmitTap: ((String) -> Void)? = nil
-    ) {
-        self.onBackTap = onBackTap
-        self.onSubmitTap = onSubmitTap
-    }
 
     public var body: some View {
     
@@ -50,15 +40,13 @@ public struct PasswordRecoveryScreen: View {
                     text: $email
                 )
 
+                FormErrorText(message: vm.errorMessage)
+
                 GreenCTAButton(text: "auth.recovery.cta") {
-                    if let onSubmitTap {
-                        onSubmitTap(email)
-                    } else {
-                        // navigate.to(AppDestinations.PasswordRecoveryConfirmation)
-                        router?.navigate(to: OnboardingRoute.PasswordRecoveryConfirmation)
-                    }
+                    vm.sendRecoveryCode(email: email, router: router)
                 }
                 .frame(maxWidth: .infinity)
+                .formSubmitState(isEnabled: !email.isEmpty && !vm.isLoading, isSubmitting: vm.isLoading)
             }
     }
 }

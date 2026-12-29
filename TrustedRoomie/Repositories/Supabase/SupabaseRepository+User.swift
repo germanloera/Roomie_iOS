@@ -186,10 +186,10 @@ public extension SupabaseRepository {
     /// Contiene todas las reviews del usuario
     func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review]{
         let provider = self.provider
-        return try await persistence.resolve(forKey: PersistenceKeys.userReviews(userId: userId)) {
+        return try await persistence.resolve(forKey: PersistenceKeys.userReviews(userId: userId), policy: policy) {
             let client = await provider.awaitClient()
             let reviews : [Review] = try await client.from("reviews")
-                .select()
+                .select("*, users:user_profiles!author_user_id(name, nickname)")
                 .eq("target_user_id", value: userId)
                 .execute()
                 .value

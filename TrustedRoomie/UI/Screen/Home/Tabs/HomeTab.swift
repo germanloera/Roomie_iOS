@@ -91,8 +91,7 @@ struct HomeTabContent: View {
                     PaymentIncidentItem(
                         title: incident.title,
                         categoryAndDate: "\(incident.category.label) · \(incident.createdAt.shortSQLDate)",
-                        statusText: statusText(incident.status),
-                        showDescription: false
+                        statusText: incident.status.label
                     )
                 }
 
@@ -137,7 +136,7 @@ struct HomeTabContent: View {
                     EventItem(
                         dateText: event.eventDate.shortSQLDate,
                         title: event.title,
-                        time: event.eventTime,
+                        time: event.eventTime.shortTime,
                         readOnly: true
                     )
                 }
@@ -153,13 +152,6 @@ struct HomeTabContent: View {
             .font(.dmSans(.regular, size: 14))
             .foregroundStyle(Color.roomie.mute)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func statusText(_ status: IncidentStatusEnum) -> String {
-        switch status {
-        case .abierto: L10n.string("home.incident.open")
-        case .resuelto: L10n.string("home.incident.resolved")
-        }
     }
 }
 

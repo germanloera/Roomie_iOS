@@ -17,6 +17,8 @@ nonisolated public struct Review: Codable, Identifiable, Hashable, Sendable {
     public var stars: Int
     public var comment: String
     public var createdAt: String
+    /// Solo presente cuando la consulta embebe a quien la escribió.
+    public var author: OccupantUser?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -27,6 +29,7 @@ nonisolated public struct Review: Codable, Identifiable, Hashable, Sendable {
         case stars
         case comment
         case createdAt = "created_at"
+        case author = "users"
     }
 
     public init(
@@ -37,7 +40,8 @@ nonisolated public struct Review: Codable, Identifiable, Hashable, Sendable {
         targetUserId: String? = nil,
         stars: Int = 0,
         comment: String = "",
-        createdAt: String = ""
+        createdAt: String = "",
+        author: OccupantUser? = nil
     ) {
         self.id = id
         self.propertyId = propertyId
@@ -47,6 +51,7 @@ nonisolated public struct Review: Codable, Identifiable, Hashable, Sendable {
         self.stars = stars
         self.comment = comment
         self.createdAt = createdAt
+        self.author = author
     }
 
     public func copy(
@@ -67,7 +72,8 @@ nonisolated public struct Review: Codable, Identifiable, Hashable, Sendable {
             targetUserId: targetUserId ?? self.targetUserId,
             stars: stars ?? self.stars,
             comment: comment ?? self.comment,
-            createdAt: createdAt ?? self.createdAt
+            createdAt: createdAt ?? self.createdAt,
+            author: author
         )
     }
 }

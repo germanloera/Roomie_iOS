@@ -19,9 +19,9 @@ public struct EventItem: View {
     public var onTap: (() -> Void)?
 
     public init(
-        dateText: String = "2026-07-12".shortSQLDate,
-        title: String = L10n.string("sample.event_title"),
-        time: String = "8:00 pm",
+        dateText: String,
+        title: String,
+        time: String,
         readOnly: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
@@ -92,8 +92,8 @@ public struct EventItem: View {
             .ignoresSafeArea()
 
         VStack(spacing: 12) {
-            EventItem()
-            EventItem(readOnly: true)
+            EventItem(dateText: "12 jul", title: "Cena de roomies", time: "20:00")
+            EventItem(dateText: "12 jul", title: "Cena de roomies", time: "20:00", readOnly: true)
         }
         .padding()
     }

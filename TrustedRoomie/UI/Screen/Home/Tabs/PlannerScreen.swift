@@ -35,6 +35,8 @@ public struct PlannerScreen: View {
     }
 
 
+    @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
+    @State private var vm = AgendaViewModel()
     @State private var selectedDestination: PlannerDestination = .tasks
 
   /*  public init(initialDestination: PlannerDestination = .tasks) {
@@ -78,16 +80,47 @@ public struct PlannerScreen: View {
             .padding(.vertical, 10)
 
             // Contenedor de contenido según destino seleccionado
-            Group {
-                switch selectedDestination {
-                case .tasks:
-                    PlannerTasks()
-                case .events:
-                    PlannerEventTab()
-                }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
+            ScrollView(.vertical) {
+                LazyVStack(alignment: .leading, spacing: 10) {
+                    if vm.loadFailed {
+                        Text("common.load_error")
+                            .font(.dmSans(.regular, size: 14))
+                            .foregroundStyle(Color.roomie.destructive)
+                        BaseSimpleButton(text: "common.retry") { Task { await load() } }
+                    }
 
+                    if vm.house.propertyId != nil {
+                        switch selectedDestination {
+                        case .tasks: PlannerTasks(vm: vm)
+                        case .events: PlannerEventTab(vm: vm)
+                        }
+                    } else if vm.hasLoaded {
+                        Text("roomies.empty")
+                            .font(.dmSans(.regular, size: 14))
+                            .foregroundStyle(Color.roomie.mute)
+                    } else if !vm.loadFailed {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 40)
+                    }
+                }
+                .padding(.top, 10)
+                .padding(.bottom, 20)
+            }
+            // Cada pestaña empieza arriba, donde está su formulario.
+            .id(selectedDestination)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .refreshable {
+                // Tarea propia: SwiftUI puede cancelar la de `refreshable` al redibujar la lista.
+                await Task { await load() }.value
+            }
+        }
+        .errorAlert($vm.errorMessage)
+        .onAppear { Task { await load() } }
+    }
+
+    private func load() async {
+        await vm.load(userId: sessionManager?.userId)
     }
 }
 

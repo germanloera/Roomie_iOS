@@ -15,30 +15,22 @@ public struct PaymentIncidentItem: View {
     public var title: String
     public var categoryAndDate: String
     public var statusText: String
-    public var descriptionText: String
-    public var linkedPaymentStatusText: String
-    public var linkedPaymentTitle: String
-    public var linkedPaymentDetail: String
-    public var showDescription: Bool
+    /// nil muestra solo la cabecera, como en Inicio.
+    public var descriptionText: String?
+    public var linkedPaymentDetail: String?
 
     public init(
-        title: String = L10n.string("sample.incident_title"),
-        categoryAndDate: String = "\(IncidentCategoryEnum.accidente.label) · \("2026-07-08".shortSQLDate)",
-        statusText: String = L10n.string("common.pending"),
-        descriptionText: String = L10n.string("sample.incident_description"),
-        linkedPaymentStatusText: String = L10n.string("payments.incident.no_linked_payment"),
-        linkedPaymentTitle: String = L10n.string("payments.incident.linked_payment"),
-        linkedPaymentDetail: String = "$1,200 · \(L10n.Home.paymentDue("2026-07-18".shortSQLDate))",
-        showDescription: Bool = true
+        title: String,
+        categoryAndDate: String,
+        statusText: String,
+        descriptionText: String? = nil,
+        linkedPaymentDetail: String? = nil
     ) {
         self.title = title
         self.categoryAndDate = categoryAndDate
         self.statusText = statusText
         self.descriptionText = descriptionText
-        self.linkedPaymentStatusText = linkedPaymentStatusText
-        self.linkedPaymentTitle = linkedPaymentTitle
         self.linkedPaymentDetail = linkedPaymentDetail
-        self.showDescription = showDescription
     }
 
     public var body: some View {
@@ -82,43 +74,45 @@ public struct PaymentIncidentItem: View {
                     )
                 }
 
-                if showDescription {
+                if let descriptionText {
                     Text(descriptionText)
                         .font(.dmSans(.regular, size: 14))
                         .lineSpacing(20 - 14)
                         .foregroundStyle(Color.roomie.ink.opacity(0.75))
 
-                    Text(linkedPaymentStatusText)
-                        .font(.dmSans(.semiBold, size: 12))
-                        .lineSpacing(16 - 12)
-                        .foregroundStyle(Color.roomie.ink.opacity(0.75))
+                    if let linkedPaymentDetail {
+                        // Tarjeta interna de pago único vinculado
+                        VStack(alignment: .leading, spacing: 0) {
+                            HStack(spacing: 8) {
+                                Image("payments_icon")
+                                    .renderingMode(.template)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .padding(1)
+                                    .frame(width: 16, height: 16)
+                                    .foregroundStyle(Color.roomie.pine)
 
-                    // Tarjeta interna de pago único vinculado
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack(spacing: 8) {
-                            Image("payments_icon")
-                                .renderingMode(.template)
-                                .resizable()
-                                .scaledToFit()
-                                .padding(1)
-                                .frame(width: 16, height: 16)
-                                .foregroundStyle(Color.roomie.pine)
+                                Text("payments.incident.linked_payment")
+                                    .font(.dmSans(.semiBold, size: 14))
+                                    .lineSpacing(20 - 14)
+                                    .foregroundStyle(Color.roomie.pine)
+                            }
 
-                            Text(linkedPaymentTitle)
-                                .font(.dmSans(.semiBold, size: 14))
-                                .lineSpacing(20 - 14)
-                                .foregroundStyle(Color.roomie.pine)
+                            Text(linkedPaymentDetail)
+                                .font(.dmSans(.regular, size: 12))
+                                .lineSpacing(16 - 12)
+                                .foregroundStyle(Color.roomie.mute)
                         }
-
-                        Text(linkedPaymentDetail)
-                            .font(.dmSans(.regular, size: 12))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(Color.roomie.sand)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    } else {
+                        Text("payments.incident.no_linked_payment")
+                            .font(.dmSans(.semiBold, size: 12))
                             .lineSpacing(16 - 12)
-                            .foregroundStyle(Color.roomie.mute)
+                            .foregroundStyle(Color.roomie.ink.opacity(0.75))
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(Color.roomie.sand)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -132,8 +126,8 @@ public struct PaymentIncidentItem: View {
             .ignoresSafeArea()
 
         VStack(spacing: 16) {
-            PaymentIncidentItem()
-            PaymentIncidentItem(showDescription: false)
+            PaymentIncidentItem(title: "Cristal roto", categoryAndDate: "Accidente · 8 jul", statusText: "Abierto", descriptionText: "Se rompió la ventana.", linkedPaymentDetail: "$1,200")
+            PaymentIncidentItem(title: "Cristal roto", categoryAndDate: "Accidente · 8 jul", statusText: "Resuelto")
         }
         .padding()
     }

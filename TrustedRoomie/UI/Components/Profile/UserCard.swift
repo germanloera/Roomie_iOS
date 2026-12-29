@@ -13,19 +13,17 @@ public struct UserCard: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
     public var user: User
-    public var verifiedText: String
-    public var ratingText: String
+    /// Sin reseñas llega nil y no se muestra.
+    public var averageRating: Double?
     public var avatarColor: Color
 
     public init(
         user: User = User(),
-        verifiedText: String = L10n.string("settings.privacy.identity_verified"),
-        ratingText: String = L10n.Roomies.average(5),
+        averageRating: Double? = nil,
         avatarColor: Color = Color.roomie.warn
     ) {
         self.user = user
-        self.verifiedText = verifiedText
-        self.ratingText = ratingText
+        self.averageRating = averageRating
         self.avatarColor = avatarColor
     }
 
@@ -67,8 +65,12 @@ public struct UserCard: View {
                 
 
                 HStack(spacing: 8) {
-                    GreenChip(text: verifiedText, iconName: "shield_check")
-                    YellowChip(text: ratingText)
+                    if user.verified {
+                        GreenChip(text: "settings.privacy.identity_verified", iconName: "shield_check")
+                    }
+                    if let averageRating {
+                        YellowChip(text: L10n.Roomies.average(averageRating))
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .center)

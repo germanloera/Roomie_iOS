@@ -11,22 +11,12 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `ChangePasswordScreen` de Jetpack Compose (`ui.screen.settings`).
 @MainActor
 public struct ChangePasswordScreen: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(NavigationRouter.self) private var router
+    @State private var vm = OnboardingViewModel()
 
     @State private var currentPassword: String = ""
     @State private var newPassword: String = ""
     @State private var confirmNewPassword: String = ""
-
-    public var onBackTap: (() -> Void)?
-    public var onUpdatePasswordTap: ((String, String) -> Void)?
-
-    public init(
-        onBackTap: (() -> Void)? = nil,
-        onUpdatePasswordTap: ((String, String) -> Void)? = nil
-    ) {
-        self.onBackTap = onBackTap
-        self.onUpdatePasswordTap = onUpdatePasswordTap
-    }
 
     public var body: some View {
         VStack {
@@ -47,32 +37,17 @@ public struct ChangePasswordScreen: View {
                         isSecure: true
                     )
 
-                    InputWithLabel(
-                        label: "settings.change_password.new_pwd",
-                        placeHolder: "auth.signin.password_placeholder",
-                        text: $newPassword,
-                        isSecure: true,
-                        restrictions: [
-                            .minLength(min: 8),
-                            .hasUppercase(),
-                            .hasDigit(),
-                            .hasSpecialChar()
-                        ],
-                        onTextChanged: { text in newPassword = text}
-                    )
+                    NewPasswordFields(newPassword: $newPassword, confirmation: $confirmNewPassword)
 
-                    InputWithLabel(
-                        label: "settings.change_password.confirm_pwd",
-                        placeHolder: "",
-                        text: $confirmNewPassword,
-                        isSecure: true,
-                       restrictions:  [
-                            .minLength(min: 8),
-                            .hasUppercase(),
-                            .hasDigit(),
-                            .hasSpecialChar(),
-                            .custom(id: "PASSWORD_MATCH", message: L10n.Validation.passwordsDoNotMatch(), validator: { text in newPassword == text })
-                        ]
+                    FormErrorText(message: vm.errorMessage)
+
+                    GreenCTAButton(text: "settings.change_password.submit") {
+                        vm.changePassword(current: currentPassword, new: newPassword, router: router)
+                    }
+                    .formSubmitState(
+                        isEnabled: !currentPassword.isEmpty
+                            && NewPasswordFields.isValid(newPassword, confirmation: confirmNewPassword) && !vm.isLoading,
+                        isSubmitting: vm.isLoading
                     )
                 }
                 .padding(.vertical, 10)

@@ -21,10 +21,10 @@ public struct ProfileSessionStartedState: View {
            // ProfileHeader(onSettingsTap: onSettingsTap
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
-                    UserCard(user: vm.user)
+                    UserCard(user: vm.user, averageRating: profileVM.averageRating)
                     
-                    if vm.userRole == .tenant || vm.userRole == .leaseholder{
-                        ProfileCurrentAddress()
+                    if let home = profileVM.home {
+                        ProfileCurrentAddress(home: home, listing: profileVM.homeListing)
                     }
                     
                     
@@ -40,7 +40,7 @@ public struct ProfileSessionStartedState: View {
                     
                     ProfileHistory(history: profileVM.history)
                     
-                    ProfileReviewsSection(reviews: profileVM.reviews)
+                    ProfileReviewsSection(reviews: profileVM.reviews, userName: vm.user.displayName)
                 }
                 .padding(.bottom, 20)
               

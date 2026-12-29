@@ -128,6 +128,7 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func getCurrentUserData(policy: PersistencePolicy) async throws -> User { try answer("user", currentUser) }
     func getListing(id: String) async throws -> ListingWithProperty? { try answer("listing \(id)", listing) }
     func getListingRow(id: String) async throws -> Listing { try answer("listingRow \(id)", listingRow) }
+    func getPropertyListingId(propertyId: String) async throws -> String? { listingRow?.id }
     func getPropertyRow(id: String) async throws -> Property { try answer("propertyRow \(id)", propertyRow) }
     func getOwnListings(userId: String) async throws -> [ListingWithProperty] { try answer("own \(userId)", ownListings) }
 
@@ -172,13 +173,35 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
 
     func getLeaseHolderCurrentListing(userId: String) async throws -> Listing? { currentListing }
     func getUserOccupancy(userId: String) async throws -> HouseOccupant? { occupancy }
-    func getUpcomingEvents(propertyId: String) async throws -> [Event] { [] }
-    func getUncompletedTasks(propertyId: String) async throws -> [HouseTask] { [] }
+    var events: [Event] = []
+    var tasks: [HouseTask] = []
+    var incidents: [Incident] = []
+
+    func getUpcomingEvents(propertyId: String) async throws -> [Event] { events.filter { !$0.isCompleted } }
+    func getCompletedEvents(propertyId: String) async throws -> [Event] { events.filter(\.isCompleted) }
+    func getUncompletedTasks(propertyId: String) async throws -> [HouseTask] { tasks.filter { !$0.done } }
+    func getCompletedTasks(propertyId: String) async throws -> [HouseTask] { tasks.filter(\.done) }
+    func createEvent(propertyId: String, userId: String, title: String, date: String, time: String) async throws {
+        try write("event \(propertyId) \(userId) \(title) \(date) \(time)")
+    }
+    func createTask(propertyId: String, title: String, assignedToUserId: String) async throws {
+        try write("task \(propertyId) \(title) \(assignedToUserId)")
+        tasks.append(HouseTask(id: "nueva", propertyId: propertyId, title: title, assignedToUserId: assignedToUserId))
+    }
+    func setTaskDone(id: String, done: Bool) async throws {
+        try write("done \(id) \(done)")
+        for index in tasks.indices where tasks[index].id == id { tasks[index].done = done }
+    }
+    func deleteEvent(id: String) async throws { try write("deleteEvent \(id)") }
+    func deleteTask(id: String) async throws {
+        try write("deleteTask \(id)")
+        tasks.removeAll { $0.id == id }
+    }
     func getUpcomingPayments(propertyId: String) async throws -> [SharedPayment] {
         calls.append("payments \(propertyId)")
         return payments
     }
-    func getIncidents(propertyId: String) async throws -> [Incident] { [] }
+    func getIncidents(propertyId: String) async throws -> [Incident] { incidents }
     func getInvitations(listingId: String) async throws -> [Invitation] {
         calls.append("invitations \(listingId)")
         return []

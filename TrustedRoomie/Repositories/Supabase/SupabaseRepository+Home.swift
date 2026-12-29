@@ -19,6 +19,8 @@ public extension SupabaseRepository {
             .select()
             .eq("property_id", value: propertyId)
             .eq("is_completed", value: false)
+            .order("event_date")
+            .order("event_time")
             .execute()
             .value
 
@@ -33,6 +35,7 @@ public extension SupabaseRepository {
             .select("*, users:user_profiles!assigned_to_user_id(name, nickname)")
             .eq("property_id", value: propertyId)
             .eq("done", value: false)
+            .order("created_at")
             .execute()
             .value
 

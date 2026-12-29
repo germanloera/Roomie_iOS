@@ -72,6 +72,7 @@ public final class PaymentsViewModel {
         var shares: [SharedPaymentShare] = []
         var members: [HouseOccupant] = []
         var pastMembers: [HouseOccupant] = []
+        var incidents: [Incident] = []
     }
 
     // MARK: - Estado de la pestaña
@@ -210,13 +211,15 @@ extension PaymentsViewModel {
         async let shares = repository.getPaymentShares(propertyId: id)
         async let members = repository.getCurrentOccupants(propertyId: id)
         async let pastMembers = repository.getPastOccupants(propertyId: id)
+        async let incidents = repository.getIncidents(propertyId: id)
         return try await House(
             occupancy: occupancy,
             // Del vencimiento más lejano al más próximo. El id evita que dos del mismo día cambien de lugar.
             payments: payments.sorted { ($0.dueDate, $0.id) > ($1.dueDate, $1.id) },
             shares: shares,
             members: members,
-            pastMembers: pastMembers
+            pastMembers: pastMembers,
+            incidents: incidents.sorted { $0.createdAt > $1.createdAt }
         )
     }
 }

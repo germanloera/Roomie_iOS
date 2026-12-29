@@ -11,22 +11,18 @@ import Observation
 /// Pantalla de confirmación de recuperación de contraseña.
 /// Equivalente en SwiftUI al composable `PasswordRecoveryConfirmationScreen` de Jetpack Compose (`ui.screen.onboarding`).
 public struct PasswordRecoveryConfirmationScreen: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(NavigationRouter.self) private var router
+    @State private var vm = OnboardingViewModel()
+    @State private var code = ""
+    @State private var newPassword = ""
+    @State private var confirmation = ""
     
     public var email: String
-    public var onBackTap: (() -> Void)?
-    public var onBackToLoginTap: (() -> Void)?
-    
-    public init(
-        email: String = "diego@correo.com",
-        onBackTap: (() -> Void)? = nil,
-        onBackToLoginTap: (() -> Void)? = nil
-    ) {
+
+    public init(email: String) {
         self.email = email
-        self.onBackTap = onBackTap
-        self.onBackToLoginTap = onBackToLoginTap
     }
-    
+
     private var message: AttributedString {
         L10n.Auth.recoveryConfirmation(email)
             .highlight(words: [email], color: Color.roomie.ink)
@@ -34,6 +30,7 @@ public struct PasswordRecoveryConfirmationScreen: View {
     
     public var body: some View {
     
+        ScrollView {
             VStack(alignment: .center, spacing: 16) {
                 Image("mail_icon")
                     .resizable()
@@ -53,24 +50,38 @@ public struct PasswordRecoveryConfirmationScreen: View {
                     .padding(.horizontal, 30)
                     .frame(maxWidth: .infinity, alignment: .center)
                 
-                BeigeButton(text: "auth.recovery_confirm.back_to_login") {
-                    if let onBackToLoginTap {
-                        onBackToLoginTap()
-                    } else {
-                        // navigate.back(AppDestinations.Home)
-                        router?.popToRoot()
-                    }
+                InputWithLabel(
+                    label: "auth.recovery_confirm.code_label",
+                    placeHolder: "",
+                    text: $code,
+                    // Solo dígitos: Supabase envía códigos de 6 a 10.
+                    format: .phone(mask: "##########")
+                )
+                .textContentType(.oneTimeCode)
+
+                NewPasswordFields(newPassword: $newPassword, confirmation: $confirmation)
+
+                FormErrorText(message: vm.errorMessage)
+
+                GreenCTAButton(text: "settings.change_password.submit") {
+                    vm.resetPassword(email: email, code: code, newPassword: newPassword, router: router)
                 }
                 .frame(maxWidth: .infinity)
+                .formSubmitState(
+                    isEnabled: !code.isEmpty && NewPasswordFields.isValid(newPassword, confirmation: confirmation) && !vm.isLoading,
+                    isSubmitting: vm.isLoading
+                )
             }
-       
+            .padding(.bottom, 20)
+        }
+        .scrollIndicators(.hidden)
     }
 }
 
 
 #Preview {
     NavigationStack {
-        PasswordRecoveryConfirmationScreen()
+        PasswordRecoveryConfirmationScreen(email: "diego@correo.com")
     }
     .environment(NavigationRouter())
 }

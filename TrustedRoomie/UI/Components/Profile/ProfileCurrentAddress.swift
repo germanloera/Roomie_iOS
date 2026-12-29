@@ -12,29 +12,17 @@ import SwiftUI
 public struct ProfileCurrentAddress: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var title: String
-    public var address: String
-    public var zone: String
-    public var buttonText: String
-  
+    public var home: Property
+    public var listing: ListingWithProperty?
 
-    public init(
-        title: String = L10n.string("profile.current_address.title"),
-        address: String = "Orizaba 140, Roma Norte, Cuauhtémoc, CDMX",
-        zone: String = "Roma Norte, CDMX",
-        buttonText: String = L10n.string("profile.current_address.view_listing"),
-       
-    ) {
-        self.title = title
-        self.address = address
-        self.zone = zone
-        self.buttonText = buttonText
-     
+    public init(home: Property, listing: ListingWithProperty? = nil) {
+        self.home = home
+        self.listing = listing
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
+            Text(L10n.string("profile.current_address.title").uppercased())
                 .font(.dmSans(.extraBold, size: 13))
                 .lineSpacing(19.5 - 13)
                 .kerning(0.65)
@@ -58,13 +46,13 @@ public struct ProfileCurrentAddress: View {
                         .frame(width: 40, height: 40)
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(address)
+                            Text(home.exactAddress)
                                 .font(.dmSans(.semiBold, size: 14))
                                 .lineSpacing(20 - 14)
                                 .foregroundStyle(Color.roomie.ink)
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                            Text(zone)
+                            Text([home.zone, home.city].filter { !$0.isEmpty }.joined(separator: ", "))
                                 .font(.dmSans(.regular, size: 12))
                                 .lineSpacing(16 - 12)
                                 .foregroundStyle(Color.roomie.mute)
@@ -74,15 +62,15 @@ public struct ProfileCurrentAddress: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                    DefaultButton(
-                        text: buttonText,
-                        iconName: "home_icon_svg",
-                        color: Color.roomie.sand,
-                        textColor: Color.roomie.pine
-                    ) {
-                        
-                         //   router?.navigate(to: HomeRoute.ListingDetails())
-                        
+                    if let listing {
+                        DefaultButton(
+                            text: L10n.string("profile.current_address.view_listing"),
+                            iconName: "home_icon_svg",
+                            color: Color.roomie.sand,
+                            textColor: Color.roomie.pine
+                        ) {
+                            router?.navigate(to: HomeRoute.ListingDetails(id: listing.id.orEmpty, listing: listing))
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -99,7 +87,7 @@ public struct ProfileCurrentAddress: View {
             .ignoresSafeArea()
 
         VStack(spacing: 16) {
-            ProfileCurrentAddress()
+            ProfileCurrentAddress(home: Property(exactAddress: "Orizaba 140", zone: "Roma Norte", city: "CDMX"), listing: ListingWithProperty(id: "1"))
         }
         .padding()
     }

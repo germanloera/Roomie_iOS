@@ -12,16 +12,38 @@ import SwiftUI
 public struct PaymentsIncidents: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
+    @Environment(PaymentsViewModel.self) private var vm: PaymentsViewModel?
+
     public init() {}
 
     public var body: some View {
         ScrollView(.vertical) {
             LazyVStack(alignment: .leading, spacing: 15) {
-                PaymentIncidentItem()
-                PaymentIncidentItem()
-                PaymentIncidentItem()
-                PaymentIncidentItem()
-                PaymentIncidentItem()
+                if let vm {
+                    if vm.loadFailed {
+                        Text("common.load_error")
+                            .font(.dmSans(.regular, size: 14))
+                            .foregroundStyle(Color.roomie.destructive)
+                        BaseSimpleButton(text: "common.retry") { reload(vm) }
+                    } else if !vm.hasLoaded {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 40)
+                    } else if vm.house.incidents.isEmpty {
+                        Text("home.incidents.empty")
+                            .font(.dmSans(.regular, size: 14))
+                            .foregroundStyle(Color.roomie.mute)
+                    }
+                    ForEach(vm.house.incidents) { incident in
+                        PaymentIncidentItem(
+                            title: incident.title,
+                            categoryAndDate: "\(incident.category.label) · \(incident.createdAt.shortSQLDate)",
+                            statusText: incident.status.label,
+                            descriptionText: incident.description,
+                            linkedPaymentDetail: linkedPayment(of: incident)
+                        )
+                    }
+                }
             }
             .padding(.top, 10)
             .padding(.bottom, 20)
@@ -30,7 +52,25 @@ public struct PaymentsIncidents: View {
         .scrollIndicators(.hidden)
         .contentMargins(.top, 10, for: .scrollContent)  // Removes default scroll content margin
         .ignoresSafeArea(.container, edges: .top)
+        .refreshable {
+            // Tarea propia: SwiftUI puede cancelar la de `refreshable` al redibujar la lista.
+            await Task { await vm?.refresh() }.value
+        }
+        .onAppear {
+            if let vm { reload(vm) }
+        }
+    }
 
+    private func reload(_ vm: PaymentsViewModel) {
+        guard !vm.isLoading else { return }
+        Task { await vm.refresh() }
+    }
+
+    private func linkedPayment(of incident: Incident) -> String? {
+        guard let amount = incident.amount, incident.paymentMode != .ninguno else { return nil }
+        return [amount.currencyText(nil), incident.dueDate.map { L10n.Home.paymentDue($0.shortSQLDate) }]
+            .compactMap { $0 }
+            .joined(separator: " · ")
     }
 }
 
@@ -40,6 +80,7 @@ public struct PaymentsIncidents: View {
             .ignoresSafeArea()
 
         PaymentsIncidents()
+            .environment(PaymentsViewModel())
             .padding(.horizontal)
     }
 }

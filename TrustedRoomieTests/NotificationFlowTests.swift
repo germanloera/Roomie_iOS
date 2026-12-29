@@ -126,7 +126,7 @@ struct NotificationFlowTests {
     @Test("Abre la conversación una vez, cierra el sheet y la marca como leída")
     func opensChat() async throws {
         signIn()
-        navigation.presentBottomSheet(.logout())
+        navigation.presentBottomSheet(.logout(userEmail: ""))
         try open(chat("c"))
         try open(chat("c"))
         #expect(navigation.path.count == 1)

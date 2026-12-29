@@ -44,7 +44,18 @@ final class FakeAuthRepository: AuthRepository, @unchecked Sendable {
     var sessionPublisher: AnyPublisher<UserSession, Never> { Empty().eraseToAnyPublisher() }
 
     func signUp(email: String, password: String, name: String) async -> AuthResult { .success }
-    func signIn(email: String, password: String) async -> AuthResult { .success }
+    func signIn(email: String, password: String) async -> AuthResult { answer("signIn \(email)") }
+    func changePassword(current: String, new: String) async -> AuthResult { answer("changePassword") }
+    func sendRecoveryCode(email: String) async -> AuthResult { answer("sendRecoveryCode \(email)") }
+    func resetPassword(email: String, code: String, newPassword: String) async -> AuthResult {
+        answer("resetPassword \(email) \(code)")
+    }
+    var result = AuthResult.success
+    private(set) var calls: [String] = []
+    private func answer(_ call: String) -> AuthResult {
+        calls.append(call)
+        return result
+    }
     private(set) var refreshes = 0
     func refreshSessionUser() async throws -> User {
         refreshes += 1

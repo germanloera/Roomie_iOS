@@ -7,35 +7,32 @@
 
 import SwiftUI
 
-/// Pestaña o listado del planificador para gestionar y visualizar las tareas del hogar.
-/// Equivalente en SwiftUI al composable `PlannerTasks` de Jetpack Compose (`ui.components.planner`).
-public struct PlannerTasks: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
+struct PlannerTasks: View {
+    let vm: AgendaViewModel
 
-    public init() {}
+    var body: some View {
+        AddTaskItem(occupants: vm.house.occupants, isSaving: vm.isSaving, onAdd: vm.addTask)
 
-    public var body: some View {
-        ScrollView(.vertical) {
-            LazyVStack(alignment: .leading, spacing: 10) {
-                AddTaskItem()
-
-                ForEach(0..<10, id: \.self) { _ in
-                    TaskItem()
-                }
-            }
-            .padding(.top, 10)
-            .padding(.bottom, 20)
+        if vm.house.tasks.isEmpty {
+            Text("planner.tasks.empty")
+                .font(.dmSans(.regular, size: 14))
+                .foregroundStyle(Color.roomie.mute)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        ForEach(vm.house.tasks, content: item)
+
+        if !vm.house.completedTasks.isEmpty {
+            RoomieSectionHeader(text: "planner.tasks.completed")
+            ForEach(vm.house.completedTasks, content: item)
+        }
     }
-}
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        PlannerTasks()
-            .padding(.horizontal)
+    private func item(_ task: HouseTask) -> some View {
+        TaskItem(
+            title: task.title,
+            time: task.users?.displayName ?? "",
+            isChecked: task.done,
+            onTap: { Task { await vm.delete(task) } },
+            onChange: { done in Task { await vm.setDone(task, done) } }
+        )
     }
 }

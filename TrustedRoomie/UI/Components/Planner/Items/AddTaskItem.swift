@@ -7,73 +7,62 @@
 
 import SwiftUI
 
-/// Tarjeta para agregar una nueva tarea con campo de fecha y botón CTA verde.
-/// Equivalente en SwiftUI al composable `AddTasksItem` de Jetpack Compose (`ui.components.planner.items`).
 public struct AddTaskItem: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    public var occupants: [HouseOccupant]
+    public var isSaving: Bool
+    /// Recibe el título y el id de la persona asignada; devuelve si se guardó.
+    public var onAdd: (String, String) async -> Bool
 
-    public var title: String
-    public var datePlaceholder: String
-    public var buttonText: String
-    public var onAddTap: ((String) -> Void)?
+    @State private var title = ""
+    @State private var assigneeId: String?
 
-    @State private var dateText: String = ""
-
-    public init(
-        title: String = L10n.string("planner.tasks.new"),
-        datePlaceholder: String = L10n.string("planner.field.date"),
-        buttonText: String = L10n.string("common.add"),
-        onAddTap: ((String) -> Void)? = nil
-    ) {
-        self.title = title
-        self.datePlaceholder = datePlaceholder
-        self.buttonText = buttonText
-        self.onAddTap = onAddTap
+    public init(occupants: [HouseOccupant], isSaving: Bool = false, onAdd: @escaping (String, String) async -> Bool) {
+        self.occupants = occupants
+        self.isSaving = isSaving
+        self.onAdd = onAdd
     }
 
     public var body: some View {
         BaseCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
-                Text(title)
-                    .font(.dmSans(.regular, size: 15))
-                    .foregroundStyle(Color.roomie.mute)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
+                Input(placeHolder: "planner.tasks.new", text: $title)
 
-                HStack(alignment: .top, spacing: 8) {
-                    Input(
-                        placeHolder: datePlaceholder,
-                        text: $dateText
-                    )
-                    .frame(maxWidth: .infinity)
-
-                    GreenCTAButton(
-                        text: buttonText,
-                        systemIcon: "plus",
-                        color: Color.roomie.pine
-                    ) {
-                        onAddTap?(dateText)
+                HStack {
+                    Text("planner.tasks.assign_to")
+                        .font(.dmSans(.semiBold, size: 12))
+                        .foregroundStyle(Color.roomie.mute)
+                        .accessibilityHidden(true)
+                    Picker("planner.tasks.assign_to", selection: $assigneeId) {
+                        Text("common.select_option").tag(String?.none)
+                        ForEach(occupants) { occupant in
+                            Text(verbatim: occupant.displayName).tag(String?.some(occupant.userId))
+                        }
                     }
+                    .labelsHidden()
                     .frame(maxWidth: .infinity, alignment: .trailing)
+                    .tint(Color.roomie.pine)
                 }
-                .frame(maxWidth: .infinity)
+
+                GreenCTAButton(text: "planner.tasks.add", systemIcon: "plus", color: Color.roomie.pine) {
+                    guard let assigneeId else { return }
+                    Task {
+                        if await onAdd(title, assigneeId) {
+                            title = ""
+                            self.assigneeId = nil
+                        }
+                    }
+                }
+                .formSubmitState(
+                    isEnabled: AgendaViewModel.validTitle(title) != nil && assigneeId != nil && !isSaving,
+                    isSubmitting: isSaving
+                )
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
-public typealias AddTasksItem = AddTaskItem
-
 #Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack {
-            AddTaskItem()
-        }
+    AddTaskItem(occupants: [HouseOccupant(id: "1", userId: "1", user: OccupantUser(name: "Mariana"))]) { _, _ in true }
         .padding()
-    }
 }

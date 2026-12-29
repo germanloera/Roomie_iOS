@@ -12,6 +12,7 @@ import SwiftUI
 @MainActor
 public struct SettingsScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter
+    @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
     @State private var onboarding : OnboardingViewModel = OnboardingViewModel()
 
     @State private var bottomSheetVisibility: Bool = false
@@ -74,6 +75,7 @@ public struct SettingsScreen: View {
                             ) {
                                 
                                     router.presentBottomSheet(.logout(
+                                        userEmail: sessionManager?.email ?? "",
                                         onLogout: {
                                             onboarding.logOut(router: router)
                     

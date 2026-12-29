@@ -31,6 +31,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func saveListingPhotos(photos: [ListingPhoto]) async throws
     func getListingRow(id: String) async throws -> Listing
     func getPropertyRow(id: String) async throws -> Property
+    func getPropertyListingId(propertyId: String) async throws -> String?
     func getOwnListings(userId: String) async throws -> [ListingWithProperty]
     func updateProperty(_ property: Property) async throws -> Property
     func updateListing(_ listing: Listing) async throws -> Listing
@@ -67,6 +68,13 @@ public protocol SupabaseRepositoryProtocol: Sendable {
 
     func getUpcomingEvents(propertyId: String) async throws -> [Event]
     func getUncompletedTasks(propertyId: String) async throws -> [HouseTask]
+    func getCompletedEvents(propertyId: String) async throws -> [Event]
+    func getCompletedTasks(propertyId: String) async throws -> [HouseTask]
+    func createEvent(propertyId: String, userId: String, title: String, date: String, time: String) async throws
+    func createTask(propertyId: String, title: String, assignedToUserId: String) async throws
+    func setTaskDone(id: String, done: Bool) async throws
+    func deleteEvent(id: String) async throws
+    func deleteTask(id: String) async throws
     func getUpcomingPayments(propertyId: String) async throws -> [SharedPayment]
     func getPaymentShares(propertyId: String) async throws -> [SharedPaymentShare]
     func createSharedPayment(id: String, propertyId: String, name: String, total: Decimal, dueDate: String) async throws

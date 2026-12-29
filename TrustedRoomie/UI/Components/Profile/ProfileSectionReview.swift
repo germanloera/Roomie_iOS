@@ -13,14 +13,18 @@ public struct ProfileReviewsSection: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     public var reviews : [Review] = []
 
+    /// A quien se reseñó.
+    public var userName: String
     public var title: String
 
 
     public init(
         reviews :[Review],
+        userName: String,
         title: String = L10n.string("profile.reviews.title")
     ) {
         self.reviews = reviews
+        self.userName = userName
         self.title = title
     }
 
@@ -34,8 +38,13 @@ public struct ProfileReviewsSection: View {
                     .kerning(0.65)
                     .foregroundStyle(Color.roomie.mute)
                 
-                ForEach(self.reviews.enumerated(), id: \.element.id) { index, item in
-                    ListingReviewCard()
+                ForEach(reviews) { item in
+                    ListingReviewCard(
+                        author: item.author?.displayName ?? "",
+                        target: userName,
+                        rating: Float(item.stars),
+                        comment: item.comment
+                    )
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

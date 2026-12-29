@@ -28,4 +28,13 @@ public protocol AuthRepository: Sendable {
 
     /// Cierra la sesión activa en Supabase.
     func signOut() async throws
+
+    /// Cambia la contraseña de la sesión actual, después de comprobar la anterior.
+    func changePassword(current: String, new: String) async -> AuthResult
+
+    /// Envía un código de recuperación. No indica si el correo tiene cuenta.
+    func sendRecoveryCode(email: String) async -> AuthResult
+
+    /// Comprueba el código del correo, inicia sesión y guarda la contraseña nueva.
+    func resetPassword(email: String, code: String, newPassword: String) async -> AuthResult
 }

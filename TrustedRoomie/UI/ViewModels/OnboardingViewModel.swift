@@ -9,47 +9,61 @@ import SwiftUI
 public final class OnboardingViewModel {
 
     private let auth: any AuthRepository
-    @ObservationIgnored private let authTaskHolder = TaskHolder()
+    public private(set) var isLoading = false
+    /// Último error, visible en el formulario hasta el siguiente intento.
+    public private(set) var errorMessage: String?
 
     public init(auth: any AuthRepository = AuthRepositoryImpl.shared) {
         self.auth = auth
     }
 
     public func signUp(email: String, password: String, name: String, router: NavigationRouter) {
-        Task {
-            let result = await auth.signUp(email: email.lowercased().trimmingCharacters(in: .whitespacesAndNewlines), password: password, name: name.trimmingCharacters(in: .whitespacesAndNewlines))
-
-          
-            switch result {
-            case .success:
-                i("Successufully")
-                router.navigate(to: HomeRoute.Home())
-
-            case .error(let message):
-                e(message)
-            }
-
+        submit(onSuccess: router.popToRoot) { [auth] in
+            await auth.signUp(email: email.normalizedEmail, password: password, name: name.trimmingCharacters(in: .whitespacesAndNewlines))
         }
-
     }
 
     public func logIn(email: String, password: String, router: NavigationRouter) {
-        Task {
-            let result = await auth.signIn(email: email, password: password)
-
-
-            switch result {
-            case .success:
-                router.popToRoot()
-            case .error(let message):
-                print(message)
-            }
-
+        submit(onSuccess: router.popToRoot) { [auth] in
+            await auth.signIn(email: email.normalizedEmail, password: password)
         }
-
     }
-    
-    
+
+    public func changePassword(current: String, new: String, router: NavigationRouter) {
+        submit(onSuccess: router.pop) { [auth] in
+            await auth.changePassword(current: current, new: new)
+        }
+    }
+
+    public func sendRecoveryCode(email: String, router: NavigationRouter) {
+        let email = email.normalizedEmail
+        submit(onSuccess: { router.navigate(to: OnboardingRoute.PasswordRecoveryConfirmation(email: email)) }) { [auth] in
+            await auth.sendRecoveryCode(email: email)
+        }
+    }
+
+    public func resetPassword(email: String, code: String, newPassword: String, router: NavigationRouter) {
+        submit(onSuccess: router.popToRoot) { [auth] in
+            await auth.resetPassword(
+                email: email, code: code.trimmingCharacters(in: .whitespacesAndNewlines), newPassword: newPassword
+            )
+        }
+    }
+
+    private func submit(onSuccess: @escaping () -> Void, _ request: @escaping () async -> AuthResult) {
+        guard !isLoading else { return }
+        isLoading = true
+        errorMessage = nil
+        Task {
+            let result = await request()
+            isLoading = false
+            switch result {
+            case .success: onSuccess()
+            case .error(let message): errorMessage = message
+            }
+        }
+    }
+
     public func logOut( router: NavigationRouter){
         Task{
             do{
@@ -68,4 +82,8 @@ public final class OnboardingViewModel {
     
     
 
+}
+
+private extension String {
+    var normalizedEmail: String { lowercased().trimmingCharacters(in: .whitespacesAndNewlines) }
 }

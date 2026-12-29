@@ -11,7 +11,7 @@ public enum OnboardingRoute: Hashable, Identifiable {
     case Login
     case SignIn
     case PasswordRecovery
-    case PasswordRecoveryConfirmation
+    case PasswordRecoveryConfirmation(email: String)
     
     public var id: String {
         switch self {
@@ -40,8 +40,8 @@ public extension View {
                 LoginScreen().screenSetup(config: ScreenConfig())
             case .PasswordRecovery:
                 PasswordRecoveryScreen().screenSetup(config: ScreenConfig())
-            case .PasswordRecoveryConfirmation:
-                PasswordRecoveryConfirmationScreen().screenSetup(config: ScreenConfig())
+            case .PasswordRecoveryConfirmation(let email):
+                PasswordRecoveryConfirmationScreen(email: email).screenSetup(config: ScreenConfig())
             case .SignIn:
                 SignInScreen().screenSetup(config: ScreenConfig())
             }

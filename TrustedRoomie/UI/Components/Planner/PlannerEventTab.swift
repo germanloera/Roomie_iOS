@@ -7,37 +7,33 @@
 
 import SwiftUI
 
-/// Pestaña o listado del planificador para gestionar y visualizar eventos del hogar.
-/// Equivalente en SwiftUI al composable `PannerEventTab` de Jetpack Compose (`ui.components.planner`).
-public struct PlannerEventTab: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
+struct PlannerEventTab: View {
+    let vm: AgendaViewModel
 
-    public init() {}
+    var body: some View {
+        AddEventItem(isSaving: vm.isSaving, onAdd: vm.addEvent)
 
-    public var body: some View {
-        ScrollView(.vertical) {
-            LazyVStack(alignment: .leading, spacing: 10) {
-                AddEventItem()
-
-                ForEach(0..<10, id: \.self) { _ in
-                    EventItem()
-                }
-            }
-            .padding(.top, 10)
-            .padding(.bottom, 20)
+        if vm.house.events.isEmpty {
+            Text("planner.events.empty")
+                .font(.dmSans(.regular, size: 14))
+                .foregroundStyle(Color.roomie.mute)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        ForEach(vm.house.events) { item($0) }
+
+        if !vm.house.completedEvents.isEmpty {
+            RoomieSectionHeader(text: "planner.events.completed")
+            ForEach(vm.house.completedEvents) { item($0, readOnly: true) }
+        }
     }
-}
 
-public typealias PannerEventTab = PlannerEventTab
-
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        PlannerEventTab()
-            .padding(.horizontal)
+    private func item(_ event: Event, readOnly: Bool = false) -> some View {
+        EventItem(
+            dateText: event.eventDate.shortSQLDate,
+            title: event.title,
+            time: event.eventTime.shortTime,
+            readOnly: readOnly
+        ) {
+            Task { await vm.delete(event) }
+        }
     }
 }

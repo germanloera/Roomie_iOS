@@ -18,12 +18,13 @@ public struct TaskItem: View {
     public var onTap: (() -> Void)?
     public var onChange: ((Bool) -> Void)?
 
-    @State private var checked: Bool
+    /// Cambia cuando el dato se guarda, no al tocarla: si falla, sigue como estaba.
+    public var isChecked: Bool
 
     public init(
-        title: String = L10n.string("sample.event_title"),
-        time: String = "8:00 pm",
-        isChecked: Bool = true,
+        title: String,
+        time: String,
+        isChecked: Bool,
         readOnly: Bool = false,
         onTap: (() -> Void)? = nil,
         onChange: ((Bool) -> Void)? = nil
@@ -31,7 +32,7 @@ public struct TaskItem: View {
         self.title = title
         self.time = time
         self.readOnly = readOnly
-        self._checked = State(initialValue: isChecked)
+        self.isChecked = isChecked
         self.onTap = onTap
         self.onChange = onChange
     }
@@ -41,17 +42,12 @@ public struct TaskItem: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 12) {
                     RoundCheckBox(
-                        checked: checked,
+                        checked: Binding(get: { isChecked }, set: { onChange?($0) }),
                         enabled: !readOnly,
-                        // Deshabilitada se atenúa al 38 %: con el borde normal no se vería.
-                        uncheckedBorderColor: readOnly ? Color.roomie.mute : Color.roomie.inputBorder,
-                        onCheckedChange: { newChecked in
-                            if !readOnly {
-                                checked = newChecked
-                                onChange?(newChecked)
-                            }
-                        }
+                        // El borde normal no se distingue sobre la tarjeta.
+                        uncheckedBorderColor: Color.roomie.mute
                     )
+                    .accessibilityLabel(title)
 
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title)
@@ -93,8 +89,8 @@ public struct TaskItem: View {
             .ignoresSafeArea()
 
         VStack(spacing: 12) {
-            TaskItem()
-            TaskItem(readOnly: true)
+            TaskItem(title: "Sacar la basura", time: "Mariana", isChecked: false) {}
+            TaskItem(title: "Sacar la basura", time: "Mariana", isChecked: true, readOnly: true)
         }
         .padding()
     }

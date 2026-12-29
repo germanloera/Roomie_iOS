@@ -56,10 +56,16 @@ public struct SignInScreen: View {
                     isSecure: true
                 )
 
+                FormErrorText(message: onboardingViewModel.errorMessage)
+
                 GreenCTAButton(text: "auth.signin.cta") {
-                    self.onboardingViewModel.signUp(email: email, password: password, name: fullName, router: router)
-                    }
+                    onboardingViewModel.signUp(email: email, password: password, name: fullName, router: router)
+                }
                 .frame(maxWidth: .infinity)
+                .formSubmitState(
+                    isEnabled: !fullName.isEmpty && !email.isEmpty && !password.isEmpty && !onboardingViewModel.isLoading,
+                    isSubmitting: onboardingViewModel.isLoading
+                )
 
                 Text("auth.signin.terms_notice")
                     .font(.dmSans(.regular, size: 12))

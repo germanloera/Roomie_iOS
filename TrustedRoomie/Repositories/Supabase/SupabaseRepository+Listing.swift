@@ -91,6 +91,22 @@ public extension SupabaseRepository {
         return try await client.from("properties").select().eq("id", value: id).single().execute().value
     }
 
+    /// Id del anuncio más reciente de la propiedad, o nil si no tiene.
+    func getPropertyListingId(propertyId: String) async throws -> String? {
+        struct Row: Decodable { let id: String }
+
+        let client = await provider.awaitClient()
+        let rows: [Row] = try await client
+            .from("listings")
+            .select("id")
+            .eq("property_id", value: propertyId)
+            .order("created_at", ascending: false)
+            .limit(1)
+            .execute()
+            .value
+        return rows.first?.id
+    }
+
     /// Anuncios del titular, sin importar su estado.
     func getOwnListings(userId: String) async throws -> [ListingWithProperty] {
         let client = await provider.awaitClient()

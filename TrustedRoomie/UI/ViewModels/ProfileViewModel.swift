@@ -23,6 +23,15 @@ public final class ProfileViewModel {
     public var emergencyContact: [EmergencyContact] = []
     public var history: [TenantResidenceHistory] = []
     public var reviews: [Review] = []
+    /// Casa donde vive y su anuncio, o nil si no tiene.
+    public private(set) var home: Property?
+    public private(set) var homeListing: ListingWithProperty?
+
+    /// Promedio de estrellas recibidas, o nil si aún no tiene reseñas.
+    public var averageRating: Double? {
+        reviews.isEmpty ? nil : Double(reviews.reduce(0) { $0 + $1.stars }) / Double(reviews.count)
+    }
+
     public var isLoading = false
     
     private let supabaseRepository: any SupabaseRepositoryProtocol
@@ -146,7 +155,16 @@ extension ProfileViewModel{
             if let userId = updatedData.id {
                 let contacts = try await supabaseRepository.getEmergencyContacts(userId: userId)
                 let history = try await supabaseRepository.getUserHistory(userId: userId)
-                let reviews = try await supabaseRepository.getUserReviews(userId: userId, policy: .cacheFirst(saveOnRemoteFetch: true))
+                let reviews = try await supabaseRepository.getUserReviews(userId: userId, policy: .remoteOnly(saveLocally: false))
+                let occupancy = try await supabaseRepository.getUserOccupancy(userId: userId)
+                var home: Property?
+                var homeListing: ListingWithProperty?
+                if let occupancy {
+                    home = try await supabaseRepository.getPropertyRow(id: occupancy.propertyId)
+                    if let listingId = try await supabaseRepository.getPropertyListingId(propertyId: occupancy.propertyId) {
+                        homeListing = try await supabaseRepository.getListing(id: listingId)
+                    }
+                }
                 
                 
                 self.user = updatedData
@@ -156,6 +174,8 @@ extension ProfileViewModel{
                 contact2 = contacts.last ?? contact2
                 self.history = history
                 self.reviews = reviews
+                self.home = home
+                self.homeListing = homeListing
                 
             }
             isLoading = false
