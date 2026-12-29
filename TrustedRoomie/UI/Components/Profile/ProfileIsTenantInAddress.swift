@@ -14,20 +14,22 @@ struct ProfileIsLeaseHolderInAddress: View {
     var onChange: (Bool) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.string("profile.housing.title").uppercased())
-                .roomieFont(.section)
-                .foregroundStyle(Color.roomie.mute)
+        ProfileSection(title: L10n.string("profile.housing.title")) {
+            ProfileCard {
+                HStack(spacing: 12) {
+                    ProfileRow(
+                        icon: Image(systemName: "house"),
+                        title: L10n.string("profile.housing.lives_here")
+                    )
+                    .accessibilityHidden(true)
 
-            SwitchItem(
-                title: L10n.string("profile.housing.lives_here"),
-                systemIcon: "house",
-                isOn: Binding(get: { isLivingHere }, set: onChange)
-            )
-            .disabled(isSaving)
+                    Toggle("profile.housing.lives_here", isOn: Binding(get: { isLivingHere }, set: onChange))
+                        .labelsHidden()
+                        .tint(Color.roomie.pine)
+                        .disabled(isSaving)
+                }
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 10)
     }
 }
 

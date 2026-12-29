@@ -52,62 +52,37 @@ public struct SettingsScreen: View {
                     ) {
                         router.navigate(to: SettingsRoute.PrivacyScreen())
                     }
-                    
-                    
-                    
-                  
-                        VStack(alignment: .leading, spacing: 0) {
-                            SettingOptionItemContent(
-                                title: "settings.logout",
-                                icon: Image("exit_icon"),
-                                titleColor: Color.roomie.destructive,
-                                iconBackground: .clear,
-                                iconTint: Color.roomie.destructive,
-                                rightIcon: nil
-                            ) {
-                                
-                                    router.presentBottomSheet(.logout(
-                                        userEmail: sessionManager?.email ?? "",
-                                        onLogout: {
-                                            onboarding.logOut(router: router)
-                    
-                                        }
-                                    ))
-                              
-                            }
-                            .padding(6)
 
-                            SettingOptionItemContent(
-                                title: "settings.delete_account",
-                                icon: Image("trash_icon"),
-                                titleColor: Color.roomie.destructive,
-                                iconBackground: .clear,
-                                iconTint: Color.roomie.destructive,
-                                rightIcon: nil
-                            ) {
-                                // Uno por apertura: así no queda el error de un intento anterior.
-                                let vm = OnboardingViewModel()
-                                router.presentBottomSheet(.custom(
-                                    showDragHandle: false,
-                                    canDismiss: { !vm.isLoading },
-                                    content: AnyView(DeleteAccountBottomSheetContent(vm: vm))
-                                ))
-                            }
-                            .padding(6)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .background(Color.roomie.destructiveContainer)
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                .stroke(Color.roomie.destructive, lineWidth: 1)
-                        )
-                        .shadow(color: Color.black.opacity(0.04), radius: 1, x: 0, y: 1)
-                        
-                        
-                    
-                    
-                    
+                    SettingOptionItem(
+                        title: "settings.logout",
+                        iconName: "exit_icon",
+                        titleColor: Color.roomie.destructive,
+                        iconBackground: .clear,
+                        iconTint: Color.roomie.destructive,
+                        rightIcon: nil
+                    ) {
+                        router.presentBottomSheet(.logout(
+                            userEmail: sessionManager?.email ?? "",
+                            onLogout: { onboarding.logOut(router: router) }
+                        ))
+                    }
+
+                    SettingOptionItem(
+                        title: "settings.delete_account",
+                        iconName: "trash_icon",
+                        titleColor: Color.roomie.destructive,
+                        iconBackground: .clear,
+                        iconTint: Color.roomie.destructive,
+                        rightIcon: nil
+                    ) {
+                        // Uno por apertura: así no queda el error de un intento anterior.
+                        let vm = OnboardingViewModel()
+                        router.presentBottomSheet(.custom(
+                            showDragHandle: false,
+                            canDismiss: { !vm.isLoading },
+                            content: AnyView(DeleteAccountBottomSheetContent(vm: vm))
+                        ))
+                    }
                 }
                 .padding(.vertical, 10)
                 .padding(.bottom, 20)

@@ -28,7 +28,7 @@ public struct ListingRulesCard: View {
         if vm.rules.isEmpty {
             EmptyView()
         }else{
-            BaseListingCardSection(label: label) {
+            FlatSection(title: label) {
                 VStack(spacing: 0) {
                     ForEach(Array(vm.rules.enumerated()), id: \.offset) { _, rule in
                         ListingRuleItem(item: rule.ruleText)

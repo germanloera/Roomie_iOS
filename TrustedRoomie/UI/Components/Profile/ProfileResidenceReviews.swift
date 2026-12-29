@@ -12,14 +12,8 @@ struct ProfileResidenceReviews: View {
     @Environment(RoomiesViewModel.self) private var vm: RoomiesViewModel?
 
     var body: some View {
-        // El contenedor existe aunque no haya casas: sin él no se ejecutaría `onAppear`.
-        VStack(alignment: .leading, spacing: 8) {
-            if let vm, !vm.residences.isEmpty {
-                Text(L10n.string("profile.residences.title").uppercased())
-                    .roomieFont(.section)
-                    .foregroundStyle(Color.roomie.mute)
-                    .padding(.top, 10)
-
+        if let vm, !vm.residences.isEmpty {
+            ProfileSection(title: L10n.string("profile.residences.title")) {
                 ForEach(vm.residences, id: \.propertyId) { residence in
                     row(
                         residence.placeTarget,
@@ -36,8 +30,6 @@ struct ProfileResidenceReviews: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .onAppear { Task { await vm?.refreshResidences() } }
     }
 
     private func row(_ target: ReviewTarget, detail: String, subtitle: String, vm: RoomiesViewModel) -> some View {

@@ -21,29 +21,27 @@ public struct AddEventItem: View {
     }
 
     public var body: some View {
-        BaseCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                Input(placeHolder: "planner.events.new", text: $title)
+        VStack(alignment: .leading, spacing: 12) {
+            Input(placeHolder: "planner.events.new", text: $title)
 
-                FutureDatePicker(label: "planner.field.date", date: $date)
+            FutureDatePicker(label: "planner.field.date", date: $date)
 
-                DatePicker("planner.field.time", selection: $date, displayedComponents: .hourAndMinute)
-                    .roomieFont(.captionStrong)
-                    .foregroundStyle(Color.roomie.mute)
-                    .tint(Color.roomie.pine)
+            DatePicker("planner.field.time", selection: $date, displayedComponents: .hourAndMinute)
+                .roomieFont(.captionStrong)
+                .foregroundStyle(Color.roomie.mute)
+                .tint(Color.roomie.pine)
 
-                GreenCTAButton(text: "planner.events.add", systemIcon: "plus", color: Color.roomie.pineFill) {
-                    Task {
-                        if await onAdd(title, date) {
-                            title = ""
-                            date = .now
-                        }
+            GreenCTAButton(text: "planner.events.add", systemIcon: "plus", color: Color.roomie.pineFill) {
+                Task {
+                    if await onAdd(title, date) {
+                        title = ""
+                        date = .now
                     }
                 }
-                .formSubmitState(isEnabled: AgendaViewModel.validTitle(title) != nil && !isSaving, isSubmitting: isSaving)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .formSubmitState(isEnabled: AgendaViewModel.validTitle(title) != nil && !isSaving, isSubmitting: isSaving)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

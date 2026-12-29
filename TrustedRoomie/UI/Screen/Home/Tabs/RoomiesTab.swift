@@ -29,21 +29,37 @@ public struct RoomiesTab: View {
         @Bindable var vm = vm
 
         return VStack(alignment: .leading, spacing: 0) {
-            HomeTabHeader(id: id, title: vm.property?.name, subtitle: headerSubtitle(vm))
+            HomeTabHeader(id: id)
 
             // Contenido scrolleable
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 10) {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    if let property = vm.property {
+                        Text(verbatim: summary(vm, property: property))
+                            .roomieFont(.caption)
+                            .foregroundStyle(Color.roomie.mute)
+                            .flatRow()
+                    }
+
                     ForEach(vm.exitRequests) { request in
                         exitCard(request, vm: vm)
+                            .padding(.top, 16)
                     }
 
                     if !vm.members.isEmpty {
-                        RoomieSectionHeader(text: "roomies.section.members")
+                        RoomieSectionHeader(
+                            text: "roomies.section.members",
+                            rightText: vm.isTitular ? "roomies.section.listings" : ""
+                        ) { router?.navigate(to: HomeRoute.ManageListings) }
 
                         ForEach(vm.members) { member in
                             memberRow(member, vm: vm)
                         }
+                    }
+
+                    if let own = vm.members.first(where: vm.canRequestOwnExit) {
+                        requestExitCard(own, vm: vm)
+                            .padding(.top, 20)
                     }
 
                     if !vm.history.isEmpty {
@@ -83,30 +99,49 @@ public struct RoomiesTab: View {
         }
     }
 
-    private func headerSubtitle(_ vm: RoomiesViewModel) -> String? {
-        guard let property = vm.property else { return nil }
-        guard !vm.members.isEmpty else { return property.location }
-        return "\(property.location) · \(L10n.Roomies.membersCount(vm.members.count))"
+    private func summary(_ vm: RoomiesViewModel, property: PropertySummary) -> String {
+        [
+            property.name,
+            vm.members.isEmpty ? "" : L10n.Roomies.membersCount(vm.members.count),
+            vm.history.isEmpty ? "" : L10n.Roomies.pastCount(vm.history.count)
+        ].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    @ViewBuilder
     private func memberRow(_ member: HouseOccupant, vm: RoomiesViewModel) -> some View {
-        let openLeave = {
-            vm.selectRoomie(member)
-            router?.navigate(to: vm.isTitular
-                ? HomeRoute.LeaveRequest(title: L10n.string("roomies.leave_request.titular_title"))
-                : HomeRoute.LeaveRequest())
-        }
-        let canRequestOwnExit = vm.canRequestOwnExit(member)
-
         RoomieListItem(
             initial: member.displayName.initials(),
             name: member.displayName,
             sinceDate: L10n.Roomies.since(DateOnlyFormat.monthYear(member.joinedAt)),
-            chipText: memberChip(member, canRequestOwnExit: canRequestOwnExit),
-            onChipTap: canRequestOwnExit ? openLeave : nil,
-            onTap: vm.canProposeExit(member) ? openLeave : nil
+            chipText: memberChip(member),
+            onTap: vm.canProposeExit(member) ? { openLeave(member, vm: vm) } : nil
         )
+    }
+
+    private func requestExitCard(_ member: HouseOccupant, vm: RoomiesViewModel) -> some View {
+        Button { openLeave(member, vm: vm) } label: {
+            ProfileCard {
+                HStack(spacing: 12) {
+                    ProfileRow(
+                        icon: Image(systemName: "rectangle.portrait.and.arrow.right"),
+                        title: L10n.string("roomies.request_exit.title"),
+                        subtitle: L10n.string("roomies.request_exit.subtitle"),
+                        tileColor: Color.roomie.sand,
+                        iconColor: Color.roomie.warn
+                    )
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(Color.roomie.mute)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func openLeave(_ member: HouseOccupant, vm: RoomiesViewModel) {
+        vm.selectRoomie(member)
+        router?.navigate(to: vm.isTitular
+            ? HomeRoute.LeaveRequest(title: L10n.string("roomies.leave_request.titular_title"))
+            : HomeRoute.LeaveRequest())
     }
 
     private func exitCard(_ request: ExitRequest, vm: RoomiesViewModel) -> some View {
@@ -121,8 +156,7 @@ public struct RoomiesTab: View {
         }
     }
 
-    private func memberChip(_ member: HouseOccupant, canRequestOwnExit: Bool) -> String {
-        if canRequestOwnExit { return L10n.string("roomies.chip.request_exit") }
+    private func memberChip(_ member: HouseOccupant) -> String {
         if member.status == .salidaPropuesta { return L10n.string("roomies.chip.exit_proposed") }
         return L10n.string(member.role == .leaseholder ? "roomies.chip.titular" : "roomies.chip.tenant")
     }

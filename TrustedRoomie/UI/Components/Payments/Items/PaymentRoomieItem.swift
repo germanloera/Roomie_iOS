@@ -51,24 +51,7 @@ public struct PaymentRoomieItem: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                if let action {
-                    Button {
-                        onAction?()
-                    } label: {
-                        Chip(
-                            text: action == .notify ? "payments.notify_payment" : "payments.review",
-                            color: Color.roomie.pineFill,
-                            textColor: .white
-                        )
-                        // Área táctil de 44 puntos sin agrandar la fila.
-                        .padding(.vertical, 10)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.vertical, -10)
-                } else {
-                    statusChip
-                }
+                PaymentShareStatus(status: status, action: action) { onAction?() }
             }
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -82,13 +65,34 @@ public struct PaymentRoomieItem: View {
         }
         .frame(maxWidth: .infinity)
     }
+}
 
-    @ViewBuilder
-    private var statusChip: some View {
-        switch status {
-        case .validado: GreenChip(text: "payments.status.validated")
-        case .faltaTitular: YellowChip(text: "payments.status.to_validate")
-        case .pendiente, .faltaInquilino: Chip(text: "common.pending")
+/// Botón con lo que el usuario puede hacer con una parte, o su estado si no puede hacer nada.
+struct PaymentShareStatus: View {
+    let status: PaymentShareStatusEnum
+    let action: ShareAction?
+    let onAction: () -> Void
+
+    var body: some View {
+        if let action {
+            Button(action: onAction) {
+                Chip(
+                    text: action == .notify ? "payments.notify_payment" : "payments.review",
+                    color: Color.roomie.pineFill,
+                    textColor: .white
+                )
+                // Área táctil de 44 puntos sin agrandar la fila.
+                .padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.vertical, -10)
+        } else {
+            switch status {
+            case .validado: GreenChip(text: "payments.status.validated")
+            case .faltaTitular: YellowChip(text: "payments.status.to_validate")
+            case .pendiente, .faltaInquilino: Chip(text: "common.pending")
+            }
         }
     }
 }

@@ -11,7 +11,6 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `NotificationsScreen` de Jetpack Compose (`ui.screen.settings`).
 @MainActor
 public struct NotificationsScreen: View {
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @Environment(PermissionManager.self) private var permissions: PermissionManager?
     @State private var vm = NotificationSettingsViewModel()
@@ -31,7 +30,7 @@ public struct NotificationsScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 13) {
+                    LazyVStack(alignment: .leading, spacing: 0) {
                         Text("settings.notifications.channels")
                             .roomieFont(.section)
                             .foregroundStyle(Color.roomie.mute)
@@ -40,8 +39,7 @@ public struct NotificationsScreen: View {
                         SwitchItem(
                             title: "settings.notifications.push",
                             subtitle: "settings.notifications.push.subtitle",
-                            iconName: "settings_icon",
-                            iconBackground: .clear,
+                            iconName: "outline_notifications_24",
                             isOn: Binding(get: { vm.pushEnabled }, set: { vm.setPush($0) })
                         )
                         .disabled(!vm.canEdit)
@@ -53,8 +51,7 @@ public struct NotificationsScreen: View {
                         SwitchItem(
                             title: "settings.notifications.email",
                             subtitle: "settings.notifications.email.subtitle",
-                            iconName: "settings_icon",
-                            iconBackground: .clear,
+                            iconName: "outline_mail_24",
                             isOn: Binding(get: { vm.emailEnabled }, set: { vm.setEmail($0) })
                         )
                         .disabled(!vm.canEdit)
@@ -69,22 +66,7 @@ public struct NotificationsScreen: View {
                                 .foregroundStyle(Color.roomie.mute)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            Group {
-                                if colorScheme == .dark {
-                                    RoomiePalette.cardDarkContainerGradient
-                                } else {
-                                    Beige_A45_D6
-                                }
-                            }
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                .stroke(Color.roomie.cardBorder, lineWidth: 1)
-                        )
+                        .padding(.top, 16)
                     }
                     .padding(.bottom, 20)
                 }

@@ -7,145 +7,120 @@
 
 import SwiftUI
 
-/// Sección de contacto del perfil de usuario con número de teléfono y contactos de emergencia.
-/// Equivalente en SwiftUI al composable `ProfileContactSection` de Jetpack Compose (`ui.components.profile`).
+/// Teléfono del usuario y sus contactos de emergencia.
 public struct ProfileContactSection: View {
-   
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    @State private var vm = ProfileViewModel()
+
+    public var phone: String
+    public var emergencyContacts: [EmergencyContact]
+
+    private let emergencyTitle = Color.dynamic(light: Color.roomie.clayFill, dark: RoomiePalette.clayPrimaryDark)
+
+    /// Los contactos sin teléfono no se muestran.
+    public init(phone: String?, emergencyContacts: [EmergencyContact]) {
+        self.phone = phone.orEmpty
+        self.emergencyContacts = emergencyContacts.filter { !$0.phone.isEmpty }
+    }
 
     public var body: some View {
-        
-        if vm.user.phone == nil {
-         EmptyView()
-        } else{
-                
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("settings.personal_info.contact_title")
-                        .roomieFont(.section)
-                        .foregroundStyle(Color.roomie.mute)
-                    
-                    BaseCard {
-                        
-                        VStack(alignment: .leading, spacing: 10) {
-                            
-                            
-                            HStack(spacing: 12) {
-                                Image("ic_profile")
-                                    .renderingMode(.template)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 18, height: 18)
-                                    .foregroundStyle(Color.roomie.pine)
-                                
-                                Text("settings.personal_info.phone")
-                                    .roomieFont(.body)
-                                    .foregroundStyle(Color.roomie.mute)
-                                
-                                Spacer()
-                                
-                                FormattedText(text: vm.user.phone, format: .phone())
-                                    .roomieFont(.bodyStrong)
-                                    .foregroundStyle(Color.roomie.ink)
-                            }
-                            .padding(.vertical, 8)
-                            .frame(maxWidth: .infinity)
-                            
-                            
-                            Rectangle()
-                                .fill(Color.roomie.line)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 1)
-                            
-                        }
-                        
-                        if vm.contact1.phone != "" {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("settings.personal_info.emergency_contacts")
-                                    .roomieFont(.captionStrong)
-                                    .foregroundStyle(Color.roomie.emergencyText)
-                                
-                                HStack(spacing: 6) {
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Text(vm.contact1.name)
-                                            .roomieFont(.bodyStrong)
-                                            .foregroundStyle(Color.roomie.ink)
-
-                                        Text(vm.contact1.relation)
-                                            .roomieFont(.caption)
-                                            .foregroundStyle(Color.roomie.mute)
-                                    }
-
-                                    Spacer()
-
-                                    FormattedText(text: vm.contact1.phone, format: .phone())
-                                        .roomieFont(.bodyStrong)
-                                        .foregroundStyle(Color.roomie.ink)
-                                        .fixedSize()
-                                }
-                                .frame(maxWidth: .infinity)
-                            }
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.roomie.emergencyContainer)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            
-                        }
-                        
-                        if vm.contact2.phone != "" {
-                            
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("settings.personal_info.emergency_contacts")
-                                    .roomieFont(.captionStrong)
-                                    .foregroundStyle(Color.roomie.emergencyText)
-                                
-                                HStack(spacing: 6) {
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Text(vm.contact2.name)
-                                            .roomieFont(.bodyStrong)
-                                            .foregroundStyle(Color.roomie.ink)
-
-                                        Text(vm.contact2.relation)
-                                            .roomieFont(.caption)
-                                            .foregroundStyle(Color.roomie.mute)
-                                    }
-
-                                    Spacer()
-
-                                    FormattedText(text: vm.contact2.phone, format: .phone())
-                                        .roomieFont(.bodyStrong)
-                                        .foregroundStyle(Color.roomie.ink)
-                                        .fixedSize()
-                                }
-                                .frame(maxWidth: .infinity)
-                            }
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.roomie.emergencyContainer)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        ProfileSection(
+            title: L10n.string("settings.personal_info.contact_title"),
+            onEdit: { router?.navigate(to: SettingsRoute.PersonalInfoScreen()) }
+        ) {
+            ProfileCard {
+                VStack(spacing: 12) {
+                    phoneRow
+                    emergency
                 }
-                
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 10)
-                .shimmer(active: vm.isLoading)
             }
+        }
+    }
+
+    private var phoneRow: some View {
+        line {
+            Label("settings.personal_info.phone", systemImage: "phone")
+                .roomieFont(.body)
+                .foregroundStyle(Color.roomie.mute)
+        } value: {
+            if phone.isEmpty {
+                Text("profile.contact.no_phone")
+                    .roomieFont(.caption)
+                    .foregroundStyle(Color.roomie.mute)
+            } else {
+                FormattedText(text: phone, format: .phone())
+                    .roomieFont(.bodyStrong)
+                    .foregroundStyle(Color.roomie.ink)
+            }
+        }
+        .padding(12)
+        .background(Color.roomie.sand.opacity(0.6), in: RoomieShapes.medium)
+    }
+
+    private var emergency: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("settings.personal_info.emergency_contacts", systemImage: "cross.case")
+                .roomieFont(.section)
+                .foregroundStyle(emergencyTitle)
+
+            if emergencyContacts.isEmpty {
+                Text("profile.contact.no_emergency")
+                    .roomieFont(.caption)
+                    .foregroundStyle(Color.roomie.mute)
+            }
+
+            // Por posición: los contactos sin guardar comparten id vacío.
+            ForEach(Array(emergencyContacts.enumerated()), id: \.offset) { _, contact in
+                line {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(contact.name)
+                            .roomieFont(.bodyStrong)
+                            .foregroundStyle(Color.roomie.ink)
+
+                        Text(contact.relation)
+                            .roomieFont(.caption)
+                            .foregroundStyle(Color.roomie.mute)
+                    }
+                } value: {
+                    FormattedText(text: contact.phone, format: .phone())
+                        .roomieFont(.body)
+                        .foregroundStyle(Color.roomie.ink)
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.roomie.leavingRequestBackground, in: RoomieShapes.medium)
+        .overlay {
+            RoomieShapes.medium.stroke(Color.roomie.leavingRequestBorder, lineWidth: 1)
+        }
+    }
+
+    /// Etiqueta y valor en una fila, o apilados si no caben.
+    private func line<Leading: View, Value: View>(
+        @ViewBuilder label: () -> Leading,
+        @ViewBuilder value: () -> Value
+    ) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                label()
+                Spacer(minLength: 0)
+                value()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                label()
+                value()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
-public typealias ContactSection = ProfileContactSection
-
 #Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack(spacing: 16) {
-            ProfileContactSection()
-        }
-        .padding()
-    }
+    ProfileContactSection(
+        phone: "5512345678",
+        emergencyContacts: [EmergencyContact(name: "Luis Ruiz", relation: "Hermano", phone: "5587654321")]
+    )
+    .padding()
+    .bg()
 }

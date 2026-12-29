@@ -47,6 +47,7 @@ public struct ChatTabContent: View {
     public var hasLoaded: Bool
     public var loadFailed: Bool
     public var onRetry: (() -> Void)?
+    @State private var query = ""
 
     public init(
         chatRooms: [ChatSummary],
@@ -62,16 +63,27 @@ public struct ChatTabContent: View {
 
     public var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 10) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                let results = chatRooms.filter { $0.matches(query) }
                 if chatRooms.isEmpty {
                     placeholder
+                } else {
+                    InputWithIcon(placeHolder: "chats.search_placeholder", text: $query)
+                    if results.isEmpty {
+                        Text("chats.search_empty")
+                            .roomieFont(.body)
+                            .foregroundStyle(Color.roomie.mute)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 40)
+                    }
                 }
 
-                ForEach(chatRooms) { chat in
+                ForEach(results) { chat in
                     ChatConversationCard(
                         initials: chat.otherName.initials(),
                         name: chat.otherName,
-                        statusText: chat.isListingAvailable ? "chats.available" : "",
+                        statusText: chat.isListingAvailable ? L10n.string("chats.available") : "",
+                        location: chat.listingLocation,
                         lastMessage: chat.lastMessage.orEmpty,
                         time: chat.lastMessageAt?.localTimeOrDate ?? "",
                         unreadCount: chat.unreadCount
@@ -83,6 +95,7 @@ public struct ChatTabContent: View {
             .padding(.vertical, 10)
         }
         .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
     }
 
     @ViewBuilder

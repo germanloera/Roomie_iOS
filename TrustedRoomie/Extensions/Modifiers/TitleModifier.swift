@@ -43,7 +43,7 @@ struct TitleModifier: ViewModifier {
             .toolbar {
                 
                 ToolbarItem(placement: .principal) {
-                   
+                    TopBarCenter(title: config.title, subTitle: config.subtitle)
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {

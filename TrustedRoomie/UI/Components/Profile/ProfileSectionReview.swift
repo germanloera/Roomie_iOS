@@ -7,46 +7,73 @@
 
 import SwiftUI
 
-/// Sección que muestra la lista de reseñas recibidas por el usuario en su perfil.
-/// Equivalente en SwiftUI al composable `ProfileReviewsSection` de Jetpack Compose (`ui.components.profile`).
+/// Reseñas que ha recibido el usuario.
 public struct ProfileReviewsSection: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    public var reviews : [Review] = []
+    public var reviews: [Review]
 
-    /// A quien se reseñó.
-    public var userName: String
-    public var title: String
-
-
-    public init(
-        reviews :[Review],
-        userName: String,
-        title: String = L10n.string("profile.reviews.title")
-    ) {
+    public init(reviews: [Review]) {
         self.reviews = reviews
-        self.userName = userName
-        self.title = title
     }
 
     public var body: some View {
-        
-        if !self.reviews.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(title.uppercased())
-                    .roomieFont(.section)
-                    .foregroundStyle(Color.roomie.mute)
-                
-                ForEach(reviews) { item in
-                    ListingReviewCard(
-                        author: item.author?.displayName ?? "",
-                        target: userName,
-                        rating: Float(item.stars),
-                        comment: item.comment
-                    )
+        ProfileSection(title: L10n.Profile.reviewsTitle(reviews.count)) {
+            if reviews.isEmpty {
+                ProfileCard {
+                    Text("profile.reviews.empty")
+                        .roomieFont(.body)
+                        .foregroundStyle(Color.roomie.mute)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 10)
+
+            ForEach(reviews) { review in
+                ProfileCard { ProfileReviewItem(review: review) }
+            }
         }
     }
+}
+
+private struct ProfileReviewItem: View {
+    let review: Review
+
+    private var author: String { review.author?.displayName ?? "" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                InitialsAvatar(initials: author.initials())
+
+                Text(author)
+                    .roomieFont(.bodyStrong)
+                    .foregroundStyle(Color.roomie.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                HStack(spacing: 2) {
+                    ForEach(1...5, id: \.self) { star in
+                        Image(systemName: "star.fill")
+                            .foregroundStyle(star <= review.stars ? Color.roomie.star : Color.roomie.line)
+                    }
+                }
+                .font(.system(size: 13))
+                .accessibilityElement()
+                .accessibilityLabel(L10n.Profile.stars(review.stars))
+            }
+
+            if !review.comment.isEmpty {
+                Text(review.comment)
+                    .roomieFont(.body)
+                    .foregroundStyle(Color.roomie.ink)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+#Preview {
+    ProfileReviewsSection(reviews: [
+        Review(id: "1", stars: 4, comment: "Muy ordenada y puntual.", author: OccupantUser(name: "Andrea Mora"))
+    ])
+    .padding()
+    .bg()
 }

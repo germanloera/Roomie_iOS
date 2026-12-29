@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Sección base para tarjetas de listing con etiqueta de encabezado en mayúsculas, elemento derecho opcional y contenedor BaseCard.
+/// Sección base para tarjetas de listing sin tarjeta: divisor, título, elemento derecho opcional y contenido.
 /// Equivalente en SwiftUI al composable `BaseListingCardSection` de Jetpack Compose (`ui.base`).
 public struct BaseListingCardSection<Content: View>: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
@@ -52,12 +52,15 @@ public struct BaseListingCardSection<Content: View>: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
+            Rectangle().fill(Color.roomie.line).frame(height: 1)
+
             HStack {
                 if !label.isEmpty {
-                    label.text.textCase(.uppercase)
-                        .roomieFont(.section)
-                        .foregroundStyle(Color.roomie.mute)
+                    label.text
+                        .roomieFont(.heading)
+                        .foregroundStyle(Color.roomie.ink)
+                        .accessibilityAddTraits(.isHeader)
                 }
 
                 Spacer()
@@ -67,14 +70,12 @@ public struct BaseListingCardSection<Content: View>: View {
                 }
             }
 
-            BaseCard {
-                if let content {
-                    content
-                }
+            if let content {
+                content
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 10)
+        .padding(.top, 12)
     }
 }
 

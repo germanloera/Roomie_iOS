@@ -52,41 +52,11 @@ public struct PaymentsScreen: View {
                 onAdd: addAction(vm)
             )
         
-            HStack(spacing: 0) {
-                ForEach(PaymentsDestination.allCases) { destination in
-                    let isSelected = vm.section == destination
-
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            vm.section = destination
-                        }
-                    } label: {
-
-                        Text(destination.label)
-                            .roomieFont(.bodyStrong)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .foregroundStyle(isSelected ? Color.white : Color.roomie.pine)
-                            .frame(maxWidth: .infinity)
-                            .frame(minHeight: 44)
-                            .background(
-                                isSelected
-                                    ? RoundedRectangle(cornerRadius: 100, style: .continuous)
-                                        .fill(Color.roomie.pineFill)
-                                    : nil
-                            )
-                            .contentShape(Rectangle())
-
-                    }
-                    .buttonStyle(.plain)
-                }
+            UnderlineTabs(tabs: PaymentsDestination.allCases, selection: $vm.section, label: \.label) { section in
+                section == .services
+                    ? vm.house.payments.count
+                    : vm.house.incidents.count { $0.status == .abierto }
             }
-            .padding(4)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(Color.roomie.sand)
-            )
-            .zIndex(1)
 
             Group {
                 switch vm.section {

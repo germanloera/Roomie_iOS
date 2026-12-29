@@ -81,4 +81,14 @@ struct ChatMessagesTests {
         #expect(chat.listingLocation.isEmpty)
         #expect(!chat.isListingAvailable)
     }
+
+    @Test("La búsqueda ignora acentos y mira nombre, zona y mensaje")
+    func chatSearch() {
+        let chat = ChatSummary(
+            chatId: "c", listingZone: "Zona Norte", otherUserId: "o", otherName: "Andrés",
+            lastMessage: "Nos vemos mañana", unreadCount: 0
+        )
+        #expect(["andres", "norte", "MANANA", "  "].allSatisfy(chat.matches))
+        #expect(!chat.matches("condesa"))
+    }
 }

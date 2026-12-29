@@ -144,6 +144,7 @@ public struct NotifyLeaveBottomSheetContent: View {
 
                     Text("bottomsheet.notify_leave.desc_1")
                         .roomieFont(.bodyStrong)
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(Color.roomie.destructive)
                 }
 

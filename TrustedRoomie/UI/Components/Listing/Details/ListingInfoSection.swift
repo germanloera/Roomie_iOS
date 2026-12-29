@@ -17,6 +17,9 @@ public struct ListingInfoSection: View {
     /// nil oculta las estrellas.
     public var rating: Float?
     public var title: String
+    /// Vacío si el anuncio no tiene precio.
+    public var price: String
+    public var roomsInfo: String
     public var locationDetails: String
     public var onRatingChanged: ((Float) -> Void)?
 
@@ -24,6 +27,8 @@ public struct ListingInfoSection: View {
         status: String,
         rating: Float?,
         title: String,
+        price: String = "",
+        roomsInfo: String = "",
         locationDetails: String,
         vm : ListingViewModel,
         onRatingChanged: ((Float) -> Void)? = nil
@@ -31,6 +36,8 @@ public struct ListingInfoSection: View {
         self.status = status
         self.rating = rating
         self.title = title
+        self.price = price
+        self.roomsInfo = roomsInfo
         self.locationDetails = locationDetails
         self.vm = vm
         self.onRatingChanged = onRatingChanged
@@ -52,8 +59,23 @@ public struct ListingInfoSection: View {
             .frame(maxWidth: .infinity)
             .padding(.top, 8)
 
+            if !price.isEmpty {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(price)
+                        .roomieFont(.display)
+                        .foregroundStyle(Color.roomie.ink)
+                    Text("listing.price.per_month_suffix")
+                        .roomieFont(.body)
+                        .foregroundStyle(Color.roomie.mute)
+                    Spacer()
+                    Text(roomsInfo)
+                        .roomieFont(.caption)
+                        .foregroundStyle(Color.roomie.mute)
+                }
+            }
+
             Text(title)
-                .roomieFont(.title)
+                .roomieFont(.heading)
                 .foregroundStyle(Color.roomie.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
 

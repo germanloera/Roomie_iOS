@@ -41,14 +41,10 @@ public struct ListingDetailScreen: View {
                     ListingInfoSection(status: listing.status?.label.uppercased() ?? "-",
                                        rating: vm.averageStars.map { Float($0) },
                                        title :self.listing.name.orEmpty,
+                                       price: listing.price.map { $0.currencyText(listing.currency) } ?? "",
+                                       roomsInfo: listing.roomsCount.map(L10n.Listing.bedroomsCount) ?? "",
                                        locationDetails : locationDetails,
                                        vm: vm)
-                    if let price = listing.price {
-                        ListingGreenCard(
-                            price: price.currencyText(listing.currency),
-                            roomsInfo: listing.roomsCount.map(L10n.Listing.bedroomsCount) ?? ""
-                        )
-                    }
                     ListingLocationSection(vm: vm, listing: listing)
                     if !vm.services.isEmpty {
                         ListingMonthlyPaymentCard(items: vm.services.enumerated().map { index, service in

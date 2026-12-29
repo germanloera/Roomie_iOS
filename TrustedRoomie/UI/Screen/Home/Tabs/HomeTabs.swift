@@ -146,7 +146,8 @@ public struct HomeTabs: View {
                                 id: item.id,
                                 onShowIncidents: { showPayments(.incidents) },
                                 onShowPayments: { showPayments(.services) },
-                                onShowTasks: { selection = HomeTabsTenantLeaseholder.planner.id }
+                                onShowPlanner: { selection = HomeTabsTenantLeaseholder.planner.id },
+                                onShowRoomies: { selection = HomeTabsTenantLeaseholder.roomies.id }
                             ).screenFrame().bg()
                         case HomeTabsTenantLeaseholder.payments.id:
                             PaymentsScreen(id: item.id).screenFrame().bg()

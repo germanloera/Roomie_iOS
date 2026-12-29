@@ -3,159 +3,104 @@ import SwiftUI
 public struct HomeTabHeader: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @Environment(NotificationsViewModel.self) private var notificationsVM: NotificationsViewModel?
+    @Environment(RoomiesViewModel.self) private var roomiesVM: RoomiesViewModel?
 
     var id: Int = -1
-    /// Título y subtítulo dinámicos; por ahora solo los usa Roomies.
-    var title: String?
-    var subtitle: String?
 
-    /// Solo los usa Home.
+    /// Solo lo usa Home.
     var userName: String = ""
-    var listingTitle: String = ""
 
-    /// Solo lo usa Pagos. Sin acción no se muestra el "+".
-    var onAdd: (() -> Void)?
+    /// Solo lo usan Pagos y Agenda. Sin acción no se muestra el "+".
     var addLabel: LocalizedStringKey = ""
-
-    init(
-        id: Int = -1,
-        title: String? = nil,
-        subtitle: String? = nil,
-        userName: String = "",
-        listingTitle: String = "",
-        addLabel: LocalizedStringKey = "",
-        onAdd: (() -> Void)? = nil
-    ) {
-        self.id = id
-        self.title = title
-        self.subtitle = subtitle
-        self.userName = userName
-        self.listingTitle = listingTitle
-        self.addLabel = addLabel
-        self.onAdd = onAdd
-    }
+    var onAdd: (() -> Void)?
 
     private var unreadCount: Int { notificationsVM?.unreadCount ?? 0 }
 
     public var body: some View {
-
         HStack(alignment: .center, spacing: 12) {
-
             switch id {
             case HomeTabsTenantLeaseholder.home.id:
+                heading(userName.isEmpty ? "" : L10n.Home.greeting(userName))
 
-                VStack(alignment: .leading, spacing: 0) {
-
-                    if !listingTitle.isEmpty {
-                        Text(verbatim: L10n.Home.titular(listingTitle))
-                            .roomieFont(.caption)
-                            .lineLimit(1)
-                            .foregroundStyle(Color.roomie.mute)
-                    }
-
-                    Text(verbatim: userName.isEmpty ? "" : L10n.Home.greeting(userName))
-                        .roomieFont(.title)
-                        .lineLimit(1)
-                        .foregroundStyle(Color.roomie.ink)
+                iconButton("message", label: "chats.title") {
+                    router?.navigate(to: HomeRoute.Chats)
                 }
 
-                Spacer()
-
-                HStack {
-                    Button {
-                        router?.navigate(to: HomeRoute.Chats)
-
-                    } label: {
-                        Image(systemName: "message")
-                            .frame(width: 40.0, height: 40.0)
-                            .font(.system(size: 14, weight: .semibold))
-                            .glassEffect()
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        router?.navigate(to: HomeRoute.NotificationRoute)
-
-                    } label: {
-                        Image(systemName: "bell")
-                            .font(.system(size: 14, weight: .semibold))
-                            .frame(width: 40.0, height: 40.0)
-                            .glassEffect()
-                            .overlay(alignment: .topTrailing) {
-                                UnreadBadge(count: unreadCount)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(L10n.Notifications.openInbox(unread: unreadCount))
-
+                iconButton("bell", label: "navigation.tab.notifications") {
+                    router?.navigate(to: HomeRoute.NotificationRoute)
                 }
+                .overlay(alignment: .topTrailing) {
+                    UnreadBadge(count: unreadCount)
+                }
+                .accessibilityLabel(L10n.Notifications.openInbox(unread: unreadCount))
 
             case HomeTabsTenantLeaseholder.payments.id:
+                heading(L10n.string("navigation.tab.payments"))
+                addButton
 
-                Text("navigation.tab.payments")
-                    .roomieFont(.title)
-                    .foregroundStyle(Color.roomie.ink)
-
-                Spacer()
-
-                if let onAdd {
-                    Button(action: onAdd) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 14, weight: .semibold))
-                            .frame(width: 40.0, height: 40.0)
-                            .glassEffect()
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(addLabel))
-                }
             case HomeTabsTenantLeaseholder.planner.id:
-                Text("navigation.tab.planner")
-                    .roomieFont(.title)
-                    .foregroundStyle(Color.roomie.ink)
+                heading(L10n.string("navigation.tab.planner"))
+                addButton
 
             case HomeTabsTenantLeaseholder.roomies.id:
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title ?? L10n.string("navigation.tab.roomies"))
-                        .roomieFont(.title)
-                        .lineLimit(1)
-                        .foregroundStyle(Color.roomie.ink)
-
-                    if let subtitle {
-                        Text(subtitle)
-                            .roomieFont(.caption)
-                            .lineLimit(1)
-                            .foregroundStyle(Color.roomie.mute)
-                    }
-                }
+                heading(L10n.string("navigation.tab.roomies"))
 
             case HomeTabsTenantLeaseholder.profile.id, HomeTabsRegistered.profile.id:
-
                 Text("navigation.tab.profile")
                     .roomieFont(.title)
                     .foregroundStyle(Color.roomie.ink)
 
                 Spacer()
 
-                Button {
+                iconButton("slider.horizontal.3", label: "settings.preferences.screen_title") {
                     router?.navigate(to: SettingsRoute.Settings())
-                } label: {
-
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 14, weight: .semibold))
-                        .frame(width: 40.0, height: 40.0)
-                        .glassEffect()
                 }
-                .buttonStyle(.plain)
 
             default: EmptyView()
-
             }
-
         }
-
         .padding(.trailing, 2)
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+    }
 
+    /// Rol y zona de la casa sobre el título.
+    private func heading(_ title: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let roomiesVM, let property = roomiesVM.property {
+                Text(verbatim: [
+                    L10n.string(roomiesVM.isTitular ? "roomies.chip.titular" : "roomies.chip.tenant"),
+                    property.location
+                ].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .roomieFont(.section)
+                    .lineLimit(1)
+                    .foregroundStyle(Color.roomie.mute)
+            }
+
+            Text(verbatim: title)
+                .roomieFont(.title)
+                .lineLimit(1)
+                .foregroundStyle(Color.roomie.ink)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var addButton: some View {
+        if let onAdd {
+            iconButton("plus", label: addLabel, action: onAdd)
+        }
+    }
+
+    private func iconButton(_ icon: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .frame(width: 40, height: 40)
+                .glassEffect()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
     }
 }

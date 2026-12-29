@@ -19,20 +19,9 @@ public struct HomeUiState {
     public var invitations: [Invitation] = []
     public var shares: [SharedPaymentShare] = []
 
-    /// Suma de lo que otros pagaron y el titular validó en el mes en curso. La parte del titular no es un cobro.
-    var collectedThisMonth: Double {
-        guard let userId = user?.id?.lowercased() else { return 0 }
-        let collected = shares.filter { share in
-            guard share.status == .validado, share.userId.lowercased() != userId,
-                  let date = share.titularConfirmedAt?.serverDate else { return false }
-            return Calendar.current.isDate(date, equalTo: .now, toGranularity: .month)
-        }
-        // Se redondea a centavos: una suma de `Double` puede dar 99.99999.
-        return (collected.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
+    var summary: PaymentSummary {
+        PaymentSummary(payments: upcomingPayments, shares: shares, userId: user?.id, isTitular: user?.role == .leaseholder)
     }
-
-    /// Partes que el inquilino ya avisó y el titular aún no valida.
-    var pendingConfirmations: Int { shares.count { $0.status == .faltaTitular } }
 
     /// Gastos con alguna parte sin validar, primero el que vence antes.
     var pendingPayments: [SharedPayment] {
@@ -52,6 +41,7 @@ public final class HomeViewModel {
     public private(set) var isLoading = false
     /// `true` cuando terminó la primera carga del usuario actual, haya tenido éxito o no.
     public private(set) var hasLoaded = false
+    public var errorMessage: String?
     public var bottomBarIndex: Int = 0
 
     private let supabaseRepository: any SupabaseRepositoryProtocol
@@ -210,6 +200,17 @@ extension HomeViewModel {
     public func refresh() async {
         guard let currentUserId else { return }
         await loadCurrentListing(userId: currentUserId)
+    }
+
+    public func setDone(_ task: HouseTask, _ done: Bool) async {
+        do {
+            try await supabaseRepository.setTaskDone(id: task.id, done: done)
+        } catch {
+            e("HomeViewModel -> setDone", error: error)
+            errorMessage = L10n.string("payments.error.generic")
+            return
+        }
+        await refresh()
     }
 
     private func beginLoading() -> Int {

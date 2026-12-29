@@ -111,8 +111,12 @@ public enum L10n {
             String(localized: "home.header.greeting \(name)")
         }
 
-        public static func titular(_ listingTitle: String) -> String {
-            String(localized: "home.header.titular \(listingTitle)")
+        public static func inReview(_ amount: String) -> String {
+            String(localized: "home.summary.in_review \(amount)")
+        }
+
+        public static func validatedShares(_ count: Int, of total: Int) -> String {
+            String(localized: "home.summary.validated \(count) \(total)")
         }
 
         public static func moveIn(_ date: String) -> String {
@@ -130,6 +134,14 @@ public enum L10n {
 
     // MARK: - Pagos
     public enum Payments {
+        public static func ofTotal(_ total: String) -> String {
+            String(localized: "payments.of_total \(total)")
+        }
+
+        public static func showSplit(_ settled: Int, of total: Int) -> String {
+            String(localized: "payments.split.show \(settled) \(total)")
+        }
+
         public static func notifyTitle(_ payment: String) -> String {
             String(localized: "bottomsheet.notify_payment.title \(payment)")
         }
@@ -154,10 +166,33 @@ public enum L10n {
         }
     }
 
+    // MARK: - Perfil
+    public enum Profile {
+        public static func reviewsTitle(_ count: Int) -> String {
+            String(localized: "profile.reviews.title_count \(count)")
+        }
+
+        public static func tenantIn(_ zone: String) -> String {
+            String(localized: "profile.role.tenant_in \(zone)")
+        }
+
+        public static func stars(_ count: Int) -> String {
+            String(localized: "profile.stats.stars \(count)")
+        }
+    }
+
     // MARK: - Roomies
     public enum Roomies {
         public static func membersCount(_ count: Int) -> String {
             String(localized: "roomies.header.members_count \(count)")
+        }
+
+        public static func invitedBy(_ name: String) -> String {
+            String(localized: "invitation.hero \(name)")
+        }
+
+        public static func pastCount(_ count: Int) -> String {
+            String(localized: "roomies.header.past_count \(count)")
         }
 
         public static func since(_ date: String) -> String {

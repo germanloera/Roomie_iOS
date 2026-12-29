@@ -24,11 +24,7 @@ public struct ListingPlaceReviews: View {
 
     public var body: some View {
         if owner != nil || !reviews.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(L10n.Listing.ownerAndReviews(reviews.count).uppercased())
-                    .roomieFont(.section)
-                    .foregroundStyle(Color.roomie.mute)
-
+            FlatSection(title: L10n.Listing.ownerAndReviews(reviews.count)) {
                 if let owner {
                     ListingTenantReview(name: owner.displayName, isVerified: owner.verified)
                 }
@@ -42,8 +38,6 @@ public struct ListingPlaceReviews: View {
                     )
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 10)
         }
     }
 
@@ -70,31 +64,30 @@ public struct ListingTenantReview: View {
     }
 
     public var body: some View {
-        BaseCard {
-            HStack(alignment: .center, spacing: 12) {
-                InitialsAvatar(initials: name.initials(), size: 40)
+        HStack(alignment: .center, spacing: 12) {
+            InitialsAvatar(initials: name.initials(), size: 40)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name)
-                        .roomieFont(.bodyStrong)
-                        .foregroundStyle(Color.roomie.ink)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                    .roomieFont(.bodyStrong)
+                    .foregroundStyle(Color.roomie.ink)
 
-                    if isVerified {
-                        HStack(spacing: 4) {
-                            Image("shield_check")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 13, height: 13)
+                if isVerified {
+                    HStack(spacing: 4) {
+                        Image("shield_check")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 13, height: 13)
 
-                            Text("listing.detail.verified_owner")
-                                .roomieFont(.caption)
-                                .foregroundStyle(Color.roomie.mute)
-                        }
+                        Text("listing.detail.verified_owner")
+                            .roomieFont(.caption)
+                            .foregroundStyle(Color.roomie.mute)
                     }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 8)
     }
 }
 
@@ -129,29 +122,28 @@ public struct ListingReviewCard: View {
     }
 
     public var body: some View {
-        BaseCard {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .center) {
-                    BasicText(highlightedText)
-                        .roomieFont(.captionStrong)
-                        .foregroundStyle(Color.roomie.mute)
-                        .multilineTextAlignment(.leading)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center) {
+                BasicText(highlightedText)
+                    .roomieFont(.captionStrong)
+                    .foregroundStyle(Color.roomie.mute)
+                    .multilineTextAlignment(.leading)
 
-                    Spacer()
+                Spacer()
 
-                    StarRatingBar(rating: rating) { newRating in
-                        onRatingChanged?(newRating)
-                    }
+                StarRatingBar(rating: rating) { newRating in
+                    onRatingChanged?(newRating)
                 }
-                .frame(maxWidth: .infinity)
-
-                Text(comment)
-                    .roomieFont(.body)
-                    .foregroundStyle(Color.roomie.ink.opacity(0.8))
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity)
+
+            Text(comment)
+                .roomieFont(.body)
+                .foregroundStyle(Color.roomie.ink.opacity(0.8))
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .flatRow()
     }
 }
 

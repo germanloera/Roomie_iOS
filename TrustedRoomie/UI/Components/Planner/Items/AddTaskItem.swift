@@ -31,52 +31,50 @@ public struct AddTaskItem: View {
     }
 
     public var body: some View {
-        BaseCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                Input(placeHolder: "planner.tasks.new", text: $title)
+        VStack(alignment: .leading, spacing: 12) {
+            Input(placeHolder: "planner.tasks.new", text: $title)
 
-                HStack {
-                    Text("planner.tasks.assign_to")
-                        .roomieFont(.captionStrong)
-                        .foregroundStyle(Color.roomie.mute)
-                        .accessibilityHidden(true)
-                    // Menu y no Picker suelto: el Picker no crece en alto con texto grande.
-                    Menu {
-                        Picker("planner.tasks.assign_to", selection: $assigneeId) {
-                            Text("common.select_option").tag(String?.none)
-                            ForEach(occupants) { occupant in
-                                Text(verbatim: occupant.displayName).tag(String?.some(occupant.userId))
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            assigneeLabel.roomieFont(.body)
-                            Image(systemName: "chevron.up.chevron.down").font(.footnote)
-                        }
-                        .foregroundStyle(Color.roomie.pine)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
-                        .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel(Text("planner.tasks.assign_to"))
-                    .accessibilityValue(assigneeLabel)
-                }
-
-                GreenCTAButton(text: "planner.tasks.add", systemIcon: "plus", color: Color.roomie.pineFill) {
-                    guard let assigneeId else { return }
-                    Task {
-                        if await onAdd(title, assigneeId) {
-                            title = ""
-                            self.assigneeId = nil
+            HStack {
+                Text("planner.tasks.assign_to")
+                    .roomieFont(.captionStrong)
+                    .foregroundStyle(Color.roomie.mute)
+                    .accessibilityHidden(true)
+                // Menu y no Picker suelto: el Picker no crece en alto con texto grande.
+                Menu {
+                    Picker("planner.tasks.assign_to", selection: $assigneeId) {
+                        Text("common.select_option").tag(String?.none)
+                        ForEach(occupants) { occupant in
+                            Text(verbatim: occupant.displayName).tag(String?.some(occupant.userId))
                         }
                     }
+                } label: {
+                    HStack(spacing: 4) {
+                        assigneeLabel.roomieFont(.body)
+                        Image(systemName: "chevron.up.chevron.down").font(.footnote)
+                    }
+                    .foregroundStyle(Color.roomie.pine)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
+                    .contentShape(Rectangle())
                 }
-                .formSubmitState(
-                    isEnabled: AgendaViewModel.validTitle(title) != nil && assigneeId != nil && !isSaving,
-                    isSubmitting: isSaving
-                )
+                .accessibilityLabel(Text("planner.tasks.assign_to"))
+                .accessibilityValue(assigneeLabel)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+
+            GreenCTAButton(text: "planner.tasks.add", systemIcon: "plus", color: Color.roomie.pineFill) {
+                guard let assigneeId else { return }
+                Task {
+                    if await onAdd(title, assigneeId) {
+                        title = ""
+                        self.assigneeId = nil
+                    }
+                }
+            }
+            .formSubmitState(
+                isEnabled: AgendaViewModel.validTitle(title) != nil && assigneeId != nil && !isSaving,
+                isSubmitting: isSaving
+            )
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

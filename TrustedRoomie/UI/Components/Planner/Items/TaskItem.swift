@@ -38,46 +38,45 @@ public struct TaskItem: View {
     }
 
     public var body: some View {
-        BaseCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .center, spacing: 12) {
-                    RoundCheckBox(
-                        checked: Binding(get: { isChecked }, set: { onChange?($0) }),
-                        enabled: !readOnly,
-                        // El borde normal no se distingue sobre la tarjeta.
-                        uncheckedBorderColor: Color.roomie.mute
-                    )
-                    .accessibilityLabel(title)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                RoundCheckBox(
+                    checked: Binding(get: { isChecked }, set: { onChange?($0) }),
+                    enabled: !readOnly,
+                    // El borde normal no se distingue sobre la tarjeta.
+                    uncheckedBorderColor: Color.roomie.mute
+                )
+                .accessibilityLabel(title)
 
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(title)
-                            .roomieFont(.bodyStrong)
-                            .foregroundStyle(Color.roomie.ink)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title)
+                        .roomieFont(.bodyStrong)
+                        .foregroundStyle(Color.roomie.ink)
 
-                        Text(time)
-                            .roomieFont(.caption)
-                            .foregroundStyle(Color.roomie.mute)
+                    Text(time)
+                        .roomieFont(.caption)
+                        .foregroundStyle(Color.roomie.mute)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                if let onTap {
+                    Button {
+                        onTap()
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.system(size: 15, weight: .regular))
+                            .foregroundStyle(Color.roomie.pine)
+                            .frame(width: 17, height: 17)
+                            .padding(1)
+                            .contentShape(Rectangle())
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    if !readOnly {
-                        Button {
-                            onTap?()
-                        } label: {
-                            Image(systemName: "trash")
-                                .font(.system(size: 15, weight: .regular))
-                                .foregroundStyle(Color.roomie.pine)
-                                .frame(width: 17, height: 17)
-                                .padding(1)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text("planner.tasks.delete"))
-                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("planner.tasks.delete"))
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .flatRow()
     }
 }
 

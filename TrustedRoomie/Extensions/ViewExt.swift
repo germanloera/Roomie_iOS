@@ -20,6 +20,8 @@ extension View {
     public func screenFrame() -> some View {
         self.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding(.horizontal, 20)
+            // El efecto duro pinta un bloque blanco del ancho del contenido, más estrecho que la pantalla.
+            .scrollEdgeEffectStyle(.soft, for: .top)
     }
 
     public func title(config: ScreenConfig) -> some View {

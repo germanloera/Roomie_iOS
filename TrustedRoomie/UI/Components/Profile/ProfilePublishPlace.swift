@@ -24,7 +24,7 @@ public struct ProfilePublishPlaceItem: View {
         headerTitle: String = L10n.string("profile.publish_place.header"),
         optionTitle: String = L10n.string("profile.publish_place.title"),
         optionSubtitle: String = L10n.string("profile.publish_place.subtitle"),
-        iconName: String = "slider.horizontal.3",
+        iconName: String = "house",
         showsMyListings: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
@@ -37,39 +37,56 @@ public struct ProfilePublishPlaceItem: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(headerTitle.uppercased())
-                .roomieFont(.section)
-                .foregroundStyle(Color.roomie.mute)
-
-            SettingOptionItem(
-                title: optionTitle,
-                subtitle: optionSubtitle,
-                systemIcon: iconName,
-                iconBackground: Color.roomie.pineContainer,
-                iconTint: Color.roomie.pine,
-                rightIcon: nil
-            ) {
+        ProfileSection(title: headerTitle) {
+            Button {
                 if let onTap {
                     onTap()
                 } else {
                     router?.navigate(to: HomeRoute.ProfilePublishPlace())
                 }
+            } label: {
+                row(optionTitle, optionSubtitle, icon: iconName, tileColor: Color.roomie.pineFill, iconColor: .white, subtitleColor: Color.roomie.onPineContainer)
+                    .padding(16)
+                    .background(Color.roomie.pineContainer, in: RoomieShapes.large)
             }
+            .buttonStyle(DefaultButtonStyle())
 
             if showsMyListings {
-                SettingOptionItem(
-                    title: "profile.my_listings.title",
-                    subtitle: "profile.my_listings.subtitle",
-                    systemIcon: "house",
-                    rightIcon: nil
-                ) {
+                Button {
                     router?.navigate(to: HomeRoute.ManageListings)
+                } label: {
+                    ProfileCard {
+                        row(L10n.string("profile.my_listings.title"), L10n.string("profile.my_listings.subtitle"), icon: "list.bullet")
+                    }
                 }
+                .buttonStyle(DefaultButtonStyle())
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 10)
+    }
+
+    private func row(
+        _ title: String,
+        _ subtitle: String,
+        icon: String,
+        tileColor: Color = Color.roomie.pineContainer,
+        iconColor: Color = Color.roomie.pine,
+        subtitleColor: Color = Color.roomie.mute
+    ) -> some View {
+        HStack(spacing: 12) {
+            ProfileRow(
+                icon: Image(systemName: icon),
+                title: title,
+                subtitle: subtitle,
+                tileColor: tileColor,
+                iconColor: iconColor,
+                subtitleColor: subtitleColor
+            )
+
+            Image("outline_chevron_right_24")
+                .renderingMode(.template)
+                .foregroundStyle(Color.roomie.pine)
+                .accessibilityHidden(true)
+        }
     }
 }
 

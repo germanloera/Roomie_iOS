@@ -38,6 +38,7 @@ public struct PlannerScreen: View {
     @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
     @State private var vm = AgendaViewModel()
     @State private var selectedDestination: PlannerDestination = .tasks
+    @State private var isAdding = false
 
   /*  public init(initialDestination: PlannerDestination = .tasks) {
         self._selectedDestination = State(initialValue: initialDestination)
@@ -45,44 +46,19 @@ public struct PlannerScreen: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HomeTabHeader(id: id)
-            HStack(spacing: 0) {
-                ForEach(PlannerDestination.allCases) { destination in
-                    let isSelected = selectedDestination == destination
-
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            selectedDestination = destination
-                        }
-                    } label: {
-                        Text(destination.label)
-                            .roomieFont(.bodyStrong)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .foregroundStyle(isSelected ? Color.white : Color.roomie.pine)
-                            .frame(maxWidth: .infinity)
-                            .frame(minHeight: 44)
-                            .background(
-                                isSelected
-                                    ? RoundedRectangle(cornerRadius: 100, style: .continuous)
-                                        .fill(Color.roomie.pineFill)
-                                    : nil
-                            )
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(4)
-            .background(
-                RoundedRectangle(cornerRadius: 100, style: .continuous)
-                    .fill(Color.roomie.sand)
+            HomeTabHeader(
+                id: id,
+                addLabel: selectedDestination == .tasks ? "planner.tasks.add" : "planner.events.add",
+                onAdd: vm.house.propertyId == nil ? nil : { isAdding = true }
             )
-            .padding(.vertical, 10)
+
+            UnderlineTabs(tabs: PlannerDestination.allCases, selection: $selectedDestination, label: \.label) { section in
+                section == .tasks ? vm.house.tasks.count : vm.house.events.count
+            }
 
             // Contenedor de contenido según destino seleccionado
             ScrollView(.vertical) {
-                LazyVStack(alignment: .leading, spacing: 10) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     if vm.loadFailed {
                         Text("common.load_error")
                             .roomieFont(.body)
@@ -108,7 +84,7 @@ public struct PlannerScreen: View {
                 .padding(.top, 10)
                 .padding(.bottom, 20)
             }
-            // Cada pestaña empieza arriba, donde está su formulario.
+            // Cada pestaña empieza arriba.
             .id(selectedDestination)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .refreshable {
@@ -116,8 +92,33 @@ public struct PlannerScreen: View {
                 await Task { await load() }.value
             }
         }
-        .errorAlert($vm.errorMessage)
+        // Con la hoja abierta, el aviso lo muestra ella.
+        .errorAlert(isAdding ? .constant(nil) : $vm.errorMessage)
+        .roomieSheet(isPresented: $isAdding, detents: [.medium, .large]) {
+            ScrollView { addForm.padding(24) }
+                .errorAlert($vm.errorMessage)
+        }
         .onAppear { Task { await load() } }
+    }
+
+    @ViewBuilder
+    private var addForm: some View {
+        switch selectedDestination {
+        case .tasks:
+            AddTaskItem(occupants: vm.house.occupants, isSaving: vm.isSaving) { title, assigneeId in
+                await closing { await vm.addTask(title: title, assigneeId: assigneeId) }
+            }
+        case .events:
+            AddEventItem(isSaving: vm.isSaving) { title, date in
+                await closing { await vm.addEvent(title: title, date: date) }
+            }
+        }
+    }
+
+    private func closing(_ add: () async -> Bool) async -> Bool {
+        guard await add() else { return false }
+        isAdding = false
+        return true
     }
 
     private func load() async {

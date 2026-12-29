@@ -57,6 +57,18 @@ nonisolated private extension Decimal {
     }
 }
 
+public enum PaymentFilter: CaseIterable, Sendable {
+    case all, pending, settled
+
+    var label: LocalizedStringKey {
+        switch self {
+        case .all: "payments.filter.all"
+        case .pending: "payments.filter.pending"
+        case .settled: "payments.filter.settled"
+        }
+    }
+}
+
 /// Comprobante que revisa el titular.
 public enum ReceiptState: Hashable, Sendable {
     case none, loading, failed
@@ -251,6 +263,30 @@ extension PaymentsViewModel {
 
     public func shares(of payment: SharedPayment) -> [SharedPaymentShare] {
         house.shares.filter { $0.sharedPaymentId == payment.id }
+    }
+
+    public func ownShare(of payment: SharedPayment) -> SharedPaymentShare? {
+        shares(of: payment).first { $0.userId.lowercased() == userId }
+    }
+
+    /// Avisos que esperan la confirmación del titular.
+    public var sharesToReview: [SharedPaymentShare] {
+        house.shares.filter { action(for: $0) == .review }
+    }
+
+    /// Para el inquilino un gasto está al día cuando lo está su parte; para el titular, cuando lo están todas.
+    public func payments(_ filter: PaymentFilter) -> [SharedPayment] {
+        guard filter != .all else { return house.payments }
+        return house.payments.filter { payment in
+            let own = isTitular ? nil : ownShare(of: payment)
+            let parts = own.map { [$0] } ?? shares(of: payment)
+            let isSettled = !parts.isEmpty && parts.allSatisfy { $0.status == .validado }
+            return isSettled == (filter == .settled)
+        }
+    }
+
+    var summary: PaymentSummary {
+        PaymentSummary(payments: house.payments, shares: house.shares, userId: userId, isTitular: isTitular)
     }
 
     public func payment(of share: SharedPaymentShare) -> SharedPayment? {

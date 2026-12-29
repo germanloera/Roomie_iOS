@@ -29,23 +29,28 @@ public struct RateRoomie: View {
         let name = vm.reviewTarget?.name ?? ""
 
         return VStack {
-            VStack(alignment: .leading, spacing: 10) {
-                RateItem(
-                    initial: name.initials(),
-                    name: name,
-                    rating: Float(vm.reviewStars),
-                    placeholder: "roomies.rate.comment_placeholder",
-                    onRatingChanged: { vm.reviewStars = Int($0) },
-                    onCommentChanged: { vm.reviewComment = $0 }
-                )
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    RateItem(
+                        initial: name.initials(),
+                        name: name,
+                        role: roleText(vm.reviewTarget?.type),
+                        rating: Float(vm.reviewStars),
+                        placeholder: "roomies.rate.comment_placeholder",
+                        onRatingChanged: { vm.reviewStars = Int($0) },
+                        onCommentChanged: { vm.reviewComment = $0 }
+                    )
 
-                Text(
-                    "roomies.rate.disclaimer"
-                )
-                .roomieFont(.caption)
-                .foregroundStyle(Color.roomie.mute)
+                    Text(
+                        "roomies.rate.disclaimer"
+                    )
+                    .roomieFont(.caption)
+                    .foregroundStyle(Color.roomie.mute)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
 
             BottomCTAButton(
                 text: "roomies.rate.submit",
@@ -58,6 +63,15 @@ public struct RateRoomie: View {
         .errorAlert($vm.formErrorMessage)
         .onAppear { isVisible = true }
         .onDisappear { isVisible = false }
+    }
+
+    /// El lugar no tiene rol.
+    private func roleText(_ type: ReviewTargetTypeEnum?) -> String {
+        switch type {
+        case .titular: L10n.string("roomies.chip.titular")
+        case .inquilino: L10n.string("roomies.chip.tenant")
+        case .lugar, nil: ""
+        }
     }
 
     private func send(_ vm: RoomiesViewModel) {

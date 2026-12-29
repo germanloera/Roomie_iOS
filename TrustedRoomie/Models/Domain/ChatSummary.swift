@@ -30,6 +30,13 @@ nonisolated public struct ChatSummary: Decodable, Identifiable, Hashable, Sendab
             .joined(separator: ", ")
     }
 
+    /// Busca por persona, zona, anuncio o último mensaje, sin distinguir acentos ni mayúsculas.
+    public func matches(_ query: String) -> Bool {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return query.isEmpty || [otherName, listingLocation, listingTitle, lastMessage]
+            .contains { $0?.localizedStandardContains(query) == true }
+    }
+
     public var isListingAvailable: Bool {
         listingStatus == ListingStatusEnum.disponible.rawValue
     }

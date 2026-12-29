@@ -54,34 +54,32 @@ public struct RoomieListItem: View {
     }
 
     private var card: some View {
-        BaseCard {
-            HStack(alignment: .center, spacing: 8) {
-                // Avatar circular con inicial
-                InitialsAvatar(initials: initial)
+        HStack(alignment: .center, spacing: 8) {
+            // Avatar circular con inicial
+            InitialsAvatar(initials: initial)
 
-                // Nombre y fecha de inicio
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(name)
-                        .roomieFont(.bodyStrong)
-                        .foregroundStyle(Color.roomie.ink)
+            // Nombre y fecha de inicio
+            VStack(alignment: .leading, spacing: 0) {
+                Text(name)
+                    .roomieFont(.bodyStrong)
+                    .foregroundStyle(Color.roomie.ink)
 
-                    Text(sinceDate)
-                        .roomieFont(.caption)
-                        .foregroundStyle(Color.roomie.mute)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                // Chip de acción, o solo informativo si no tiene acción
-                if let onChipTap {
-                    Button(action: onChipTap) { chip }
-                        .buttonStyle(.plain)
-                } else {
-                    chip
-                }
+                Text(sinceDate)
+                    .roomieFont(.caption)
+                    .foregroundStyle(Color.roomie.mute)
             }
-            .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            // Chip de acción, o solo informativo si no tiene acción
+            if let onChipTap {
+                Button(action: onChipTap) { chip }
+                    .buttonStyle(.plain)
+            } else {
+                chip
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .flatRow()
     }
 }
 

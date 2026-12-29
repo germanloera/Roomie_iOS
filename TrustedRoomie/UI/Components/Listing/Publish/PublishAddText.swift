@@ -73,34 +73,36 @@ public struct PublishAddText: View {
     }
 
     public var body: some View {
-        BaseCard(padding: 4) {
-            HStack(spacing: 5) {
-                Input(
-                    placeHolder: placeHolder,
-                    text: currentBinding
-                )
-                .frame(maxWidth: .infinity)
-
-                Button {
-                    onTap?()
-                } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: 15, weight: .regular))
-                        .foregroundStyle(Color.roomie.pine)
-                        .frame(width: 17, height: 17)
-                        .padding(1)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("common.delete"))
-            }
+        HStack(spacing: 0) {
+            Input(
+                placeHolder: placeHolder,
+                text: currentBinding
+            )
             .frame(maxWidth: .infinity)
+
+            PublishRemoveButton(action: onTap)
         }
     }
 }
 
-/// Campo doble (concepto y monto con prefijo "$") con botón para eliminar en `BaseCard`.
-/// Equivalente en SwiftUI al composable `PublishAddMultipleText` de Jetpack Compose (`ui.components.listing.publish`).
+private struct PublishRemoveButton: View {
+    var action: (() -> Void)?
+
+    var body: some View {
+        Button {
+            action?()
+        } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Color.roomie.mute)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("common.delete"))
+    }
+}
+
 public struct PublishAddMultipleText: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @State public var service: ListingSharedService
@@ -127,52 +129,30 @@ public struct PublishAddMultipleText: View {
     }
 
     public var body: some View {
-        BaseCard(padding: 8) {
-            HStack(alignment: .center, spacing: 5) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Input(
-                        placeHolder: "listing.publish.concept_placeholder",
-                        text: $internalText,
-                        onTextChanged: { newValue in
-                            service.name = newValue
-                            onTextChanged?(service)
-                        }
-                    )
-
-                    HStack(spacing: 5) {
-                        Text(verbatim: "$")
-                            .roomieFont(.heading)
-                            .foregroundStyle(Color.roomie.mute)
-
-                        Input(
-                            placeHolder: "0.00",
-                            text: $internalAmount,
-                            format: .currency(),
-                            
-                            onTextChanged: { newValue in
-                                service.amount = Double(newValue) ?? 0.0
-                                onTextChanged?(service)
-                            }
-                        )
-                        .frame(maxWidth: .infinity)
-                    }
+        HStack(spacing: 8) {
+            Input(
+                placeHolder: "listing.publish.concept_placeholder",
+                text: $internalText,
+                onTextChanged: { newValue in
+                    service.name = newValue
+                    onTextChanged?(service)
                 }
-                .frame(maxWidth: .infinity)
-
-                Button {
-                    onTap?()
-                } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: 15, weight: .regular))
-                        .foregroundStyle(Color.roomie.pine)
-                        .frame(width: 17, height: 17)
-                        .padding(1)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("common.delete"))
-            }
+            )
             .frame(maxWidth: .infinity)
+
+            Input(
+                placeHolder: "0.00",
+                text: $internalAmount,
+                format: .currency(),
+                onTextChanged: { newValue in
+                    service.amount = Double(newValue) ?? 0.0
+                    onTextChanged?(service)
+                }
+            )
+            .frame(maxWidth: 120)
+
+            PublishRemoveButton(action: onTap)
+                .padding(.leading, -8)
         }
     }
 }
