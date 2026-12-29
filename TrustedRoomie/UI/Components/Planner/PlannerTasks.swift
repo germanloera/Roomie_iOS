@@ -11,7 +11,6 @@ struct PlannerTasks: View {
     let vm: AgendaViewModel
 
     var body: some View {
-        AddTaskItem(occupants: vm.house.occupants, isSaving: vm.isSaving, onAdd: vm.addTask)
 
         if vm.house.tasks.isEmpty {
             Text("planner.tasks.empty")

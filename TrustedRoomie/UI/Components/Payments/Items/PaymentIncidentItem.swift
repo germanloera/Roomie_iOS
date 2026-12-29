@@ -52,90 +52,89 @@ public struct PaymentIncidentItem: View {
     }
 
     public var body: some View {
-        BaseCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                // Cabecera de incidencia con icono, título y chip de estado
-                HStack(alignment: .center, spacing: 12) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(Color.roomie.sand)
-                            .frame(width: 44, height: 44)
+        VStack(alignment: .leading, spacing: 12) {
+            // Cabecera de incidencia con icono, título y chip de estado
+            HStack(alignment: .center, spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Color.roomie.sand)
+                        .frame(width: 44, height: 44)
 
-                        Image("shield_check")
-                            .renderingMode(.template)
-                            .resizable()
-                            .scaledToFit()
-                            .padding(1)
-                            .frame(width: 20, height: 20)
-                            .foregroundStyle(Color.roomie.warn)
-                    }
-                    .frame(width: 44, height: 44)
+                    Image("shield_check")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(1)
+                        .frame(width: 20, height: 20)
+                        .foregroundStyle(Color.roomie.warn)
+                }
+                .frame(width: 44, height: 44)
 
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(title)
-                            .roomieFont(.bodyStrong)
-                            .foregroundStyle(Color.roomie.ink)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title)
+                        .roomieFont(.bodyStrong)
+                        .foregroundStyle(Color.roomie.ink)
 
-                        Text(categoryAndDate)
-                            .roomieFont(.caption)
-                            .foregroundStyle(Color.roomie.mute)
+                    Text(categoryAndDate)
+                        .roomieFont(.caption)
+                        .foregroundStyle(Color.roomie.mute)
 
-                        // Con texto muy grande no caben lado a lado.
-                        if typeSize.isAccessibilitySize {
-                            statusChip.padding(.top, 4)
-                        }
-                    }
-
-                    if !typeSize.isAccessibilitySize {
-                        Spacer()
-                        statusChip
+                    // Con texto muy grande no caben lado a lado.
+                    if typeSize.isAccessibilitySize {
+                        statusChip.padding(.top, 4)
                     }
                 }
 
-                if let descriptionText {
-                    Text(descriptionText)
-                        .roomieFont(.body)
-                        .foregroundStyle(Color.roomie.ink.opacity(0.75))
-
-                    if let linkedPaymentDetail {
-                        // Tarjeta interna de pago único vinculado
-                        VStack(alignment: .leading, spacing: 0) {
-                            HStack(spacing: 8) {
-                                Image("payments_icon")
-                                    .renderingMode(.template)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .padding(1)
-                                    .frame(width: 16, height: 16)
-                                    .foregroundStyle(Color.roomie.pine)
-
-                                Text("payments.incident.linked_payment")
-                                    .roomieFont(.bodyStrong)
-                                    .foregroundStyle(Color.roomie.pine)
-                            }
-
-                            Text(linkedPaymentDetail)
-                                .roomieFont(.caption)
-                                .foregroundStyle(Color.roomie.mute)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(12)
-                        .background(Color.roomie.sand)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    } else {
-                        Text("payments.incident.no_linked_payment")
-                            .roomieFont(.captionStrong)
-                            .foregroundStyle(Color.roomie.ink.opacity(0.75))
-                    }
-                }
-
-                if onResolve != nil {
-                    BaseSimpleButton(text: "incidents.resolve") { isConfirming = true }
-                        .formSubmitState(isEnabled: !isSubmitting, isSubmitting: isSubmitting)
+                if !typeSize.isAccessibilitySize {
+                    Spacer()
+                    statusChip
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let descriptionText {
+                Text(descriptionText)
+                    .roomieFont(.body)
+                    .foregroundStyle(Color.roomie.ink.opacity(0.75))
+
+                if let linkedPaymentDetail {
+                    // Tarjeta interna de pago único vinculado
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: 8) {
+                            Image("payments_icon")
+                                .renderingMode(.template)
+                                .resizable()
+                                .scaledToFit()
+                                .padding(1)
+                                .frame(width: 16, height: 16)
+                                .foregroundStyle(Color.roomie.pine)
+
+                            Text("payments.incident.linked_payment")
+                                .roomieFont(.bodyStrong)
+                                .foregroundStyle(Color.roomie.pine)
+                        }
+
+                        Text(linkedPaymentDetail)
+                            .roomieFont(.caption)
+                            .foregroundStyle(Color.roomie.mute)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(Color.roomie.sand)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                } else {
+                    Text("payments.incident.no_linked_payment")
+                        .roomieFont(.captionStrong)
+                        .foregroundStyle(Color.roomie.ink.opacity(0.75))
+                }
+            }
+
+            if onResolve != nil {
+                BaseSimpleButton(text: "incidents.resolve") { isConfirming = true }
+                    .formSubmitState(isEnabled: !isSubmitting, isSubmitting: isSubmitting)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .flatRow()
         .alert("incidents.resolve_title", isPresented: $isConfirming) {
             Button("common.cancel", role: .cancel) {}
             Button("incidents.resolve") { onResolve?() }

@@ -29,23 +29,28 @@ public struct RateRoomie: View {
         let name = vm.selectedRoomie?.displayName ?? ""
 
         return VStack {
-            VStack(alignment: .leading, spacing: 10) {
-                RateItem(
-                    initial: name.initials(),
-                    name: name,
-                    rating: Float(vm.reviewStars),
-                    placeholder: "roomies.rate.comment_placeholder",
-                    onRatingChanged: { vm.reviewStars = Int($0) },
-                    onCommentChanged: { vm.reviewComment = $0 }
-                )
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    RateItem(
+                        initial: name.initials(),
+                        name: name,
+                        role: L10n.string(vm.selectedRoomie?.role == .leaseholder ? "roomies.chip.titular" : "roomies.chip.tenant"),
+                        rating: Float(vm.reviewStars),
+                        placeholder: "roomies.rate.comment_placeholder",
+                        onRatingChanged: { vm.reviewStars = Int($0) },
+                        onCommentChanged: { vm.reviewComment = $0 }
+                    )
 
-                Text(
-                    "roomies.rate.disclaimer"
-                )
-                .roomieFont(.caption)
-                .foregroundStyle(Color.roomie.mute)
+                    Text(
+                        "roomies.rate.disclaimer"
+                    )
+                    .roomieFont(.caption)
+                    .foregroundStyle(Color.roomie.mute)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
 
             BottomCTAButton(
                 text: "roomies.rate.submit",

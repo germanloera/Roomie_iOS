@@ -34,6 +34,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getPropertyListingId(propertyId: String) async throws -> String?
     func getOwnListings(userId: String) async throws -> [ListingWithProperty]
     func updateProperty(_ property: Property) async throws -> Property
+    func setOwnerLivesInProperty(_ lives: Bool, propertyId: String) async throws -> Property
     func updateListing(_ listing: Listing) async throws -> Listing
     func deleteListing(id: String) async throws
     func deleteOtherListingRows(table: String, listingId: String, keepIds: [String]) async throws

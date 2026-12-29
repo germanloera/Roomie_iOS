@@ -30,73 +30,60 @@ public struct MapListingCard: View {
         Button {
             action?()
         } label: {
-            BaseCard(padding: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    // ── Cover Image with Top Badges ─────────────────────────
-                    ZStack(alignment: .top) {
-                        ListingPhotoView(url: item.photoUrl, placeholder: "listing_placeholder_large")
-
+            VStack(alignment: .leading, spacing: 12) {
+                ListingPhotoView(url: item.photoUrl, placeholder: "listing_placeholder_large")
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(alignment: .top) {
                         HStack {
                             GreenChip(text: pillText)
-
                             Spacer()
-
                             Chip(
                                 text: item.roommateCount,
                                 color: Color.roomie.pineContainer,
                                 textColor: Color.roomie.chipGreenText
                             )
                         }
-                        .padding(10)
+                        .padding(12)
                     }
 
-                    // ── Details Section ─────────────────────────────────────
-                    VStack(alignment: .leading, spacing: 4) {
-                        // Top row: Price & Location
-                        HStack(alignment: .firstTextBaseline) {
-                            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                                Text(item.price)
-                                    .roomieFont(.bodyStrong)
-                                    .foregroundStyle(Color.roomie.pine)
-
-                                Text("listing.price.per_month_suffix")
-                                    .roomieFont(.caption)
-                                    .foregroundStyle(Color.roomie.mute)
-                            }
-
-                            Spacer()
-
-                            HStack(spacing: 4) {
-                                Image("outline_location_on_24")
-                                    .renderingMode(.template)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 12, height: 12)
-                                    .foregroundStyle(Color.roomie.clay)
-
-                                Text(item.location)
-                                    .roomieFont(.caption)
-                                    .foregroundStyle(Color.roomie.mute)
-                            }
-                        }
-
-                        // Title
-                        Text(item.title)
-                            .roomieFont(.bodyStrong)
-                            .foregroundStyle(Color.roomie.ink)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-
-                        // Description / Roommates
-                        Text(item.description.isEmpty ? item.roommateCount : item.description)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                        Text(item.price)
+                            .roomieFont(.heading)
+                            .foregroundStyle(Color.roomie.pine)
+                        Text("listing.price.per_month_suffix")
                             .roomieFont(.caption)
                             .foregroundStyle(Color.roomie.mute)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.top, 10)
-                    .padding(.bottom, 12)
+
+                    Text(item.title)
+                        .roomieFont(.bodyStrong)
+                        .foregroundStyle(Color.roomie.ink)
+                        .lineLimit(1)
+
+                    if !item.description.isEmpty {
+                        Text(item.description)
+                            .roomieFont(.caption)
+                            .foregroundStyle(Color.roomie.mute)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+
+                    HStack(spacing: 4) {
+                        Image("outline_location_on_24")
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 12, height: 12)
+                            .foregroundStyle(Color.roomie.clay)
+                        Text(item.location)
+                            .roomieFont(.caption)
+                            .foregroundStyle(Color.roomie.mute)
+                    }
                 }
             }
+            .flatRow()
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

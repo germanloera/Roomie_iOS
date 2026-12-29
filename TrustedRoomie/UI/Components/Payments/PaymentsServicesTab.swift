@@ -12,6 +12,7 @@ import SwiftUI
 public struct PaymentsServicesTab: View {
     @Environment(PaymentsViewModel.self) private var vm: PaymentsViewModel?
     @Environment(\.scenePhase) private var scenePhase
+    @State private var filter = PaymentFilter.all
 
     public init() {}
 
@@ -23,11 +24,7 @@ public struct PaymentsServicesTab: View {
 
     private func content(vm: PaymentsViewModel) -> some View {
         ScrollView(.vertical) {
-            LazyVStack(alignment: .leading, spacing: 10) {
-                if vm.isTitular {
-                    BaseSimpleButton(text: "payments.new_shared_expense", systemIcon: "plus", onTap: vm.startPayment)
-                }
-
+            LazyVStack(alignment: .leading, spacing: 0) {
                 if vm.loadFailed {
                     Text("payments.load_error")
                         .roomieFont(.body)
@@ -43,8 +40,36 @@ public struct PaymentsServicesTab: View {
                         .foregroundStyle(Color.roomie.mute)
                 }
 
-                ForEach(vm.house.payments) { payment in
-                    card(payment, vm: vm)
+                if !vm.house.payments.isEmpty {
+                    PaymentSummaryView(summary: vm.summary)
+
+                    let toReview = vm.sharesToReview
+                    if !toReview.isEmpty {
+                        RoomieSectionHeader(text: "payments.section.to_review")
+                        ForEach(toReview) { share in
+                            PaymentRoomieItem(
+                                name: vm.name(of: share),
+                                amount: [vm.payment(of: share)?.name, share.amount.currencyText(nil)]
+                                    .compactMap { $0 }.joined(separator: " · "),
+                                status: share.status,
+                                action: .review
+                            ) { vm.open(share) }
+                        }
+                    }
+
+                    RoomieSectionHeader(text: "payments.section.expenses")
+                    FilterChips(filters: PaymentFilter.allCases, selection: $filter, label: \.label)
+
+                    let payments = vm.payments(filter)
+                    if payments.isEmpty {
+                        Text("payments.filter.empty")
+                            .roomieFont(.body)
+                            .foregroundStyle(Color.roomie.mute)
+                            .padding(.vertical, 12)
+                    }
+                    ForEach(payments) { payment in
+                        card(payment, vm: vm)
+                    }
                 }
             }
             .padding(.top, 10)
@@ -69,19 +94,21 @@ public struct PaymentsServicesTab: View {
 
     private func card(_ payment: SharedPayment, vm: PaymentsViewModel) -> some View {
         let shares = vm.shares(of: payment)
+        func entry(_ share: SharedPaymentShare) -> RoomiePaymentEntry {
+            RoomiePaymentEntry(
+                id: share.id,
+                name: vm.name(of: share),
+                amount: share.amount.currencyText(nil),
+                status: share.status,
+                action: vm.action(for: share)
+            )
+        }
         return PaymentPaymentsItem(
             title: payment.name,
             dueDate: L10n.Home.paymentDue(payment.dueDate.shortSQLDate),
             totalAmount: payment.totalAmount.currencyText(nil),
-            roomies: shares.map { share in
-                RoomiePaymentEntry(
-                    id: share.id,
-                    name: vm.name(of: share),
-                    amount: share.amount.currencyText(nil),
-                    status: share.status,
-                    action: vm.action(for: share)
-                )
-            }
+            ownEntry: vm.isTitular ? nil : vm.ownShare(of: payment).map(entry),
+            roomies: shares.map(entry)
         ) { entry in
             if let share = shares.first(where: { $0.id == entry.id }) { vm.open(share) }
         }

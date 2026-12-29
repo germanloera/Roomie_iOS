@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-/// Sección que muestra la dirección o alojamiento actual del usuario en su perfil con acceso a ver los detalles.
-/// Equivalente en SwiftUI al composable `ProfileCurrentAddress` de Jetpack Compose (`ui.components.profile`).
+/// Casa donde vive el usuario, con acceso a su anuncio si tiene.
 public struct ProfileCurrentAddress: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
@@ -21,46 +20,18 @@ public struct ProfileCurrentAddress: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.string("profile.current_address.title").uppercased())
-                .roomieFont(.section)
-                .foregroundStyle(Color.roomie.mute)
-
-            BaseCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .top, spacing: 12) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(Color.roomie.pineContainer)
-                                .frame(width: 40, height: 40)
-
-                            Image("outline_location_on_24")
-                                .renderingMode(.template)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 20, height: 20)
-                                .foregroundStyle(Color.roomie.pine)
-                        }
-                        .frame(width: 40, height: 40)
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(home.exactAddress)
-                                .roomieFont(.bodyStrong)
-                                .foregroundStyle(Color.roomie.ink)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-
-                            Text([home.zone, home.city].filter { !$0.isEmpty }.joined(separator: ", "))
-                                .roomieFont(.caption)
-                                .foregroundStyle(Color.roomie.mute)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        ProfileSection(title: L10n.string("profile.current_address.title")) {
+            ProfileCard {
+                VStack(spacing: 16) {
+                    ProfileRow(
+                        icon: Image("outline_location_on_24"),
+                        title: home.exactAddress,
+                        subtitle: [home.zone, home.city].filter { !$0.isEmpty }.joined(separator: ", ")
+                    )
 
                     if let listing {
                         DefaultButton(
-                            text: L10n.string("profile.current_address.view_listing"),
+                            text: "profile.current_address.view_listing",
                             iconName: "home_icon_svg",
                             color: Color.roomie.sand,
                             textColor: Color.roomie.pine
@@ -69,22 +40,16 @@ public struct ProfileCurrentAddress: View {
                         }
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 10)
     }
 }
 
 #Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack(spacing: 16) {
-            ProfileCurrentAddress(home: Property(exactAddress: "Orizaba 140", zone: "Roma Norte", city: "CDMX"), listing: ListingWithProperty(id: "1"))
-        }
-        .padding()
-    }
+    ProfileCurrentAddress(
+        home: Property(exactAddress: "Orizaba 140", zone: "Roma Norte", city: "CDMX"),
+        listing: ListingWithProperty(id: "1")
+    )
+    .padding()
+    .bg()
 }

@@ -124,7 +124,7 @@ public struct MapView: View {
         }
 
         if let selected = vm.selectedListing {
-            MapListingCard(
+            ExploreListingCard(
                 item: ListingCardItem(
                     title: selected.name.orEmpty,
                     location: selected.zone.orEmpty,

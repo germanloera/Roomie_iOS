@@ -7,111 +7,73 @@
 
 import SwiftUI
 
-
-/// Sección de historial de departamentos habitados por el usuario en su perfil.
-/// Equivalente en SwiftUI al composable `ProfileHistory` de Jetpack Compose (`ui.components.profile`).
+/// Línea de tiempo de los departamentos donde ha vivido el usuario.
 public struct ProfileHistory: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    public var history: [TenantResidenceHistory] = []
+    public var history: [TenantResidenceHistory]
 
-    public var title: String
-
-    public init(
-        title: String = L10n.string("profile.history.title"),
-        history : [TenantResidenceHistory] = []
-    ) {
-        self.title = title
+    public init(history: [TenantResidenceHistory] = []) {
         self.history = history
     }
 
     public var body: some View {
-        if self.history.count == 0 {
-            EmptyView()
-        }
-        else{
-            
-            VStack(alignment: .leading, spacing: 8) {
-                Text(title.uppercased())
-                    .roomieFont(.section)
-                    .foregroundStyle(Color.roomie.mute)
-                
-                BaseCard {
-                    VStack(spacing: 0) {
-                        
-                        ForEach(Array(history.enumerated()), id: \.element.id) { index, item in
-                            ApartmentItem(
-                                topText: item.propertyName,
-                                bottomText: item.period
-                            )
-                            
-                            if index < history.count - 1 {
-                                Rectangle()
-                                    .fill(Color.roomie.line)
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 1)
-                            }
-                        }
+        if !history.isEmpty {
+            ProfileSection(title: L10n.string("profile.history.title")) {
+                ProfileCard {
+                    ForEach(history) { item in
+                        ApartmentItem(
+                            topText: item.propertyName,
+                            bottomText: item.period,
+                            isLast: item.id == history.last?.id
+                        )
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 10)
         }
     }
 }
 
-/// Fila individual del historial de departamentos con icono y periodo de tiempo.
-/// Equivalente en SwiftUI al composable `ApartmentItem` de Jetpack Compose (`ui.components.profile`).
+/// Punto de la línea de tiempo, unido al siguiente salvo el último.
 public struct ApartmentItem: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
     public var topText: String
     public var bottomText: String
-
-    public init(
-        topText: String = L10n.string("sample.residence_name"),
-        bottomText: String = L10n.string("sample.residence_period")
-    ) {
-        self.topText = topText
-        self.bottomText = bottomText
-    }
+    public var isLast: Bool
 
     public var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "house")
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 18, height: 18)
-                .foregroundStyle(Color.roomie.pine)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(topText)
+                .roomieFont(.bodyStrong)
+                .foregroundStyle(Color.roomie.ink)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(topText)
-                    .roomieFont(.bodyStrong)
-                    .foregroundStyle(Color.roomie.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                Text(bottomText)
-                    .roomieFont(.caption)
-                    .foregroundStyle(Color.roomie.mute)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(bottomText)
+                .roomieFont(.caption)
+                .foregroundStyle(Color.roomie.mute)
         }
-        .padding(.vertical, 8)
+        .padding(.leading, 24)
+        .padding(.bottom, isLast ? 0 : 16)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .topLeading) {
+            VStack(spacing: 4) {
+                Circle()
+                    .fill(Color.roomie.pine)
+                    .frame(width: 10, height: 10)
+
+                if !isLast {
+                    Rectangle()
+                        .fill(Color.roomie.line)
+                        .frame(width: 2)
+                }
+            }
+            .padding(.top, 6)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
 #Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack(spacing: 16) {
-            ProfileHistory()
-        }
-        .padding()
-    }
+    ProfileHistory(history: [
+        TenantResidenceHistory(id: "1", propertyName: "Roma Norte", period: "mar 2025 – dic 2026"),
+        TenantResidenceHistory(id: "2", propertyName: "Col. del Valle", period: "ene 2023 – feb 2025")
+    ])
+    .padding()
+    .bg()
 }

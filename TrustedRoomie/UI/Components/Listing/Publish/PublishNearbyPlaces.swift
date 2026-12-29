@@ -29,7 +29,9 @@ public struct PublishNearbyPlaces: View {
             onRemove: { index, _ in
                 vm.places.remove(at: index)
                
-            }
+            },
+            suggestions: L10n.string("listing.presets.nearby").components(separatedBy: "|"),
+            onAddSuggestion: { vm.places.append(ListingNearbyPlace(placeDescription: $0)) }
         )
     }
 }

@@ -10,58 +10,17 @@ import SwiftUI
 /// Componente de tarjeta para alternar la visibilidad de un anuncio publicado.
 /// Equivalente en SwiftUI al composable `HideListingItem` de Jetpack Compose (`ui.components.listing.publish`).
 public struct HideListingItem: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
     /// Se guarda con el resto del formulario.
     @Binding var status: ListingStatusEnum
 
     private var isHidden: Bool { status == .oculto }
 
     public var body: some View {
-        BaseListingCardSection(label: "listing.visibility.section") {
-            HStack(alignment: .center, spacing: 12) {
-                // Icono circular explorador
-                ZStack {
-                    Circle()
-                        .fill(Color.roomie.pineContainer)
-                        .frame(width: 40, height: 40)
-
-                    Image("ic_explore")
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 20, height: 20)
-                        .foregroundStyle(Color.roomie.pine)
-                }
-                .frame(width: 40, height: 40)
-
-                // Textos descriptivos
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(isHidden ? "listing.visibility.hidden_title" : "listing.visibility.title")
-                        .roomieFont(.bodyStrong)
-                        .foregroundStyle(Color.roomie.ink)
-
-                    Text(isHidden ? "listing.visibility.hidden_subtitle" : "listing.visibility.subtitle")
-                        .roomieFont(.body)
-                        .foregroundStyle(Color.roomie.mute)
-                        .lineLimit(3)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                // Chip de acción
-                Button {
-                    status = isHidden ? .disponible : .oculto
-                } label: {
-                    Chip(
-                        text: L10n.string(isHidden ? "listing.visibility.show" : "listing.visibility.hide"),
-                        color: Color.roomie.pineContainer,
-                        textColor: Color.roomie.pine
-                    )
-                }
-                .buttonStyle(.plain)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
+        SwitchItem(
+            title: isHidden ? "listing.visibility.hidden_title" : "listing.visibility.title",
+            subtitle: isHidden ? "listing.visibility.hidden_subtitle" : "listing.visibility.subtitle",
+            isOn: Binding(get: { !isHidden }, set: { status = $0 ? .disponible : .oculto })
+        )
     }
 }
 

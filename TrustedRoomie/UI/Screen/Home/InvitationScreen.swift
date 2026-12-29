@@ -45,16 +45,44 @@ public struct InvitationScreen: View {
         let currency = vm.listing?.currency
 
         return VStack(alignment: .leading, spacing: 10) {
-            RoomieListItem(
-                initial: person.initials(),
-                name: person,
-                sinceDate: L10n.string(vm.isRecipient ? "roomies.chip.titular" : "roomies.chip.tenant"),
-                chipText: invitation.status.label
-            )
+            if vm.isRecipient {
+                BaseGreenCard(padding: 20) {
+                    Chip(text: LocalizedText(verbatim: invitation.status.label))
+                    Text(L10n.Roomies.invitedBy(person))
+                        .roomieFont(.title)
+                        .foregroundStyle(.white)
+                        .padding(.top, 12)
+                }
+            } else {
+                RoomieListItem(
+                    initial: person.initials(),
+                    name: person,
+                    sinceDate: L10n.string("roomies.chip.tenant"),
+                    chipText: invitation.status.label
+                )
+            }
 
             if let listing = vm.listing {
                 ExploreListingCard(item: listing.cardItem, hideAvailability: true) {
                     router?.navigate(to: HomeRoute.ListingDetails(id: listing.id.orEmpty, listing: listing))
+                }
+            }
+
+            if !invitation.welcomeMessage.isEmpty {
+                let author = invitation.titular?.displayName ?? ""
+                BaseCard {
+                    HStack(alignment: .top, spacing: 12) {
+                        InitialsAvatar(initials: author.initials())
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(author)
+                                .roomieFont(.captionStrong)
+                                .foregroundStyle(Color.roomie.mute)
+                            Text(verbatim: invitation.welcomeMessage)
+                                .roomieFont(.body)
+                                .foregroundStyle(Color.roomie.ink)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
 
@@ -68,14 +96,13 @@ public struct InvitationScreen: View {
                 }
             }
 
-            if !invitation.welcomeMessage.isEmpty {
-                Text(verbatim: invitation.welcomeMessage)
-                    .roomieFont(.body)
-                    .foregroundStyle(Color.roomie.ink)
+            if vm.canRespond {
+                Label("invitation.notice", image: "shield_check")
+                    .roomieFont(.caption)
+                    .foregroundStyle(Color.roomie.mute)
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.roomie.sand)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Color.roomie.sand, in: .rect(cornerRadius: 16))
             }
         }
     }

@@ -483,6 +483,59 @@ struct PaymentsTests {
         #expect(vm.errorMessage == error.errorDescription && vm.sheetErrorMessage == nil && !vm.isSubmitting)
     }
 
+    // MARK: - Resumen y filtros
+
+    @Test("El inquilino ve su parte; el titular espera a que paguen todos")
+    func filters() async {
+        server.payments.append(SharedPayment(id: "sin-partes", propertyId: "p", name: "Luz"))
+        server.shares = [share("l", .validado), share("t", .validado), share("x", .faltaTitular)]
+
+        let tenant = await makePayments("t")
+        #expect(tenant.payments(.settled).map(\.id) == ["g"])
+        #expect(tenant.payments(.pending).map(\.id) == ["sin-partes"])
+        #expect(tenant.sharesToReview.isEmpty)
+
+        let titular = await makePayments("l")
+        #expect(titular.payments(.settled).isEmpty)
+        #expect(Set(titular.payments(.pending).map(\.id)) == ["g", "sin-partes"])
+        #expect(titular.payments(.all).count == 2)
+        #expect(titular.sharesToReview.map(\.id) == ["s-x"])
+    }
+
+    @Test("El avance solo cuenta los gastos que vencen este mes")
+    func summary() {
+        let payments = [SharedPayment(id: "g", dueDate: Date.now.sqlDay), SharedPayment(id: "viejo", dueDate: "2020-01-01")]
+        var old = share("t")
+        old.sharedPaymentId = "viejo"
+        let shares = [share("l", .validado), share("t", .faltaTitular), share("x", .validado), old]
+
+        let tenant = PaymentSummary(payments: payments, shares: shares, userId: "T", isTitular: false)
+        #expect(tenant.amount == 33.33 && tenant.inReview == 33.33)
+        #expect(tenant.validated == 0 && tenant.total == 1 && tenant.toConfirm == 0)
+
+        let titular = PaymentSummary(payments: payments, shares: shares, userId: "L", isTitular: true)
+        #expect(titular.validated == 1 && titular.total == 2 && titular.toConfirm == 1)
+        #expect(PaymentSummary(payments: payments, shares: shares, userId: nil, isTitular: true).total == 0)
+    }
+
+    @Test("Completar una tarea desde Inicio la guarda, o avisa si falla")
+    func homeTask() async {
+        server.occupancy = occupant("t")
+        server.tasks = [HouseTask(id: "1", propertyId: "p", title: "Basura", assignedToUserId: "t")]
+        auth.current = .authenticated(userId: "T", email: nil, userData: User(id: "t"))
+        let vm = HomeViewModel(supabaseRepository: server, authRepository: auth)
+        vm.startObservingSession()
+        #expect(await eventually { vm.state.uncompletedTasks.count == 1 && !vm.isLoading })
+
+        server.failingWrite = "done"
+        await vm.setDone(vm.state.uncompletedTasks[0], true)
+        #expect(vm.errorMessage != nil && vm.state.uncompletedTasks.count == 1)
+
+        server.failingWrite = nil
+        await vm.setDone(vm.state.uncompletedTasks[0], true)
+        #expect(vm.state.uncompletedTasks.isEmpty)
+    }
+
     // MARK: - Inicio
 
     @Test("Lo cobrado excluye al titular, otros meses y lo no validado")
@@ -491,12 +544,12 @@ struct PaymentsTests {
             share(user, status, amount: amount).copy(titularConfirmedAt: date.ISO8601Format())
         }
         let lastMonth = try #require(Calendar.current.date(byAdding: .month, value: -1, to: .now))
-        let state = HomeUiState(user: User(id: "L"), shares: [
+        let state = HomeUiState(user: User(id: "L", role: .leaseholder), shares: [
             paid("l", 33.34, .now), paid("t", 33.33, .now), paid("x", 0.1, .now), paid("x", 500, lastMonth),
             paid("t", 70, .now, .faltaTitular)
         ])
-        #expect(state.collectedThisMonth == 33.43)
-        #expect(state.pendingConfirmations == 1)
+        #expect(state.summary.amount == 33.43)
+        #expect(state.summary.toConfirm == 1)
     }
 
     @Test("Inicio omite lo validado y ordena primero el más próximo")

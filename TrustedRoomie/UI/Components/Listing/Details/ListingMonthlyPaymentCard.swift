@@ -38,7 +38,7 @@ public struct ListingMonthlyPaymentCard: View {
     }
 
     public var body: some View {
-        BaseListingCardSection(label: label) {
+        FlatSection(title: label) {
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, payment in
                     ListingMonthlySectionItem(

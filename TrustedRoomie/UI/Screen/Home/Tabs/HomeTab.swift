@@ -17,18 +17,21 @@ public struct HomeTab: View {
 
     private let onShowIncidents: () -> Void
     private let onShowPayments: () -> Void
-    private let onShowTasks: () -> Void
+    private let onShowPlanner: () -> Void
+    private let onShowRoomies: () -> Void
 
     public init(
         id: Int = -1,
         onShowIncidents: @escaping () -> Void = {},
         onShowPayments: @escaping () -> Void = {},
-        onShowTasks: @escaping () -> Void = {}
+        onShowPlanner: @escaping () -> Void = {},
+        onShowRoomies: @escaping () -> Void = {}
     ) {
         self.id = id
         self.onShowIncidents = onShowIncidents
         self.onShowPayments = onShowPayments
-        self.onShowTasks = onShowTasks
+        self.onShowPlanner = onShowPlanner
+        self.onShowRoomies = onShowRoomies
     }
 
     public var body: some View {
@@ -37,8 +40,7 @@ public struct HomeTab: View {
 
             HomeTabHeader(
                 id: id,
-                userName: vm.state.user?.displayName ?? "",
-                listingTitle: vm.state.listing?.title ?? ""
+                userName: vm.state.user?.displayName ?? ""
             )
 
             if vm.hasLoaded {
@@ -46,7 +48,9 @@ public struct HomeTab: View {
                     state: vm.state,
                     onShowIncidents: onShowIncidents,
                     onShowPayments: onShowPayments,
-                    onShowTasks: onShowTasks
+                    onShowPlanner: onShowPlanner,
+                    onShowRoomies: onShowRoomies,
+                    onTaskDone: { task, done in Task { await vm.setDone(task, done) } }
                 )
                     .refreshable {
                         await vm.refresh()
@@ -55,6 +59,7 @@ public struct HomeTab: View {
                 LoadingScreen()
             }
         }
+        .errorAlert($vm.errorMessage)
         .task {
             vm.startObservingSession()
         }
@@ -77,19 +82,25 @@ struct HomeTabContent: View {
     var state: HomeUiState
     var onShowIncidents: () -> Void = {}
     var onShowPayments: () -> Void = {}
-    var onShowTasks: () -> Void = {}
+    var onShowPlanner: () -> Void = {}
+    var onShowRoomies: () -> Void = {}
+    var onTaskDone: (HouseTask, Bool) -> Void = { _, _ in }
+    @Environment(RoomiesViewModel.self) private var roomiesVM: RoomiesViewModel?
 
     private let previewCount = 2
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 10) {
-                if state.user?.role == .leaseholder {
-                    HomeGreenHeaderCard(
-                        amount: state.collectedThisMonth.currencyText(state.listing?.currency),
-                        subtitle: LocalizedText(verbatim: L10n.Home.pendingConfirmations(state.pendingConfirmations))
-                    )
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if let property = roomiesVM?.property {
+                    houseRow(property)
                 }
+
+                PaymentSummaryView(
+                    summary: state.summary,
+                    currency: state.listing?.currency,
+                    onReview: onShowPayments
+                )
 
                 RoomieSectionHeader(text: "home.section.invitations")
 
@@ -128,12 +139,11 @@ struct HomeTabContent: View {
                     PaymentPaymentsItem(
                         title: payment.name,
                         dueDate: L10n.Home.paymentDue(payment.dueDate.shortSQLDate),
-                        totalAmount: payment.totalAmount.currencyText(state.listing?.currency),
-                        showUserDetail: false
+                        totalAmount: payment.totalAmount.currencyText(state.listing?.currency)
                     )
                 }
 
-                RoomieSectionHeader(text: "home.section.floor_tasks", rightText: "common.view_all", onTap: onShowTasks)
+                RoomieSectionHeader(text: "home.section.floor_tasks", rightText: "common.view_all", onTap: onShowPlanner)
 
                 if state.uncompletedTasks.isEmpty {
                     emptyText("home.tasks.empty")
@@ -143,11 +153,11 @@ struct HomeTabContent: View {
                         title: task.title,
                         time: task.users?.displayName ?? "",
                         isChecked: task.done,
-                        readOnly: true
+                        onChange: { onTaskDone(task, $0) }
                     )
                 }
 
-                RoomieSectionHeader(text: "home.section.upcoming_events")
+                RoomieSectionHeader(text: "home.section.upcoming_events", rightText: "navigation.tab.planner", onTap: onShowPlanner)
 
                 if state.upcomingEvents.isEmpty {
                     emptyText("planner.events.empty")
@@ -167,11 +177,39 @@ struct HomeTabContent: View {
         .scrollIndicators(.hidden)
     }
 
+    private func houseRow(_ property: PropertySummary) -> some View {
+        let members = roomiesVM?.members ?? []
+        return Button(action: onShowRoomies) {
+            HStack(spacing: 8) {
+                Image(systemName: "house")
+                    .foregroundStyle(Color.roomie.pine)
+                    .accessibilityHidden(true)
+                Text(verbatim: property.name)
+                    .roomieFont(.captionStrong)
+                    .foregroundStyle(Color.roomie.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !members.isEmpty {
+                    Text(L10n.Roomies.membersCount(members.count))
+                        .roomieFont(.caption)
+                        .foregroundStyle(Color.roomie.mute)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.footnote)
+                    .foregroundStyle(Color.roomie.mute)
+                    .accessibilityHidden(true)
+            }
+            .flatRow()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private func emptyText(_ key: LocalizedStringKey) -> some View {
         Text(key)
             .roomieFont(.body)
             .foregroundStyle(Color.roomie.mute)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 12)
     }
 }
 

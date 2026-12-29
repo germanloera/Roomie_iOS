@@ -19,6 +19,9 @@ public struct PublishAddSection<Item>: View {
     public var onAdd: (() -> Void)?
     public var onUpdate: ((Int, Item, String) -> Void)?
     public var onRemove: ((Int, Item) -> Void)?
+    /// Textos que se agregan con un toque.
+    public var suggestions: [String] = []
+    public var onAddSuggestion: ((String) -> Void)?
 
     private let usesInternalState: Bool
     private var onItemsChanged: ((Int, [Item]) -> Void)?
@@ -33,8 +36,12 @@ public struct PublishAddSection<Item>: View {
         itemText: @escaping (Item) -> String,
         onAdd: (() -> Void)? = nil,
         onUpdate: ((Int, Item, String) -> Void)? = nil,
-        onRemove: ((Int, Item) -> Void)? = nil
+        onRemove: ((Int, Item) -> Void)? = nil,
+        suggestions: [String] = [],
+        onAddSuggestion: ((String) -> Void)? = nil
     ) {
+        self.suggestions = suggestions
+        self.onAddSuggestion = onAddSuggestion
         self.title = title
         self.placeHolder = placeHolder
         self.items = items
@@ -75,6 +82,11 @@ public struct PublishAddSection<Item>: View {
 
     private var displayedItems: [Item] {
         usesInternalState ? internalItems : items
+    }
+
+    private var availableSuggestions: [String] {
+        let used = Set(displayedItems.map { itemText($0).trimmingCharacters(in: .whitespaces).lowercased() })
+        return suggestions.filter { !used.contains($0.lowercased()) }
     }
 
     private func addItem() {
@@ -134,6 +146,24 @@ public struct PublishAddSection<Item>: View {
                 Text(placeHolder)
                     .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
+            }
+
+            if !availableSuggestions.isEmpty {
+                WrappingHStack {
+                    ForEach(availableSuggestions, id: \.self) { suggestion in
+                        Button { onAddSuggestion?(suggestion) } label: {
+                            Label(suggestion, systemImage: "plus")
+                                .labelStyle(.titleAndIcon)
+                                .roomieFont(.caption)
+                                .foregroundStyle(Color.roomie.ink)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 36)
+                                .background(Color.roomie.buttonGlass, in: .capsule)
+                                .overlay { Capsule().stroke(Color.roomie.line) }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
         }
     }

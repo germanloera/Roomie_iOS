@@ -18,6 +18,7 @@ public enum ListingModeEnum {
 @MainActor
 public struct ListingCreateEditScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
     @StateObject private var vm = ListingViewModel()
     
     private let title: String
@@ -74,6 +75,14 @@ public struct ListingCreateEditScreen: View {
         VStack {
             ScrollView {
                 LazyVStack(spacing: 8) {
+                    if mode == .create, sessionManager?.currentUser?.role == .registered {
+                        Label("listing.publish.become_titular", image: "shield_check")
+                            .roomieFont(.caption)
+                            .foregroundStyle(Color.roomie.onPineContainer)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(12)
+                            .background(Color.roomie.pineContainer, in: .rect(cornerRadius: 16))
+                    }
                     PublishPhotoItems(vm: vm)
                     PublishListingInfo(listing: $vm.listing, property: $vm.property)
                     PublishCurrentAddress(vm: vm)
@@ -88,16 +97,19 @@ public struct ListingCreateEditScreen: View {
                     if mode == .edit {
                         HideListingItem(status: $vm.listing.status)
                         
-                        BaseSimpleButton(
-                            text: "listing.publish.delete_button",
-                            textColor: Color.roomie.destructive,
-                            borderColor: Color.roomie.destructive
-                        ) {
+                        Button {
                             router?.presentBottomSheet(.deleteListing(
                                 listingTitle: vm.listing.title,
                                 onDelete: { Task { await vm.deleteListing(router: router) } }
                             ))
+                        } label: {
+                            Label("listing.publish.delete_button", systemImage: "trash")
+                                .roomieFont(.bodyStrong)
+                                .foregroundStyle(Color.roomie.destructive)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                         .padding(.vertical, 10)
                     }
                 }
@@ -108,7 +120,7 @@ public struct ListingCreateEditScreen: View {
             .scrollDismissesKeyboard(.interactively)
             .disabled(vm.isSaving)
 
-            PublishButton(action: { Task { await vm.saveChanges(router: router) } })
+            PublishButton(title: mode == .edit ? "listing.publish.save_changes" : "listing.publish.submit", action: { Task { await vm.saveChanges(router: router) } })
                 .formSubmitState(isEnabled: !vm.isSaving && !vm.isLoadingPhotos, isSubmitting: vm.isSaving)
                 .padding(.vertical, 12)
         }

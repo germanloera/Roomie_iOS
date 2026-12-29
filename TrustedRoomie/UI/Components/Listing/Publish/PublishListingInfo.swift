@@ -26,38 +26,37 @@ public struct PublishListingInfo: View {
 
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            
-            InputWithLabel(label: "listing.publish.title_label", placeHolder: "",
-                           text: $listing.title,
-                           onTextChanged: {t in
-                listing.title = t
-                property.name = t
-            })
-            
-                InputWithLabel(label: "listing.publish.description_label", placeHolder: "",
-                               text: $listing.sizeDescription,
-                               onTextChanged: {t in listing.sizeDescription = t})
-            
-                InputWithLabel(label: "listing.publish.zone_label", placeHolder: "",
-                               text: $property.zone,
-                               onTextChanged: {t in property.zone = t})
-            
-                InputWithLabel(label: "listing.publish.price", placeHolder: "",
-                               text: listing.price.inputText,
-                               format: .currency(symbol: "$", maxDecimals: 2),
-                               onTextChanged: {t in listing.price = Double(t) ?? 0.0
-})
+        VStack(alignment: .leading, spacing: 8) {
+            BaseListingCardSection(label: "listing.publish.section.about") {
+                VStack(spacing: 12) {
+                    InputWithLabel(label: "listing.publish.title_label", text: $listing.title, onTextChanged: { property.name = $0 })
+                    InputWithLabel(label: "listing.publish.zone_label", text: $property.zone)
+                    InputWithLabel(label: "listing.publish.description_label", lines: 3, text: $listing.sizeDescription)
+                }
+            }
 
-                InputWithLabel(label: "listing.publish.rooms", placeHolder: "",
-                               text: "\(listing.roomsCount)",
-                               format: .number(allowDecimals: false),
-                               // La columna es smallint.
-                               onTextChanged: {t in listing.roomsCount = min(Int(t) ?? 0, 99)})
-          
+            BaseListingCardSection(label: "listing.publish.section.rent") {
+                VStack(spacing: 16) {
+                    InputWithLabel(label: "listing.publish.price",
+                                   text: listing.price.inputText,
+                                   format: .currency(symbol: "$", maxDecimals: 2),
+                                   onTextChanged: { listing.price = Double($0) ?? 0.0 })
+
+                    // La columna es smallint.
+                    Stepper(value: $listing.roomsCount, in: 1...99) {
+                        HStack {
+                            Text("listing.publish.rooms")
+                                .foregroundStyle(Color.roomie.mute)
+                            Spacer()
+                            Text(listing.roomsCount, format: .number)
+                                .foregroundStyle(Color.roomie.ink)
+                                .monospacedDigit()
+                        }
+                        .roomieFont(.bodyStrong)
+                    }
+                }
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
-
 

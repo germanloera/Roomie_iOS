@@ -29,7 +29,7 @@ public struct ListingClosePlacesCard: View {
         if vm.places.isEmpty {
             EmptyView()
         }else {
-            BaseListingCardSection(label: label) {
+            FlatSection(title: label) {
                 VStack(spacing: 0) {
                     ForEach(Array(vm.places.enumerated()), id: \.offset) { _, place in
                         ListingPlaceItem(item: place.placeDescription)

@@ -13,6 +13,7 @@ public struct NotificationItemCard: View {
     public var title: String
     public var message: String
     public var isUnread: Bool
+    public var time: String
     /// Imagen de Assets.
     public var iconName: String
     public var onTap: () -> Void
@@ -21,32 +22,38 @@ public struct NotificationItemCard: View {
         title: String,
         message: String,
         isUnread: Bool,
+        time: String = "",
         iconName: String,
         onTap: @escaping () -> Void = {}
     ) {
         self.title = title
         self.message = message
         self.isUnread = isUnread
+        self.time = time
         self.iconName = iconName
         self.onTap = onTap
     }
 
     public var body: some View {
         Button(action: onTap) {
-            BaseCard {
-                HStack(spacing: 12) {
-                    NotificationIcon(name: iconName)
-                    NotificationText(title: title, subtitle: message)
-
+            HStack(alignment: .top, spacing: 12) {
+                NotificationIcon(name: iconName)
+                NotificationText(title: title, subtitle: message)
+                HStack(spacing: 6) {
                     if isUnread {
                         Circle()
                             .fill(Color.roomie.clay)
                             .frame(width: 8, height: 8)
                             .accessibilityLabel("notifications.unread")
                     }
+                    Text(time)
+                        .roomieFont(.caption)
+                        .foregroundStyle(Color.roomie.mute)
                 }
-                .contentShape(Rectangle())
+                .fixedSize()
             }
+            .flatRow()
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

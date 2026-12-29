@@ -5,9 +5,23 @@
 
 import Foundation
 import Observation
+import SwiftUI
 
 /// Bandeja de notificaciones. Los datos viven en `NotificationRepository`.
 /// Equivalente en SwiftUI a `NotificationsViewModel` de Jetpack Compose (`ui.vm`).
+public enum NotificationFilter: CaseIterable, Sendable {
+    case all, unread, payments, house
+
+    var label: LocalizedStringKey {
+        switch self {
+        case .all: "notifications.filter.all"
+        case .unread: "notifications.unread"
+        case .payments: "notifications.filter.payments"
+        case .house: "notifications.filter.house"
+        }
+    }
+}
+
 @Observable
 @MainActor
 public final class NotificationsViewModel {
@@ -27,6 +41,18 @@ public final class NotificationsViewModel {
     ) {
         self.repository = repository ?? NotificationRepositoryImpl.shared
         self.router = router ?? .shared
+    }
+
+    public func notifications(_ filter: NotificationFilter) -> [Notification] {
+        notifications.filter { item in
+            let isPayment = item.kind == .pay || item.kind == .cost
+            return switch filter {
+            case .all: true
+            case .unread: !item.isRead
+            case .payments: isPayment
+            case .house: !isPayment
+            }
+        }
     }
 
     public func load() async {

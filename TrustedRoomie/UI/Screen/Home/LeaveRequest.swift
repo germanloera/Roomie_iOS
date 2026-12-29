@@ -28,6 +28,15 @@ public struct LeaveRequest: View {
         role == .leaseholder ? L10n.string("roomies.chip.titular") : L10n.string("roomies.chip.tenant")
     }
 
+    private func confirm(_ vm: RoomiesViewModel) {
+        let reason = vm.leaveReason?.text(comment: vm.leaveComment) ?? ""
+        let date = String(localized: "roomies.exit.date \(vm.leaveDate.sqlDay.longSQLDate)")
+        router?.presentBottomSheet(.notifyLeave(
+            reason: vm.isTitular ? "\(reason)\n\(date)" : reason,
+            onConfirm: { send(vm) }
+        ))
+    }
+
     private func send(_ vm: RoomiesViewModel) {
         Task {
             // Si el usuario ya salió de la pantalla mientras guardaba, no se cierra otra por error.
@@ -42,76 +51,82 @@ public struct LeaveRequest: View {
         let name = vm.selectedRoomie?.displayName ?? ""
 
         return VStack {
-            VStack(alignment: .leading, spacing: 10) {
-                // Tarjeta de información del inquilino
-                BaseCard {
-                    HStack(alignment: .center, spacing: 8) {
-                        InitialsAvatar(initials: name.initials())
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    // Quien pide su propia salida no necesita ver su tarjeta.
+                    if vm.isTitular {
+                        BaseCard {
+                            HStack(alignment: .center, spacing: 8) {
+                                InitialsAvatar(initials: name.initials())
 
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(name)
-                                .roomieFont(.bodyStrong)
-                                .foregroundStyle(Color.roomie.ink)
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Text(name)
+                                        .roomieFont(.bodyStrong)
+                                        .foregroundStyle(Color.roomie.ink)
 
-                            Text(roleText(vm.selectedRoomie?.role))
-                                .roomieFont(.caption)
-                                .foregroundStyle(Color.roomie.mute)
+                                    Text(roleText(vm.selectedRoomie?.role))
+                                        .roomieFont(.caption)
+                                        .foregroundStyle(Color.roomie.mute)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
 
-                // Tarjeta de aviso aclaratorio
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(
-                        vm.isTitular ? "roomies.leave_request.titular_notice" : "roomies.invite.notice"
-                    )
-                    .roomieFont(.body)
-                    .foregroundStyle(Color.roomie.ink.opacity(0.7))
-                }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.roomie.sand)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-
-                // Etiqueta Razón
-                Text("roomies.leave_request.reason_label")
-                    .roomieFont(.captionStrong)
-                    .foregroundStyle(Color.roomie.mute)
-
-                // Chips de selección de motivo (Flow / Wrapping)
-                WrappingHStack(horizontalSpacing: 8, verticalSpacing: 8) {
-                    ForEach(LeaveReason.allCases) { reason in
-                        ToggleChip(
-                            isSelected: Binding(
-                                get: { vm.leaveReason == reason },
-                                set: { if $0 { vm.leaveReason = reason } }
-                            ),
-                            text: reason.label
+                    // Tarjeta de aviso aclaratorio
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(
+                            vm.isTitular ? "roomies.leave_request.titular_notice" : "roomies.invite.notice"
                         )
+                        .roomieFont(.body)
+                        .foregroundStyle(Color.roomie.ink.opacity(0.7))
                     }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.roomie.sand)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                    // Etiqueta Razón
+                    Text("roomies.leave_request.reason_label")
+                        .roomieFont(.captionStrong)
+                        .foregroundStyle(Color.roomie.mute)
+
+                    // Chips de selección de motivo (Flow / Wrapping)
+                    WrappingHStack(horizontalSpacing: 8, verticalSpacing: 8) {
+                        ForEach(LeaveReason.allCases) { reason in
+                            ToggleChip(
+                                isSelected: Binding(
+                                    get: { vm.leaveReason == reason },
+                                    set: { if $0 { vm.leaveReason = reason } }
+                                ),
+                                text: reason.label
+                            )
+                        }
+                    }
+
+                    if vm.isTitular {
+                        FutureDatePicker(label: "roomies.exit.date_label", date: $vm.leaveDate)
+                    }
+
+                    // Campo de comentarios opcionales
+                    InputWithLabel(
+                        label: "roomies.leave_request.comments_label",
+                        lines: 3,
+                        text: $vm.leaveComment
+                    )
+
+                    // Mensaje informativo inferior
+                    Text("roomies.leave_request.acceptance_notice")
+                        .roomieFont(.caption)
+                        .foregroundStyle(Color.roomie.mute)
                 }
-
-                if vm.isTitular {
-                    FutureDatePicker(label: "roomies.exit.date_label", date: $vm.leaveDate)
-                }
-
-                // Campo de comentarios opcionales
-                InputWithLabel(
-                    label: "roomies.leave_request.comments_label",
-                    lines: 3,
-                    text: $vm.leaveComment
-                )
-
-                // Mensaje informativo inferior
-                Text("roomies.leave_request.acceptance_notice")
-                    .roomieFont(.caption)
-                    .foregroundStyle(Color.roomie.mute)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
 
-            LeaveRequestBottomBar(onLeaveTap: { send(vm) })
+            LeaveRequestBottomBar(onLeaveTap: { confirm(vm) })
                 .formSubmitState(isEnabled: vm.canSubmitLeave, isSubmitting: vm.isSubmitting)
         }
         .errorAlert($vm.formErrorMessage)

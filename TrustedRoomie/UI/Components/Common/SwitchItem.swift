@@ -208,35 +208,36 @@ public struct SwitchItem: View {
     }
 
     public var body: some View {
-        BaseCard(padding: 6) {
-            HStack(spacing: 12) {
-                if let icon {
-                    icon
-                        .renderingMode(.template)
-                        .foregroundStyle(iconTint)
-                        .frame(width: 40, height: 40)
-                        .background(iconBackground)
-                        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-                }
-
-                VStack(alignment: .leading, spacing: 0) {
-                    title.text
-                        .roomieFont(.bodyStrong)
-                        .foregroundStyle(Color.roomie.ink)
-
-                    if !subtitle.isEmpty {
-                        subtitle.text
-                            .roomieFont(.caption)
-                            .foregroundStyle(Color.roomie.mute)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Toggle("", isOn: currentBinding)
-                    .labelsHidden()
-                    .tint(Color.roomie.pine)
+        HStack(spacing: 12) {
+            if let icon {
+                icon
+                    .renderingMode(.template)
+                    .foregroundStyle(iconTint)
+                    .frame(width: 40, height: 40)
+                    .background(iconBackground)
+                    .clipShape(Circle())
             }
+
+            VStack(alignment: .leading, spacing: 0) {
+                title.text
+                    .roomieFont(.bodyStrong)
+                    .foregroundStyle(Color.roomie.ink)
+
+                if !subtitle.isEmpty {
+                    subtitle.text
+                        .roomieFont(.caption)
+                        .foregroundStyle(Color.roomie.mute)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Toggle("", isOn: currentBinding)
+                .labelsHidden()
+                .tint(Color.roomie.pine)
+                // `ScrollView` recorta el borde del interruptor.
+                .padding(.trailing, 4)
         }
+        .flatRow()
     }
 }
 

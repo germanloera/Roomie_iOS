@@ -33,6 +33,16 @@ struct NotificationRepositoryTests {
         #expect(repository.unreadCount == 2)
     }
 
+    @Test("Los filtros separan los no leídos, los pagos y el resto")
+    func filters() async throws {
+        try await load([makeNotification("pago", isRead: true), makeNotification("chat", chatId: "c")])
+        let vm = NotificationsViewModel(repository: repository)
+        #expect(vm.notifications(.all).count == 2)
+        #expect(vm.notifications(.unread).map(\.id) == ["chat"])
+        #expect(vm.notifications(.payments).map(\.id) == ["pago"])
+        #expect(vm.notifications(.house).map(\.id) == ["chat"])
+    }
+
     @Test("Marca como leído y retira el aviso del sistema")
     func marksAsRead() async throws {
         try await load([makeNotification("a"), makeNotification("b")])

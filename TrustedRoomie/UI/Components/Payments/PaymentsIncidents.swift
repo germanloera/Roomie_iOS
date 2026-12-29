@@ -18,7 +18,7 @@ public struct PaymentsIncidents: View {
 
     public var body: some View {
         ScrollView(.vertical) {
-            LazyVStack(alignment: .leading, spacing: 15) {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 if let vm {
                     if vm.canReport {
                         BaseSimpleButton(text: "payments.report_incident", systemIcon: "plus", onTap: vm.startIncident)

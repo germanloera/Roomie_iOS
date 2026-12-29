@@ -29,7 +29,9 @@ public struct PublishRules: View {
             },
             onRemove: { index, _ in
                 vm.rules.remove(at: index)
-            }
+            },
+            suggestions: L10n.string("listing.presets.rules").components(separatedBy: "|"),
+            onAddSuggestion: { vm.rules.append(ListingRule(ruleText: $0, displayOrder: vm.rules.count)) }
         )
         
        

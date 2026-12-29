@@ -11,7 +11,6 @@ struct PlannerEventTab: View {
     let vm: AgendaViewModel
 
     var body: some View {
-        AddEventItem(isSaving: vm.isSaving, onAdd: vm.addEvent)
 
         if vm.house.events.isEmpty {
             Text("planner.events.empty")

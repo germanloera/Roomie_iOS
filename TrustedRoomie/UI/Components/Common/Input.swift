@@ -154,6 +154,8 @@ public struct Input: View {
                 ZStack(alignment: .topLeading) {
                     if displayFormattedText.isEmpty {
                         placeHolder.text
+                            // Un correo de ejemplo se interpreta como enlace y saldría en azul.
+                            .tint(Color.roomie.mute)
                             .roomieFont(.body)
                             .foregroundStyle(Color.roomie.mute)
                             .padding(.top, lines > 1 ? 2 : 0)
@@ -418,6 +420,8 @@ public struct InputWithIcon: View {
             ZStack(alignment: .leading) {
                 if currentTextBinding.wrappedValue.isEmpty {
                     placeHolder.text
+                        // Un correo de ejemplo se interpreta como enlace y saldría en azul.
+                        .tint(Color.roomie.mute)
                         .roomieFont(.body)
                         .foregroundStyle(Color.roomie.mute)
                 }

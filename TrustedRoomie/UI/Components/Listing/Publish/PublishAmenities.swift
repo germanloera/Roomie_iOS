@@ -28,7 +28,9 @@ public struct PublishAmenities: View {
             },
             onRemove: { index, _ in
                 vm.amenities.remove(at: index)
-            }
+            },
+            suggestions: L10n.string("listing.presets.amenities").components(separatedBy: "|"),
+            onAddSuggestion: { vm.amenities.append(ListingAmenity(name: $0)) }
         )
         
     }

@@ -33,11 +33,7 @@ public struct ListingLocationSection: View {
        
         let place = self.listing.getMapPlace()
 
-        VStack(alignment: .leading, spacing: 8) {
-            Text(listing.name.orEmpty.uppercased())
-                .roomieFont(.section)
-                .foregroundStyle(Color.roomie.mute)
-
+        FlatSection(title: L10n.string(vm.showsExactAddress == true ? "common.address" : "listing.detail.location")) {
             ZStack {
 
                 Map(initialPosition: initialPosition, interactionModes: []) {

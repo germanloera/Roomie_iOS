@@ -41,9 +41,10 @@ public struct RoomieSectionHeader: View {
 
     public var body: some View {
         HStack(alignment: .center) {
-            text.text.textCase(.uppercase)
-                .roomieFont(.section)
-                .foregroundStyle(Color.roomie.mute)
+            text.text
+                .roomieFont(.bodyStrong)
+                .foregroundStyle(Color.roomie.ink)
+                .accessibilityAddTraits(.isHeader)
 
             Spacer()
 
@@ -60,6 +61,7 @@ public struct RoomieSectionHeader: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .padding(.top, 20)
     }
 }
 
