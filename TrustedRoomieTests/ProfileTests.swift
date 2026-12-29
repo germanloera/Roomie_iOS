@@ -41,4 +41,38 @@ struct ProfileTests {
         #expect(await !vm.saveChanges())
         #expect(vm.errorMessage == L10n.string("payments.error.generic"))
     }
+
+    private func makeOwner() -> ProfileViewModel {
+        let vm = makeModel()
+        vm.user = User(id: "ana", name: "Ana")
+        vm.home = Property(id: "casa", titularUserId: "ANA", name: "Roma", ownerLivesInProperty: true)
+        return vm
+    }
+
+    @Test func savesWhetherTheOwnerLivesThere() async {
+        let vm = makeOwner()
+        await vm.setLivesInHome(false)
+        #expect(server.writes == ["lives casa false"])
+        #expect(vm.home?.ownerLivesInProperty == false)
+        #expect(vm.home?.name == "Roma")
+        #expect(vm.homeErrorMessage == nil && !vm.isSavingHome)
+    }
+
+    @Test func theSwitchReturnsWhenSavingFails() async {
+        let vm = makeOwner()
+        server.failingWrite = "lives"
+        await vm.setLivesInHome(false)
+        #expect(vm.home?.ownerLivesInProperty == true)
+        #expect(vm.homeErrorMessage == L10n.string("payments.error.generic"))
+        #expect(!vm.isSavingHome)
+    }
+
+    @Test("La casa de otro titular no se puede cambiar")
+    func doesNotChangeSomeoneElsesHome() async {
+        let vm = makeOwner()
+        vm.home?.titularUserId = "luis"
+        #expect(!vm.ownsHome)
+        await vm.setLivesInHome(false)
+        #expect(server.writes.isEmpty)
+    }
 }

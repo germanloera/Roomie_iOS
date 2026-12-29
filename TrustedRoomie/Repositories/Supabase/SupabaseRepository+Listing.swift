@@ -142,6 +142,17 @@ public extension SupabaseRepository {
             .value
     }
 
+    func setOwnerLivesInProperty(_ lives: Bool, propertyId: String) async throws -> Property {
+        let client = await provider.awaitClient()
+        return try await client.from("properties")
+            .update(["owner_lives_in_property": lives])
+            .eq("id", value: propertyId)
+            .select()
+            .single()
+            .execute()
+            .value
+    }
+
     func updateListing(_ listing: Listing) async throws -> Listing {
         let client = await provider.awaitClient()
         let changes: [String: AnyJSON] = [

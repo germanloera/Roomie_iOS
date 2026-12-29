@@ -136,6 +136,10 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         try write("insert property")
         return property
     }
+    func setOwnerLivesInProperty(_ lives: Bool, propertyId: String) async throws -> Property {
+        try write("lives \(propertyId) \(lives)")
+        return Property(id: propertyId, ownerLivesInProperty: lives)
+    }
     func updateProperty(_ property: Property) async throws -> Property {
         try write("update property")
         return property

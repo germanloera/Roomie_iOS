@@ -23,12 +23,21 @@ public final class ProfileViewModel {
     public var history: [TenantResidenceHistory] = []
     public var reviews: [Review] = []
     /// Casa donde vive y su anuncio, o nil si no tiene.
-    public private(set) var home: Property?
+    public var home: Property?
     public private(set) var homeListing: ListingWithProperty?
 
     /// Promedio de estrellas recibidas, o nil si aún no tiene reseñas.
     public var averageRating: Double? {
         reviews.isEmpty ? nil : Double(reviews.reduce(0) { $0 + $1.stars }) / Double(reviews.count)
+    }
+
+    public private(set) var isSavingHome = false
+    public var homeErrorMessage: String?
+
+    /// El titular puede vivir en la casa de otra persona; solo puede cambiar la suya.
+    public var ownsHome: Bool {
+        guard let home, canEdit else { return false }
+        return home.titularUserId.lowercased() == user.id.orEmpty.lowercased()
     }
 
     public var isLoading = false
@@ -126,6 +135,22 @@ extension ProfileViewModel{
         return true
     }
     
+    /// Guarda si el titular vive en su propiedad. Si falla, el interruptor vuelve a su valor anterior.
+    public func setLivesInHome(_ lives: Bool) async {
+        guard ownsHome, !isSavingHome, let previous = home, let id = previous.id else { return }
+        isSavingHome = true
+        defer { isSavingHome = false }
+        home?.ownerLivesInProperty = lives
+        do {
+            home?.ownerLivesInProperty = try await supabaseRepository
+                .setOwnerLivesInProperty(lives, propertyId: id).ownerLivesInProperty
+        } catch {
+            e("ProfileViewModel -> setLivesInHome ", error: error)
+            home?.ownerLivesInProperty = previous.ownerLivesInProperty
+            homeErrorMessage = L10n.string("payments.error.generic")
+        }
+    }
+
     /// Cierra la sesión activa a través de AuthRepository.
     public func signOut() async throws {
         try await authRepository.signOut()

@@ -6347,23 +6347,6 @@
         }
       }
     },
-    "profile.housing.lives_here_subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Includes my share of the utilities"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incluye mi aportación en los servicios"
-          }
-        }
-      }
-    },
     "profile.housing.title" : {
       "extractionState" : "manual",
       "localizations" : {

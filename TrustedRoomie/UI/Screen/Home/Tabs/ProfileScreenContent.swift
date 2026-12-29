@@ -28,8 +28,12 @@ public struct ProfileSessionStartedState: View {
                     }
                     
                     
-                    if vm.userRole == .leaseholder{
-                        ProfileIsLeaseHolderInAddress()
+                    if vm.userRole == .leaseholder, profileVM.ownsHome, let home = profileVM.home {
+                        ProfileIsLeaseHolderInAddress(
+                            isLivingHere: home.ownerLivesInProperty,
+                            isSaving: profileVM.isSavingHome,
+                            onChange: { lives in Task { await profileVM.setLivesInHome(lives) } }
+                        )
                     }
                     
                     if vm.userRole == .registered || vm.userRole == .leaseholder{
@@ -51,6 +55,7 @@ public struct ProfileSessionStartedState: View {
             .scrollIndicators(.hidden)
 
         }
+        .errorAlert($profileVM.homeErrorMessage)
     }
 }
 
