@@ -79,6 +79,10 @@ nonisolated public final class AuthRepositoryImpl: AuthRepository, @unchecked Se
                 if user.isAnonymous {
                     self.sessionSubject.send(.anonymous(userId: user.id.uuidString))
                 } else {
+                    // Solo al entrar: al renovar el token se conserva la sesión que ya se mostraba.
+                    if case .authenticated = self.sessionSubject.value {} else {
+                        self.sessionSubject.send(.loading)
+                    }
                     do {
                         let currentUser = try await self.repo.getCurrentUserData()
                         self.sessionSubject.send(.authenticated(

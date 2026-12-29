@@ -11,12 +11,13 @@ import UniformTypeIdentifiers
 @testable import TrustedRoomie
 
 @MainActor
-private final class FakePhotoFiles: ListingPhotoRepository {
+final class FakePhotoFiles: ListingPhotoRepository {
     struct Failure: Error {}
     /// Archivos que existen en Storage.
     var stored: [String] = []
     var failingFile: String?
     var failsToRemove = false
+    var onRemove: ((String) -> Void)?
 
     func upload(userId: String, listingId: String, fileUrl: String) async throws -> String {
         if fileUrl == failingFile { throw Failure() }
@@ -26,6 +27,7 @@ private final class FakePhotoFiles: ListingPhotoRepository {
     }
 
     func removeUnused(userId: String, listingId: String, keepUrls: [String]) async throws {
+        onRemove?("\(userId)/\(listingId) \(keepUrls)")
         if failsToRemove { throw Failure() }
         stored.removeAll { !keepUrls.contains($0) }
     }

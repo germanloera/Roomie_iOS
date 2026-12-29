@@ -9,12 +9,20 @@ import SwiftUI
 public final class OnboardingViewModel {
 
     private let auth: any AuthRepository
+    private let repository: any SupabaseRepositoryProtocol
+    private let photoFiles: any ListingPhotoRepository
     public private(set) var isLoading = false
     /// Último error, visible en el formulario hasta el siguiente intento.
     public private(set) var errorMessage: String?
 
-    public init(auth: any AuthRepository = AuthRepositoryImpl.shared) {
+    public init(
+        auth: any AuthRepository = AuthRepositoryImpl.shared,
+        repository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
+        photoFiles: any ListingPhotoRepository = ListingPhotoRepositoryImpl()
+    ) {
         self.auth = auth
+        self.repository = repository
+        self.photoFiles = photoFiles
     }
 
     public func signUp(email: String, password: String, name: String, router: NavigationRouter) {
@@ -47,6 +55,43 @@ public final class OnboardingViewModel {
             await auth.resetPassword(
                 email: email, code: code.trimmingCharacters(in: .whitespacesAndNewlines), newPassword: newPassword
             )
+        }
+    }
+
+    public func deleteAccount(router: NavigationRouter) {
+        submit(onSuccess: {
+            router.dismissBottomSheet()
+            router.popToRoot()
+        }) { [auth, repository, photoFiles] in
+            let userId: String
+            let listingIds: [String]
+            do {
+                guard let id = await repository.currentUserId() else { throw URLError(.userAuthenticationRequired) }
+                userId = id
+                // Antes de eliminar: después ya no se sabe qué fotos borrar.
+                listingIds = try await repository.getOwnListings(userId: id).compactMap(\.id)
+                try await repository.deleteAccount()
+            } catch {
+                e("OnboardingViewModel -> deleteAccount", error: error)
+                return .error(
+                    message: (error as? DeleteAccountError)?.errorDescription ?? L10n.string("settings.delete_account.error")
+                )
+            }
+
+            // La cuenta ya no existe: lo que falle desde aquí no se puede reintentar.
+            for listingId in listingIds {
+                do {
+                    try await photoFiles.removeUnused(userId: userId, listingId: listingId, keepUrls: [])
+                } catch {
+                    e("OnboardingViewModel -> deleteAccount photos", error: error)
+                }
+            }
+            do {
+                try await auth.signOut()
+            } catch {
+                e("OnboardingViewModel -> deleteAccount signOut", error: error)
+            }
+            return .success
         }
     }
 

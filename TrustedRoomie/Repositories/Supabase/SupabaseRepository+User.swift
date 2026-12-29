@@ -28,6 +28,15 @@ private struct UserUpdatePayload: Encodable {
     }
 }
 
+/// Motivo por el que el servidor no elimina la cuenta.
+nonisolated public enum DeleteAccountError: String, LocalizedError, CaseIterable {
+    case hasTenants = "has_tenants"
+
+    public var errorDescription: String? {
+        L10n.string("settings.delete_account.\(rawValue)")
+    }
+}
+
 public extension SupabaseRepository {
     /// Verifica de forma segura si Supabase está listo y existe una sesión autenticada (no anónima).
     func hasActiveAuthenticatedSession() async -> Bool {
@@ -146,6 +155,14 @@ public extension SupabaseRepository {
             .eq("id", value: userId.lowercased())
             .neq("role", value: UserRole.leaseholder.rawValue)
             .execute()
+    }
+
+    /// Elimina la cuenta de la sesión actual y su usuario de Auth. No borra los archivos de Storage.
+    func deleteAccount() async throws {
+        let client = await provider.awaitClient()
+        try await Self.translatingErrors(to: DeleteAccountError.self) {
+            try await client.rpc("delete_account").execute()
+        }
     }
 
     /// Realiza un upsert de los contactos de emergencia en la tabla `emergency_contacts`

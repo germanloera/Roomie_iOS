@@ -165,6 +165,16 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func addTitularOccupant(propertyId: String, userId: String) async throws { try write("occupant") }
     func markUserAsLeaseholder(userId: String) async throws { try write("role") }
 
+    // MARK: - Eliminar la cuenta
+
+    var deleteAccountError: (any Error)?
+    var onDeleteAccount: (() -> Void)?
+    func deleteAccount() async throws {
+        calls.append("deleteAccount")
+        onDeleteAccount?()
+        if let deleteAccountError { throw deleteAccountError }
+    }
+
     // MARK: - Perfil
 
     private(set) var savedContacts: [EmergencyContact] = []

@@ -13,7 +13,7 @@ public enum BottomSheetRoute: Identifiable {
     case deleteListing(listingTitle: String = L10n.string("sample.listing_title"), onDelete: (() -> Void)? = nil, onCancel: (() -> Void)? = nil)
     case notifyLeave(reason: String = LeaveReason.cambioDeCiudad.label, onConfirm: (() -> Void)? = nil, onCancel: (() -> Void)? = nil)
     case updateRent(onNotify: ((String, String) -> Void)? = nil)
-    case custom(id: String = UUID().uuidString, showDragHandle: Bool = true, content: AnyView)
+    case custom(id: String = UUID().uuidString, showDragHandle: Bool = true, canDismiss: () -> Bool = { true }, content: AnyView)
 
     public var id: String {
         switch self {
@@ -25,7 +25,7 @@ public enum BottomSheetRoute: Identifiable {
             return "notifyLeave_\(reason)"
         case .updateRent:
             return "updateRent"
-        case .custom(let id, _, _):
+        case .custom(let id, _, _, _):
             return "custom_\(id)"
         }
     }
@@ -150,15 +150,15 @@ public struct BottomSheetGraphModifier: ViewModifier {
                                 )
                             }
 
-                        case .custom(_, let showDragHandle, let customView):
+                        case .custom(_, let showDragHandle, let canDismiss, let customView):
                             BaseBottomSheet(
                                 isPresented: Binding(
                                     get: { router.activeBottomSheet != nil },
-                                    set: { if !$0 { router.dismissBottomSheet() } }
+                                    set: { if !$0, canDismiss() { router.dismissBottomSheet() } }
                                 ),
                                 showDragHandle: showDragHandle,
                                 onDismissRequest: {
-                                    router.dismissBottomSheet()
+                                    if canDismiss() { router.dismissBottomSheet() }
                                 }
                             ) {
                                 customView

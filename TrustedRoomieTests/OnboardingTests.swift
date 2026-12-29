@@ -36,6 +36,95 @@ struct OnboardingTests {
         #expect(auth.calls.last == "resetPassword ana@correo.com 123456")
     }
 
+    // MARK: - Eliminar la cuenta
+
+    /// Con dos anuncios, la hoja abierta y Configuración a la vista.
+    private func makeAccount() -> (vm: OnboardingViewModel, server: FakeSupabaseRepository, files: FakePhotoFiles) {
+        let server = FakeSupabaseRepository()
+        let files = FakePhotoFiles()
+        server.ownListings = [ListingWithProperty(id: "a"), ListingWithProperty(id: "b")]
+        router.navigate(to: OnboardingRoute.Login)
+        router.presentBottomSheet(.logout(userEmail: ""))
+        return (OnboardingViewModel(auth: auth, repository: server, photoFiles: files), server, files)
+    }
+
+    @Test func deletingTheAccountFollowsTheOrder() async {
+        let (vm, server, files) = makeAccount()
+        var steps: [String] = []
+        server.onDeleteAccount = { steps += server.calls }
+        files.onRemove = { steps.append("photos \($0)") }
+        auth.onSignOut = { steps.append("signOut") }
+
+        vm.deleteAccount(router: router)
+        #expect(router.isBottomSheetPresented)
+        #expect(await eventually { router.path.isEmpty })
+        #expect(steps == ["own user-1", "deleteAccount", "photos user-1/a []", "photos user-1/b []", "signOut"])
+        #expect(!router.isBottomSheetPresented)
+        #expect(vm.errorMessage == nil)
+    }
+
+    @Test(arguments: [
+        (DeleteAccountError.hasTenants as any Error, "settings.delete_account.has_tenants"),
+        (URLError(.timedOut), "settings.delete_account.error")
+    ])
+    func aRejectedDeletionKeepsTheSession(error: any Error, key: String) async {
+        let (vm, server, files) = makeAccount()
+        var removed = 0
+        files.onRemove = { _ in removed += 1 }
+        server.deleteAccountError = error
+
+        vm.deleteAccount(router: router)
+        #expect(await eventually { vm.errorMessage == L10n.string(key) })
+        #expect(L10n.string(key) != key)
+        #expect(!vm.isLoading)
+        #expect(removed == 0)
+        #expect(auth.calls.isEmpty)
+        #expect(router.isBottomSheetPresented)
+        #expect(!router.path.isEmpty)
+    }
+
+    @Test func withoutTheListingsNothingIsDeleted() async {
+        let (vm, server, _) = makeAccount()
+        server.ownListings = nil
+
+        vm.deleteAccount(router: router)
+        #expect(await eventually { vm.errorMessage == L10n.string("settings.delete_account.error") })
+        #expect(!server.calls.contains("deleteAccount"))
+        #expect(auth.calls.isEmpty)
+    }
+
+    @Test func failuresAfterTheDeletionDoNotStopTheExit() async {
+        let (vm, _, files) = makeAccount()
+        var removed = 0
+        files.onRemove = { _ in removed += 1 }
+        files.failsToRemove = true
+        auth.signOutFails = true
+
+        vm.deleteAccount(router: router)
+        #expect(await eventually { router.path.isEmpty })
+        #expect(removed == 2)
+        #expect(auth.calls == ["signOut"])
+        #expect(!router.isBottomSheetPresented)
+        #expect(vm.errorMessage == nil)
+    }
+
+    @Test func twoTapsDeleteOnce() async {
+        let (vm, server, _) = makeAccount()
+        vm.deleteAccount(router: router)
+        vm.deleteAccount(router: router)
+        #expect(await eventually { router.path.isEmpty })
+        #expect(server.calls.count { $0 == "deleteAccount" } == 1)
+        #expect(auth.calls == ["signOut"])
+    }
+
+    @Test func signingInFromProfileStaysInProfile() {
+        #expect(HomeTabs.initialTab(for: .registered, fromProfile: true) == HomeTabsRegistered.profile.id)
+        #expect(HomeTabs.initialTab(for: .tenant, fromProfile: true) == HomeTabsTenantLeaseholder.profile.id)
+        #expect(HomeTabs.initialTab(for: .leaseholder, fromProfile: true) == HomeTabsTenantLeaseholder.profile.id)
+        #expect(HomeTabs.initialTab(for: .new, fromProfile: true) == 0)
+        #expect(HomeTabs.initialTab(for: .registered, fromProfile: false) == 0)
+    }
+
     @Test(arguments: [("Segura#2026", "Segura#2026", true), ("Segura#2026", "otra", false), ("segura#2026", "segura#2026", false), ("Aa#1", "Aa#1", false)])
     func newPasswordRules(password: String, confirmation: String, isValid: Bool) {
         #expect(NewPasswordFields.isValid(password, confirmation: confirmation) == isValid)

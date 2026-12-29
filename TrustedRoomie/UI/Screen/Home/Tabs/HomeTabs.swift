@@ -15,12 +15,25 @@ public struct HomeTabs: View {
     @Environment(PaymentsViewModel.self) private var paymentsVM: PaymentsViewModel?
     private let notificationRouter = NotificationRouter.shared
 
-    @State private var selection: Int = 0
+    @State private var selection: Int
+    @Binding private var isGuestInProfile: Bool
     @State private var tab: TabEnum = .map
     private var currentUserType: UserRole
 
-    public init(userType: UserRole) {
+    public init(userType: UserRole, isGuestInProfile: Binding<Bool>) {
         currentUserType = userType
+        _isGuestInProfile = isGuestInProfile
+        _selection = State(initialValue: Self.initialTab(for: userType, fromProfile: isGuestInProfile.wrappedValue))
+    }
+
+    /// Quien inicia sesión desde Perfil se queda en Perfil; los demás empiezan en la primera pestaña.
+    static func initialTab(for role: UserRole, fromProfile: Bool) -> Int {
+        guard fromProfile else { return 0 }
+        return switch role {
+        case .new: 0
+        case .registered: HomeTabsRegistered.profile.id
+        case .tenant, .leaseholder: HomeTabsTenantLeaseholder.profile.id
+        }
     }
 
     public var body: some View {
@@ -79,7 +92,9 @@ public struct HomeTabs: View {
                     }
                 }
             }
-                
+            .onChange(of: selection, initial: true) {
+                isGuestInProfile = selection == HomeTabsUnregistered.profile.id
+            }
 
         case .registered:
             TabView(selection: $selection) {

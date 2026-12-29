@@ -8122,6 +8122,57 @@
         }
       }
     },
+    "settings.delete_account.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account could not be deleted. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar la cuenta. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "settings.delete_account.has_tenants" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People still live in your home. Complete their move-out and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún hay personas viviendo en tu casa. Finaliza su salida y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "settings.delete_account.warning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile, listings and messages will be deleted, and you will leave the home you live in. Payments and reviews you share with other people are kept without your name. This action can't be undone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se borrarán tu perfil, tus anuncios y tus mensajes, y saldrás de la casa donde vives. Los pagos y reseñas que compartes con otras personas se conservan sin tu nombre. Esta acción no se puede deshacer."
+          }
+        }
+      }
+    },
     "settings.logout" : {
       "extractionState" : "manual",
       "localizations" : {

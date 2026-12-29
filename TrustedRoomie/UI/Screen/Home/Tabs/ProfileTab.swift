@@ -21,7 +21,10 @@ public struct ProfileTab: View {
 
     public var body: some View {
         Group {
-            if startupViewmodel.userRole == .new {
+            if case .loading = startupViewmodel.session {
+                // La sesión llega un instante después de crear la pestaña.
+                Color.clear
+            } else if startupViewmodel.userRole == .new {
                 ProfileEmptyState()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             } else {

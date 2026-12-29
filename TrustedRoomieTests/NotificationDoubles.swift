@@ -61,7 +61,13 @@ final class FakeAuthRepository: AuthRepository, @unchecked Sendable {
         refreshes += 1
         return User()
     }
-    func signOut() async throws {}
+    var signOutFails = false
+    var onSignOut: (() -> Void)?
+    func signOut() async throws {
+        calls.append("signOut")
+        onSignOut?()
+        if signOutFails { throw URLError(.notConnectedToInternet) }
+    }
 }
 
 /// No atiende la cancelación, como un callback que nunca llega.

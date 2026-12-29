@@ -76,6 +76,24 @@ public struct SettingsScreen: View {
                               
                             }
                             .padding(6)
+
+                            SettingOptionItemContent(
+                                title: "settings.delete_account",
+                                icon: Image("trash_icon"),
+                                titleColor: Color.roomie.destructive,
+                                iconBackground: .clear,
+                                iconTint: Color.roomie.destructive,
+                                rightIcon: nil
+                            ) {
+                                // Uno por apertura: así no queda el error de un intento anterior.
+                                let vm = OnboardingViewModel()
+                                router.presentBottomSheet(.custom(
+                                    showDragHandle: false,
+                                    canDismiss: { !vm.isLoading },
+                                    content: AnyView(DeleteAccountBottomSheetContent(vm: vm))
+                                ))
+                            }
+                            .padding(6)
                         }
                         .frame(maxWidth: .infinity)
                         .background(Color.roomie.destructiveContainer)

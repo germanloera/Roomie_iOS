@@ -18,6 +18,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     @discardableResult
     func updateUserData(_ newData: User, saveLocally: Bool) async throws -> User
     func markUserAsLeaseholder(userId: String) async throws
+    func deleteAccount() async throws
     func updateEmergencyContact(_ contacts: [EmergencyContact], saveLocally: Bool) async throws
     func getAvailableListing(policy: PersistencePolicy) async throws -> [Listing]
     func getUserHistory(userId: String, policy: PersistencePolicy) async throws -> [TenantResidenceHistory]

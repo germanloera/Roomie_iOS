@@ -15,6 +15,8 @@ public struct HomeScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
     @State private var startupViewmodel = StartupViewModel()
+    /// Aquí porque `HomeTabs` se vuelve a crear al cambiar de sesión.
+    @State private var isGuestInProfile = false
 
 
 
@@ -31,9 +33,9 @@ public struct HomeScreen: View {
             }
         case .authenticated(_, _, let userData):
             // `userData` puede ser el usuario de reserva si falló la primera carga.
-            HomeTabs(userType: sessionManager?.currentUser?.role ?? userData.role)
+            HomeTabs(userType: sessionManager?.currentUser?.role ?? userData.role, isGuestInProfile: $isGuestInProfile)
         case .guest, .anonymous:
-            HomeTabs(userType: .new)
+            HomeTabs(userType: .new, isGuestInProfile: $isGuestInProfile)
         case .error:
             loadError
         }
