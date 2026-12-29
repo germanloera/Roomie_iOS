@@ -123,7 +123,7 @@ public struct ChatMessageBox: View {
             } label: {
                 ZStack {
                     Circle()
-                        .fill(Color.roomie.warnFill)
+                        .fill(Color.roomie.clayFill)
                         .frame(width: 40, height: 40)
 
                     if UIImage(named: "send") != nil {

@@ -35,57 +35,59 @@ public extension Color {
 // MARK: - Roomie Primitives
 
 public enum RoomiePalette {
-    // Verdes / Pinos (Identidad principal)
-    public static let pinePrimaryLight = Color(hex: 0x1F4D45)
-    public static let pinePrimaryDark = Color(hex: 0x42A190)
-    public static let pineSecondaryLight = Color(hex: 0x2D6A5F)
-    public static let pineSecondaryDark = Color(hex: 0x34887A)
+    // Azules del diseño de Figma Make. Los nombres (pine, clay, sage…) son los de sus tokens.
+    // Mute, ok y warn van más oscuros que en Make en modo claro para llegar a 4.5:1.
+    // Azul principal
+    public static let pinePrimaryLight = Color(hex: 0x1F4F82)
+    public static let pinePrimaryDark = Color(hex: 0x6AAAF0)
+    public static let pineSecondaryLight = Color(hex: 0x2F6AA5)
+    public static let pineSecondaryDark = Color(hex: 0x4A8FD8)
     public static let pineSecondary = pineSecondaryLight
-    public static let pineContainerLight = Color(hex: 0xDCE6DD)
-    public static let pineContainerDark = Color(hex: 0x1E3A33)
-    public static let onPineContainerLight = Color(hex: 0x0C2B25)
-    public static let onPineContainerDark = Color(hex: 0x97F3E0)
+    public static let pineContainerLight = Color(hex: 0xDBE8F5)
+    public static let pineContainerDark = Color(hex: 0x1B2D45)
+    public static let onPineContainerLight = Color(hex: 0x12304F)
+    public static let onPineContainerDark = Color(hex: 0xBFDCFA)
     public static let ColorPine = pinePrimaryLight
 
-    // Terracota / Clay (Acento cálido de acciones y estados)
-    public static let clayPrimaryLight = Color(hex: 0xC8643B)
-    public static let clayPrimaryDark = Color(hex: 0xE07A50)
-    public static let clayContainerLight = Color(hex: 0xFFE0D2)
-    public static let clayContainerDark = Color(hex: 0x6A2B12)
-    public static let onClayContainerLight = Color(hex: 0x3E180A)
-    public static let onClayContainerDark = Color(hex: 0xFFFFDBCF)
+    // Clay (acento de acciones y estados)
+    public static let clayPrimaryLight = Color(hex: 0x2F6FB3)
+    public static let clayPrimaryDark = Color(hex: 0x4A8FD8)
+    public static let clayContainerLight = Color(hex: 0xDBE8F5)
+    public static let clayContainerDark = Color(hex: 0x1B2D45)
+    public static let onClayContainerLight = Color(hex: 0x12304F)
+    public static let onClayContainerDark = Color(hex: 0xBFDCFA)
     public static let colorClay = clayPrimaryLight
 
-    // Fondos y Superficies Cálidas
-    public static let paperLight = Color(hex: 0xF4F2EC)
-    public static let paperDark = Color(hex: 0x121816)
-    public static let cardLight = Color(hex: 0xFFFDF9)
-    public static let cardDark = Color(hex: 0x18211E)
+    // Fondos y superficies
+    public static let paperLight = Color(hex: 0xF1F6FB)
+    public static let paperDark = Color(hex: 0x0F1A2A)
+    public static let cardLight = Color(hex: 0xFBFDFF)
+    public static let cardDark = Color(hex: 0x162438)
     public static let cardGlassLight = Color(argb: 0xA3FFFFFF) // 64% White glass
-    public static let cardGlassDark = Color(argb: 0xC218211E)  // 76% Dark glass
+    public static let cardGlassDark = Color(argb: 0xC2162438)  // 76% Dark glass
 
     // Textos y Neutros
-    public static let inkLight = Color(hex: 0x1F2A27)
-    public static let inkDark = Color(hex: 0xF0F4F2)
-    public static let muteLight = Color(hex: 0x5E6763)
-    public static let muteDark = Color(hex: 0x9AA5A1)
+    public static let inkLight = Color(hex: 0x1B2A3D)
+    public static let inkDark = Color(hex: 0xE9F1FA)
+    public static let muteLight = Color(hex: 0x566A80)
+    public static let muteDark = Color(hex: 0x9BB0C7)
     public static let ColorInk = inkLight
     public static let ColorMute = muteLight
 
     // Bordes y Superficies Auxiliares
-    public static let lineLight = Color(hex: 0xE6DECE)
-    public static let lineDark = Color(hex: 0x2A3834)
-    public static let sandLight = Color(hex: 0xEFE6D6)
-    public static let sandDark = Color(hex: 0x1A2421)
+    public static let lineLight = Color(hex: 0xD7E2EE)
+    public static let lineDark = Color(hex: 0x2A3D57)
+    public static let sandLight = Color(hex: 0xE8EFF8)
+    public static let sandDark = Color(hex: 0x172538)
     public static let ColorSand = sandLight
-    public static let sageLight = Color(hex: 0xDCE6DD)
-    public static let sageDark = Color(hex: 0x1E2C28)
+    public static let sageLight = Color(hex: 0xDBE8F5)
+    public static let sageDark = Color(hex: 0x1B2D45)
 
     // Estados de Validación
-    public static let okLight = Color(hex: 0x2E7D55)
-    public static let okDark = Color(hex: 0x38A169)
+    public static let okLight = Color(hex: 0x247069)
+    public static let okDark = Color(hex: 0x3FB0A5)
     public static let warnLight = Color(hex: 0x8F5C14)
-    public static let warnDark = Color(hex: 0xD69E2E)
+    public static let warnDark = Color(hex: 0xD9A441)
     public static let errorLight = Color(hex: 0xBA1A1A)
     public static let errorDark = Color(hex: 0xFFB4AB)
 
@@ -113,13 +115,13 @@ public enum RoomiePalette {
     public static let buttonGlassDark = Color.white.opacity(0.15)
 
     // Gradientes de Fotos
-    public static let photoGradientStartLight = Color(hex: 0xB3DBC7)
-    public static let photoGradientEndLight = Color(hex: 0x69BFB8)
-    public static let photoGradientStartDark = Color(hex: 0x1E3A33)
-    public static let photoGradientEndDark = Color(hex: 0x2D6A5F)
+    public static let photoGradientStartLight = Color(hex: 0xCEE2F6)
+    public static let photoGradientEndLight = Color(hex: 0x8FB6DE)
+    public static let photoGradientStartDark = Color(hex: 0x1B2D45)
+    public static let photoGradientEndDark = Color(hex: 0x2F6AA5)
 
     // Mapa & Mensajes
-    public static let colorMapBg = Color(hex: 0xE8EADC)
+    public static let colorMapBg = Color(hex: 0xE8EFF8)
     public static let mapBg = colorMapBg
     public static let colorMapBorder = lineLight
     public static let mapBorder = colorMapBorder
@@ -130,7 +132,7 @@ public enum RoomiePalette {
 
     // Alpha colors / Helpers
     public static let white_A68 = Color.white.opacity(0.68)
-    public static let beige_A45_D6 = Color(hex: 0xEFE6D6).opacity(0.75)
+    public static let beige_A45_D6 = Color(hex: 0xE8EFF8).opacity(0.75)
     public static let white_A78 = Color.white.opacity(0.78)
     public static let white_A45 = Color.white.opacity(0.45)
 
@@ -155,28 +157,28 @@ public enum RoomiePalette {
     public static let colorNavGlass = Color(argb: 0x94FFFFFF)
 
     // Notificación de solicitud de salida (Leaving Request Notification)
-    public static let leavingRequestBgLight = Color(hex: 0xFFF7ED)
-    public static let leavingRequestBgDark = Color(hex: 0x2C1C14)
-    public static let leavingRequestBorderLight = Color(argb: 0x66C8643B)
-    public static let leavingRequestBorderDark = Color(argb: 0x66E07A50)
-    public static let leavingRequestShadowLight = Color(argb: 0x141F2A27)
+    public static let leavingRequestBgLight = Color(hex: 0xE8EFF8)
+    public static let leavingRequestBgDark = Color(hex: 0x172538)
+    public static let leavingRequestBorderLight = Color(argb: 0x662F6FB3)
+    public static let leavingRequestBorderDark = Color(argb: 0x664A8FD8)
+    public static let leavingRequestShadowLight = Color(argb: 0x141B2A3D)
     public static let leavingRequestShadowDark = Color(argb: 0x40000000)
 
     // Notificación informativa de invitación (SendInvite)
-    public static let inviteNoticeBgLight = Color(argb: 0xBFDCE6DD)
-    public static let inviteNoticeBgDark = Color(argb: 0xBF1E3830)
+    public static let inviteNoticeBgLight = Color(argb: 0xBFDBE8F5)
+    public static let inviteNoticeBgDark = Color(argb: 0xBF1B2D45)
 
     // Tarjeta verde de cabecera (HomeGreenHeaderCard)
-    public static let homeGreenCardBgLight = Color(hex: 0x0C2B25)
-    public static let homeGreenCardBgDark = Color(hex: 0x162E29)
+    public static let homeGreenCardBgLight = Color(hex: 0x1F4F82)
+    public static let homeGreenCardBgDark = Color(hex: 0x1B2D45)
     public static let homeGreenCardTextLight = Color.white
     public static let homeGreenCardTextDark = Color.white
     public static let homeGreenCardSubtitleLight = Color(argb: 0xCCFFFFFF)
     public static let homeGreenCardSubtitleDark = Color(argb: 0xB3FFFFFF)
 
     // Gradients
-    public static let DarkCardGradientStart = Color(hex: 0x1C2726)
-    public static let DarkCardGradientEnd = Color(hex: 0x141D1A)
+    public static let DarkCardGradientStart = Color(hex: 0x1A2A42)
+    public static let DarkCardGradientEnd = Color(hex: 0x121F32)
 
     public static let cardContainerGradientLight = LinearGradient(
         colors: [
@@ -209,9 +211,9 @@ public enum RoomiePalette {
     )
 
     public static let White_AC2 = Color(argb: 0xC2FFFFFF)
-    public static let Beige_E9 = Color(argb: 0xB2F6F1E9)
-    public static let Green1B = Color(red: 0.09, green: 0.12, blue: 0.11)
-    public static let Black12 = Color(red: 0.05, green: 0.08, blue: 0.07)
+    public static let Beige_E9 = Color(argb: 0xB2ECF4FC)
+    public static let Green1B = Color(hex: 0x121F32)
+    public static let Black12 = Color(hex: 0x0C1626)
 
     public static let ScreenBgBrushLight = LinearGradient(
         stops: [
@@ -537,8 +539,8 @@ public struct RoomieColorTokens {
 
 // Fondos sobre los que va texto blanco: contraste de 4.5:1 o más en claro y oscuro.
 public extension RoomieColorTokens {
-    var pineFill: Color { .dynamic(light: RoomiePalette.pinePrimaryLight, dark: Color(hex: 0x2D776A)) }
-    var clayFill: Color { Color(hex: 0xB4552E) }
+    var pineFill: Color { .dynamic(light: RoomiePalette.pinePrimaryLight, dark: Color(hex: 0x2F6AA5)) }
+    var clayFill: Color { Color(hex: 0x2F6FB3) }
     var warnFill: Color { Color(hex: 0x8F5C14) }
 }
 

@@ -11,7 +11,7 @@ struct InitialsAvatar: View {
             .font(.custom(AppFont.DMSans.semiBold.name, fixedSize: size * 0.38))
             .foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(Color.roomie.warnFill, in: Circle())
+            .background(Color.roomie.clayFill, in: Circle())
             .accessibilityHidden(true)
     }
 }
