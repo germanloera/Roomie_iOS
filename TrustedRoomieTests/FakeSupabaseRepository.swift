@@ -264,7 +264,12 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     var pastMembers: [HouseOccupant] = []
     func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant] { members }
     func getPastOccupants(propertyId: String) async throws -> [HouseOccupant] { pastMembers }
-    func getReviewsWritten(propertyId: String, authorUserId: String) async throws -> [Review] { [] }
+    var residences: [Residence] = []
+    var writtenReviews: [Review] = []
+    private(set) var createdReviews: [NewReview] = []
+    func getResidences() async throws -> [Residence] { residences }
+    func getReviewsWritten(authorUserId: String) async throws -> [Review] { writtenReviews }
+    func createReview(_ review: NewReview) async throws { createdReviews.append(review) }
 
     // MARK: - Pagos
 
@@ -306,5 +311,4 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review] { throw Failure() }
     func startListingChat(listingId: String) async throws -> String { throw Failure() }
     func sendMessage(id: String, chatId: String, senderId: String, text: String) async throws -> ChatMessage { throw Failure() }
-    func createReview(_ review: NewReview) async throws { throw Failure() }
 }

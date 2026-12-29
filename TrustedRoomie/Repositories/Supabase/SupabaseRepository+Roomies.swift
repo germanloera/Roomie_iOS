@@ -8,7 +8,7 @@ import Supabase
 
 /// Errores propios de las escrituras de Roomies.
 nonisolated public enum RoomiesError: LocalizedError {
-    /// El usuario ya reseñó a este inquilino en la propiedad.
+    /// El usuario ya dejó esta reseña.
     case alreadyReviewed
 
     public var errorDescription: String? {
@@ -153,13 +153,19 @@ public extension SupabaseRepository {
         }
     }
 
-    /// Reseñas escritas por el usuario en la propiedad.
-    func getReviewsWritten(propertyId: String, authorUserId: String) async throws -> [Review] {
+    /// Casas donde vive o vivió como inquilino, de la más reciente a la más antigua.
+    /// Es una función porque quien ya se mudó no puede leer `properties`.
+    func getResidences() async throws -> [Residence] {
+        let client = await provider.awaitClient()
+        return try await client.rpc("get_my_residences").execute().value
+    }
+
+    /// Reseñas escritas por el usuario.
+    func getReviewsWritten(authorUserId: String) async throws -> [Review] {
         let client = await provider.awaitClient()
         return try await client
             .from("reviews")
             .select()
-            .eq("property_id", value: propertyId)
             .eq("author_user_id", value: authorUserId)
             .execute()
             .value
@@ -167,6 +173,11 @@ public extension SupabaseRepository {
 
     func createReview(_ review: NewReview) async throws {
         let client = await provider.awaitClient()
-        try await client.from("reviews").insert(review).execute()
+        do {
+            try await client.from("reviews").insert(review).execute()
+        } catch let error as PostgrestError where error.code == "23505" {
+            // Índice único: se envió desde otro dispositivo.
+            throw RoomiesError.alreadyReviewed
+        }
     }
 }

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Pantalla para calificar y dejar una reseña a un roomie o inquilino.
+/// Pantalla para calificar y dejar una reseña a un inquilino, al titular o al lugar.
 /// Equivalente en SwiftUI al composable `RateRoomie` de Jetpack Compose (`ui.screen.home`).
 @MainActor
 public struct RateRoomie: View {
@@ -26,7 +26,7 @@ public struct RateRoomie: View {
 
     private func content(vm: RoomiesViewModel) -> some View {
         @Bindable var vm = vm
-        let name = vm.selectedRoomie?.displayName ?? ""
+        let name = vm.reviewTarget?.name ?? ""
 
         return VStack {
             VStack(alignment: .leading, spacing: 10) {

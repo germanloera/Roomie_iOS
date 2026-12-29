@@ -6466,6 +6466,23 @@
         }
       }
     },
+    "profile.residences.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate where you've lived"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Califica donde has vivido"
+          }
+        }
+      }
+    },
     "profile.reviews.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6608,13 +6625,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You already reviewed this roommate."
+            "value" : "You already left this review."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya reseñaste a este roomie."
+            "value" : "Ya dejaste esta reseña."
           }
         }
       }
@@ -7618,13 +7635,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reviews of the host appear on the listing. Reviews of tenants appear on their profile."
+            "value" : "Reviews of the host and the place appear on the listing. Reviews of tenants appear on their profile."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las reseñas del titular aparecen en el anuncio. Las de inquilinos, en su perfil."
+            "value" : "Las reseñas del titular y del lugar aparecen en el anuncio. Las de inquilinos, en su perfil."
           }
         }
       }
@@ -7693,6 +7710,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu opinión ayuda a mantener una comunidad de confianza"
+          }
+        }
+      }
+    },
+    "roomies.rate.subtitle_place" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reseña del lugar"
+          }
+        }
+      }
+    },
+    "roomies.rate.subtitle_titular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Host review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reseña del titular"
           }
         }
       }

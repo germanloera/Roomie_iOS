@@ -25,6 +25,8 @@ public final class RoomiesViewModel {
     /// Salidas sin finalizar: el titular ve las de su casa; el inquilino, la suya.
     public private(set) var exitRequests: [ExitRequest] = []
     public private(set) var writtenReviews: [Review] = []
+    /// Casas donde vive o vivió como inquilino. No dependen de la ocupación vigente.
+    public private(set) var residences: [Residence] = []
     public private(set) var isLoading = false
     /// Indica si ya se consultó la ocupación del usuario actual sin error.
     public private(set) var hasLoadedOccupancy = false
@@ -37,6 +39,7 @@ public final class RoomiesViewModel {
     public var leaveComment = ""
     /// Solo la envía el titular, que es quien define la fecha.
     public var leaveDate = Date.now
+    public private(set) var reviewTarget: ReviewTarget?
     public var reviewStars = 0
     public var reviewComment = ""
     public private(set) var isSubmitting = false
@@ -101,7 +104,10 @@ public final class RoomiesViewModel {
         isLoading = false
         errorMessage = nil
         clearHouse()
+        writtenReviews = []
+        residences = []
         selectRoomie(nil)
+        selectReview(nil)
     }
 
     private func clearHouse() {
@@ -109,7 +115,6 @@ public final class RoomiesViewModel {
         members = []
         history = []
         exitRequests = []
-        writtenReviews = []
     }
 }
 
@@ -152,15 +157,28 @@ extension RoomiesViewModel {
             async let exits: Void = load("getOpenExitRequests", revision) {
                 try await repository.getOpenExitRequests(propertyId: propertyId)
             } apply: { self.exitRequests = $0 }
-            async let reviews: Void = load("getReviewsWritten", revision) {
-                try await repository.getReviewsWritten(propertyId: propertyId, authorUserId: userId)
-            } apply: { self.writtenReviews = $0 }
-            _ = await (property, members, history, exits, reviews)
+            async let residences: Void = refreshResidences()
+            _ = await (property, members, history, exits, residences)
         } else {
             await refreshRoleIfMovedOut()
+            await refreshResidences()
         }
 
         if revision == loadRevision { isLoading = false }
+    }
+
+    /// Lo que se puede reseñar y lo ya reseñado; también lo usa el perfil.
+    public func refreshResidences() async {
+        guard let userId else { return }
+        let revision = loadRevision
+        let repository = self.repository
+        async let residences: Void = load("getResidences", revision) {
+            try await repository.getResidences()
+        } apply: { self.residences = $0 }
+        async let reviews: Void = load("getReviewsWritten", revision) {
+            try await repository.getReviewsWritten(authorUserId: userId)
+        } apply: { self.writtenReviews = $0 }
+        _ = await (residences, reviews)
     }
 
     /// Al finalizar una salida el servidor cambia el rol, quizá porque la confirmó el titular desde su teléfono.
@@ -239,12 +257,19 @@ extension RoomiesViewModel {
         }
     }
 
-    public func hasReviewed(_ occupant: HouseOccupant) -> Bool {
-        Self.contains(writtenReviews, reviewOf: occupant)
+    public func reviewTarget(for occupant: HouseOccupant) -> ReviewTarget {
+        ReviewTarget(propertyId: occupant.propertyId, type: .inquilino, userId: occupant.userId, name: occupant.displayName)
     }
 
-    private static func contains(_ reviews: [Review], reviewOf occupant: HouseOccupant) -> Bool {
-        reviews.contains { $0.targetType == .inquilino && $0.targetUserId == occupant.userId }
+    public func hasReviewed(_ target: ReviewTarget) -> Bool {
+        Self.contains(writtenReviews, target)
+    }
+
+    private static func contains(_ reviews: [Review], _ target: ReviewTarget) -> Bool {
+        reviews.contains {
+            $0.propertyId == target.propertyId && $0.targetType == target.type
+                && (target.type == .lugar || $0.targetUserId == target.userId)
+        }
     }
 }
 
@@ -252,14 +277,20 @@ extension RoomiesViewModel {
 
 extension RoomiesViewModel {
 
-    /// Prepara los formularios en blanco para el roomie elegido.
+    /// Prepara la reseña en blanco.
+    public func selectReview(_ target: ReviewTarget?) {
+        reviewTarget = target
+        reviewStars = 0
+        reviewComment = ""
+        formErrorMessage = nil
+    }
+
+    /// Prepara la salida en blanco para el roomie elegido.
     public func selectRoomie(_ occupant: HouseOccupant?) {
         selectedRoomie = occupant
         leaveReason = nil
         leaveComment = ""
         leaveDate = .now
-        reviewStars = 0
-        reviewComment = ""
         formErrorMessage = nil
     }
 
@@ -268,7 +299,7 @@ extension RoomiesViewModel {
     }
 
     public var canSubmitReview: Bool {
-        !isSubmitting && selectedRoomie != nil && (1...5).contains(reviewStars) && !trimmedReviewComment.isEmpty
+        !isSubmitting && reviewTarget != nil && (1...5).contains(reviewStars) && !trimmedReviewComment.isEmpty
     }
 
     private var trimmedReviewComment: String {
@@ -319,22 +350,18 @@ extension RoomiesViewModel {
         }
     }
 
-    /// Guarda la reseña del inquilino. Devuelve `true` solo si quedó guardada.
+    /// Guarda la reseña. Devuelve `true` solo si quedó guardada.
     public func submitReview() async -> Bool {
-        guard canSubmitReview, let roomie = selectedRoomie, let userId else { return false }
+        guard canSubmitReview, let target = reviewTarget, let userId else { return false }
         let review = NewReview(
-            propertyId: roomie.propertyId,
+            target: target,
             authorUserId: userId,
-            tenantUserId: roomie.userId,
             stars: reviewStars,
             comment: trimmedReviewComment
         )
         return await submit("submitReview") { [repository] in
-            let written = try await repository.getReviewsWritten(
-                propertyId: roomie.propertyId,
-                authorUserId: userId
-            )
-            guard !Self.contains(written, reviewOf: roomie) else { throw RoomiesError.alreadyReviewed }
+            let written = try await repository.getReviewsWritten(authorUserId: userId)
+            guard !Self.contains(written, target) else { throw RoomiesError.alreadyReviewed }
             try await repository.createReview(review)
         }
     }

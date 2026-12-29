@@ -129,19 +129,16 @@ public struct RoomiesTab: View {
 
     @ViewBuilder
     private func historyRow(_ occupant: HouseOccupant, vm: RoomiesViewModel) -> some View {
-        let reviewed = vm.hasReviewed(occupant)
-        let period = [occupant.joinedAt, occupant.exitDate]
-            .map { DateOnlyFormat.monthYear($0) }
-            .filter { !$0.isEmpty }
-            .joined(separator: " – ")
+        let target = vm.reviewTarget(for: occupant)
+        let reviewed = vm.hasReviewed(target)
 
         RoomieListItem(
             initial: occupant.displayName.initials(),
             name: occupant.displayName,
-            sinceDate: period,
+            sinceDate: DateOnlyFormat.period(from: occupant.joinedAt, to: occupant.exitDate),
             chipText: L10n.string(reviewed ? "roomies.chip.reviewed" : "roomies.chip.review"),
             onChipTap: reviewed ? nil : {
-                vm.selectRoomie(occupant)
+                vm.selectReview(target)
                 router?.navigate(to: HomeRoute.RateRoomie())
             }
         )

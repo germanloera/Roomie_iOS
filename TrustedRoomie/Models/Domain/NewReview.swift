@@ -5,12 +5,12 @@
 
 import Foundation
 
-/// Datos para insertar en `reviews` la reseña de un inquilino. La base genera id y fecha.
+/// Datos para insertar en `reviews` una reseña. La base genera id y fecha.
 nonisolated public struct NewReview: Encodable, Hashable, Sendable {
     public let propertyId: String
     public let authorUserId: String
     public let targetType: ReviewTargetTypeEnum
-    public let targetUserId: String
+    public let targetUserId: String?
     public let stars: Int
     public let comment: String
 
@@ -23,11 +23,11 @@ nonisolated public struct NewReview: Encodable, Hashable, Sendable {
         case comment
     }
 
-    public init(propertyId: String, authorUserId: String, tenantUserId: String, stars: Int, comment: String) {
-        self.propertyId = propertyId
+    public init(target: ReviewTarget, authorUserId: String, stars: Int, comment: String) {
+        self.propertyId = target.propertyId
         self.authorUserId = authorUserId
-        self.targetType = .inquilino
-        self.targetUserId = tenantUserId
+        self.targetType = target.type
+        self.targetUserId = target.userId
         self.stars = stars
         self.comment = comment
     }

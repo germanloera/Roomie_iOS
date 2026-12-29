@@ -19,6 +19,11 @@ public enum DateOnlyFormat {
         return formatter("MMM yyyy", locale).string(from: date)
     }
 
+    /// "mar 2025 – jul 2026", o solo el inicio si no ha terminado.
+    public static func period(from start: String?, to end: String?) -> String {
+        [start, end].map { monthYear($0) }.filter { !$0.isEmpty }.joined(separator: " – ")
+    }
+
     private static func formatter(_ format: String, _ locale: Locale) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)

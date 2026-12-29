@@ -73,7 +73,7 @@ public extension View {
             case .LeaveRequest(let title):
                 LeaveRequest().screenSetup(config: ScreenConfig(title: title))
             case .RateRoomie(let title, let subtitle):
-                RateRoomie().screenSetup(config: ScreenConfig(title: title, subtitle: subtitle))
+                RateRoomie().header(title: title, subtitle: subtitle)
             case .SendInvite(let chat, let listing):
                 SendInvite(chat: chat, listing: listing).header(
                     title: L10n.string("roomies.invite.submit"),
