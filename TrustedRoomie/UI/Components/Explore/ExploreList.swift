@@ -30,9 +30,15 @@ public struct ExploreList: View {
         VStack(alignment: .leading, spacing: 12) {
             // Cabecera: Conteo de habitaciones y botón para ver mapa
             HStack(alignment: .center) {
-                Text("explore.rooms_in_area \(vm.properties.count)")
-                    .roomieFont(.section)
-                    .foregroundStyle(Color.roomie.mute)
+                if vm.isSearching {
+                    Text("explore.searching")
+                        .roomieFont(.section)
+                        .foregroundStyle(Color.roomie.mute)
+                } else if !vm.filteredProperties.isEmpty {
+                    Text("explore.rooms_in_area \(vm.filteredProperties.count)")
+                        .roomieFont(.section)
+                        .foregroundStyle(Color.roomie.mute)
+                }
 
                 Spacer()
 
@@ -65,41 +71,11 @@ public struct ExploreList: View {
                             router?.navigate(to:  OnboardingRoute.Login)
                         }
                     }
-                    if vm.showsEmptyMessage {
-                        Text("explore.empty_area")
-                            .roomieFont(.body)
-                            .foregroundStyle(Color.roomie.mute)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 40)
-                    } else if vm.searchFailed {
-                        VStack(spacing: 12) {
-                            Text("explore.search_failed")
-                                .roomieFont(.body)
-                                .foregroundStyle(Color.roomie.mute)
-                                .multilineTextAlignment(.center)
-                            Button("common.retry") { vm.retry() }
-                                .tint(Color.roomie.pine)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 24)
-                    }
+                    message
+
                     // Lista de tarjetas de publicaciones
-                    ForEach(vm.properties) { item in
-                        MapListingCard(item:
-                        
-                                         ListingCardItem(
-                                            title: item.name.orEmpty,
-                                            location: item.zone.orEmpty,
-                                            price: item.price.orZero.currencyText(item.currency),
-                                            roommateCount: "\(item.roomsCount.orZero)",
-                                            description: item.description.orEmpty,
-                                            photoUrl: item.coverPhotoUrl
-                                        )
-                        
-                        
-                        
-                        ) {
+                    ForEach(vm.filteredProperties) { item in
+                        MapListingCard(item: item.cardItem) {
                             if let onCardTap {
                                 onCardTap(item.id.orEmpty)
                             }
@@ -113,6 +89,67 @@ public struct ExploreList: View {
         .padding(.horizontal, 10)
         .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    // MARK: - Mensajes
+
+    @ViewBuilder
+    private var message: some View {
+        if vm.showsError {
+            messageView("explore.search_failed", icon: "exclamationmark.triangle") {
+                PublishAdd(text: L10n.string("common.retry"), systemIcon: "arrow.clockwise") { vm.retry() }
+            }
+        } else if vm.showsNoMatches {
+            messageView("explore.no_matches") {
+                if vm.offersSearchEverywhere {
+                    PublishAdd(text: L10n.string("explore.search_everywhere"), iconName: "outline_search_24") {
+                        vm.searchEverywhere()
+                    }
+                }
+            }
+        } else if vm.showsEmptyMessage {
+            messageView("explore.empty_area") {}
+        } else if vm.showsPrompt {
+            messageView("explore.prompt_title", help: "explore.prompt_help") {
+                if vm.showsLocationButton {
+                    PublishAdd(text: L10n.string("explore.enable_location"), systemIcon: "location.fill") {
+                        vm.enableLocation()
+                    }
+                }
+            }
+        }
+    }
+
+    private func messageView(
+        _ title: LocalizedStringKey,
+        help: LocalizedStringKey? = nil,
+        icon: String = "magnifyingglass",
+        @ViewBuilder action: () -> some View
+    ) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.title2)
+                .foregroundStyle(Color.roomie.onPineContainer)
+                .frame(width: 56, height: 56)
+                .background(Color.roomie.pineContainer, in: .circle)
+                .accessibilityHidden(true)
+
+            Text(title)
+                .roomieFont(.bodyStrong)
+                .foregroundStyle(Color.roomie.ink)
+
+            if let help {
+                Text(help)
+                    .roomieFont(.body)
+                    .foregroundStyle(Color.roomie.mute)
+            }
+
+            action()
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 40)
     }
 }
 

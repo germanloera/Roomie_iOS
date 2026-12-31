@@ -310,6 +310,7 @@ public struct InputWithIcon: View {
     public var lines: Int
     public var icon: Image
     public var onTextChanged: ((String) -> Void)?
+    private var showsClearButton = false
 
     @Binding private var textBinding: String
     @State private var internalText: String = ""
@@ -320,11 +321,13 @@ public struct InputWithIcon: View {
         text: Binding<String>,
         lines: Int = 1,
         icon: Image = Image("outline_search_24"),
+        showsClearButton: Bool = false,
         onTextChanged: ((String) -> Void)? = nil
     ) {
         self.placeHolder = placeHolder
         self.lines = lines
         self.icon = icon
+        self.showsClearButton = showsClearButton
         self._textBinding = text
         self.isExternalBinding = true
         self.onTextChanged = onTextChanged
@@ -368,6 +371,7 @@ public struct InputWithIcon: View {
         text: Binding<String>,
         lines: Int = 1,
         icon: Image = Image("outline_search_24"),
+        showsClearButton: Bool = false,
         onTextChanged: ((String) -> Void)? = nil
     ) {
         self.init(
@@ -375,6 +379,7 @@ public struct InputWithIcon: View {
             text: text,
             lines: lines,
             icon: icon,
+            showsClearButton: showsClearButton,
             onTextChanged: onTextChanged
         )
     }
@@ -454,6 +459,22 @@ public struct InputWithIcon: View {
                     .textFieldStyle(.plain)
                     .roomieFont(.body)
                     .foregroundStyle(Color.roomie.ink)
+            }
+
+            if showsClearButton, !currentTextBinding.wrappedValue.isEmpty {
+                Button {
+                    currentTextBinding.wrappedValue = ""
+                } label: {
+                    Image(systemName: "xmark")
+                        .foregroundStyle(Color.roomie.mute)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("common.clear_search")
+                // La zona táctil ocupa el margen del campo, sin hacerlo más alto.
+                .padding(.vertical, -12)
+                .padding(.trailing, -14)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

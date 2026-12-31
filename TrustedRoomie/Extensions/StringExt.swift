@@ -38,6 +38,14 @@ extension Optional where Wrapped == String {
 }
 
 
+extension String {
+    /// Texto para comparar sin distinguir mayúsculas, acentos ni espacios a los lados.
+    nonisolated var searchable: String {
+        trimmingCharacters(in: .whitespacesAndNewlines)
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    }
+}
+
 public extension String {
     /// Resalta palabras clave dentro del texto devolviendo un `AttributedString` con colores y estilos tipográficos.
     /// Equivalente en SwiftUI a la función de extensión `String.highlight` de Jetpack Compose.

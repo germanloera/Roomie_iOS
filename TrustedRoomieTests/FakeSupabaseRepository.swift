@@ -73,6 +73,16 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     /// Respuesta de la búsqueda; recibe el número de llamada, desde 0.
     var onSearch: ((Int, ListingSearch) async throws -> [ListingWithProperty])?
 
+    private(set) var cityRequests = 0
+    /// Con nil, la consulta falla.
+    var cities: [CityPlaces]? = []
+
+    func getAvailableCities() async throws -> [CityPlaces] {
+        cityRequests += 1
+        guard let cities else { throw Failure() }
+        return cities
+    }
+
     func getNearbyProperties(_ search: ListingSearch) async throws -> [ListingWithProperty] {
         searches.append(search)
         guard let onSearch else { throw Failure() }

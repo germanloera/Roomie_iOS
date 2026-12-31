@@ -121,10 +121,6 @@ public enum RoomiePalette {
     public static let photoGradientEndDark = Color(hex: 0x2F6AA5)
 
     // Mapa & Mensajes
-    public static let colorMapBg = Color(hex: 0xE8EFF8)
-    public static let mapBg = colorMapBg
-    public static let colorMapBorder = lineLight
-    public static let mapBorder = colorMapBorder
     public static let messageText = Color.white
     public static let messageTime = Color(argb: 0xE6FFFFFF)
     public static let messageTextDark = Color.white
@@ -581,8 +577,6 @@ public let ColorStar = Color.roomie.star
 public let CardPhotoBgStart = Color.roomie.photoGradientStart
 public let CardPhotoBgEnd = Color.roomie.photoGradientEnd
 public let ColorNavGlass = RoomiePalette.colorNavGlass
-public let ColorMapBg = RoomiePalette.colorMapBg
-public let ColorMapBorder = RoomiePalette.colorMapBorder
 public let ScrimColor = RoomiePalette.scrimColor
 public let White_A68 = RoomiePalette.white_A68
 public let Beige_A45_D6 = RoomiePalette.beige_A45_D6

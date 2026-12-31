@@ -9,6 +9,12 @@ import Foundation
 
 public extension SupabaseRepository {
 
+    /// Ciudades con anuncios disponibles. No requiere sesión.
+    func getAvailableCities() async throws -> [CityPlaces] {
+        let client = await provider.awaitClient()
+        return try await client.from("available_cities").select().execute().value
+    }
+
     /// Anuncios disponibles que cumplen la búsqueda. Sin coordenadas no se pueden ubicar en el mapa.
     func getNearbyProperties(_ search: ListingSearch) async throws -> [ListingWithProperty] {
         let client = await provider.awaitClient()
@@ -25,6 +31,15 @@ public extension SupabaseRepository {
                 .lte("latitude", value: bounds.north)
                 .gte("longitude", value: bounds.west)
                 .lte("longitude", value: bounds.east)
+        }
+        if let text = search.text {
+            let pattern = ListingSearch.accentPattern(text)
+            // Un texto no está limitado a una zona.
+            return try await query
+                .or("name.ilike.\(pattern),zone.ilike.\(pattern),city.ilike.\(pattern)")
+                .limit(100)
+                .execute()
+                .value
         }
         return try await query.execute().value
     }

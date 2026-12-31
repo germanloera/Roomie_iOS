@@ -106,9 +106,13 @@ extension ListingWithProperty{
     var cardItem: ListingCardItem {
         ListingCardItem(
             title: name.orEmpty,
-            location: zone.orEmpty,
+            location: [zone, city]
+                .map { $0.orEmpty.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+                .joined(separator: ", "),
             price: price.orZero.currencyText(currency),
             roommateCount: roomsCount.map(L10n.Listing.bedroomsCount) ?? "",
+            description: description.orEmpty,
             photoUrl: coverPhotoUrl
         )
     }

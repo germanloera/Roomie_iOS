@@ -12,6 +12,7 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `Map` de Jetpack Compose (`ui.components.explore`).
 public struct MapView: View {
     @EnvironmentObject public var vm: ExploreTabViewModel
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Namespace private var mapScope
 
     public var onListButtonTap: (() -> Void)?
@@ -32,20 +33,30 @@ public struct MapView: View {
             Map(position: $vm.cameraPosition, selection: $vm.selectedPlaceID, scope: mapScope) {
                 UserAnnotation()
 
-                ForEach(vm.properties, id: \.id) { item in
-                    let place = item.getMapPlace()
-                    Marker(place.title, coordinate: place.coordinate).tag(place.id)
+                if vm.showsCities {
+                    ForEach(vm.visibleCities, id: \.bounds) { city in
+                        Annotation(city.city, coordinate: city.center) { cityButton(city) }
+                    }
+                    .annotationTitles(.hidden)
+                } else {
+                    ForEach(vm.pins) { pin in
+                        Marker(pin.title, coordinate: pin.coordinate).tag(pin.id)
+                    }
                 }
             }
             .mapStyle(.standard(elevation: .flat))
             // El botón de ubicación va con los demás controles: aquí quedaría bajo la barra de estado.
             .mapControls {}
-            .ignoresSafeArea()
+            // Arriba encuadra bajo el buscador. Abajo no, para dejar visible el aviso legal de Apple; así
+            // tampoco cuenta el teclado, que cambiaría la zona al escribir.
+            .ignoresSafeArea(edges: .bottom)
             .onMapCameraChange(frequency: .onEnd) { context in
-                vm.onCameraSettled(context.region, byUser: vm.cameraPosition.positionedByUser)
+                // El botón de ubicación mueve el mapa sin avisar: también es una elección del usuario.
+                let byUser = vm.cameraPosition.positionedByUser || vm.cameraPosition.followsUserLocation
+                vm.onCameraSettled(context.region, camera: context.camera, byUser: byUser)
             }
             .onChange(of: vm.selectedPlaceID) {
-                showSelectedPlace()
+                vm.showSelectedPlace()
             }
 
             VStack(spacing: 10) {
@@ -60,33 +71,41 @@ public struct MapView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .mapScope(mapScope)
+        // Más grande, los controles taparían los marcadores. La lista muestra lo mismo sin este límite.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     // MARK: - Controles
 
     private var topControls: some View {
         VStack(spacing: 10) {
-            HStack {
-                GlassChip(text: resultsText)
+            // Con letra de accesibilidad no caben uno al lado del otro.
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout())
+            layout {
+                if let resultsText { GlassChip(text: resultsText) }
 
-                Spacer()
+                if !typeSize.isAccessibilitySize { Spacer() }
 
-                Button {
-                    onListButtonTap?()
-                } label: {
-                    GlassChip(text: "explore.view_list", iconName: "ic_list_lines")
+                chipButton(GlassChip(text: "explore.view_list", iconName: "ic_list_lines")) { onListButtonTap?() }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if vm.showsNoMatches {
+                GlassChip(text: "explore.no_matches")
+                if vm.offersSearchEverywhere {
+                    chipButton(GlassChip(text: "explore.search_everywhere", iconName: "outline_search_24")) {
+                        vm.searchEverywhere()
+                    }
                 }
-                .buttonStyle(.plain)
             }
 
             ZStack {
                 if vm.showsSearchButton {
-                    Button {
+                    chipButton(GlassChip(text: "explore.search_area", iconName: "outline_search_24")) {
                         vm.searchVisibleArea()
-                    } label: {
-                        GlassChip(text: "explore.search_area", iconName: "outline_search_24")
                     }
-                    .buttonStyle(.plain)
                     .transition(.opacity)
                 }
 
@@ -101,64 +120,52 @@ public struct MapView: View {
         .padding(.top, 8)
     }
 
-    private var resultsText: LocalizedText {
-        vm.isLoading
-            ? "explore.searching"
-            : LocalizedText("explore.rooms_in_area \(vm.properties.count)" as LocalizedStringKey)
+    /// Nil si no hay nada que contar.
+    private var resultsText: LocalizedText? {
+        if vm.isSearching { return "explore.searching" }
+        if vm.showsEmptyMap { return nil }
+        if vm.showsCities, !vm.showsError {
+            return LocalizedText("explore.cities_in_view \(vm.visibleCities.count)" as LocalizedStringKey)
+        }
+        let count = vm.filteredProperties.count
+        return count == 0 ? nil : LocalizedText("explore.rooms_in_area \(count)" as LocalizedStringKey)
+    }
+
+    /// El chip mide menos de 44 de alto: la zona táctil la pone el botón.
+    private func chipButton(_ chip: GlassChip, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            chip
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func cityButton(_ city: CityPlaces) -> some View {
+        chipButton(GlassChip(text: "\(city.city) · \(city.listingsCount)", iconName: "outline_location_on_24")) {
+            vm.selectCity(city)
+        }
+        .accessibilityLabel("explore.city_rooms \(city.city) \(city.listingsCount)")
     }
 
     @ViewBuilder
     private var bottomContent: some View {
-        if vm.searchFailed {
+        if vm.showsError {
             VStack(spacing: 8) {
                 GlassChip(text: "explore.search_failed")
-                Button {
-                    vm.retry()
-                } label: {
-                    GlassChip(text: "common.retry", systemIcon: "arrow.clockwise")
-                }
-                .buttonStyle(.plain)
+                chipButton(GlassChip(text: "common.retry", systemIcon: "arrow.clockwise")) { vm.retry() }
             }
-        } else if vm.showsEmptyMessage {
+        } else if vm.showsEmptyMap {
             GlassChip(text: "explore.empty_area")
         }
 
         if let selected = vm.selectedListing {
-            ExploreListingCard(
-                item: ListingCardItem(
-                    title: selected.name.orEmpty,
-                    location: selected.zone.orEmpty,
-                    price: selected.price.orZero.currencyText(selected.currency),
-                    roommateCount: "\(selected.roomsCount.orZero)",
-                    description: selected.description.orEmpty,
-                    photoUrl: selected.coverPhotoUrl
-                )
-            ) {
+            ExploreListingCard(item: selected.cardItem) {
                 onCardTap?(selected.id.orEmpty)
             }
             .transition(.move(edge: .bottom).combined(with: .opacity))
         } else if vm.showsLocationButton {
-            Button {
-                vm.enableLocation()
-            } label: {
-                GlassChip(text: "explore.enable_location", systemIcon: "location.fill")
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-    // MARK: - Cámara
-
-    /// Sube el pin seleccionado para que la tarjeta no lo tape.
-    private func showSelectedPlace() {
-        guard let place = vm.selectedListing?.getMapPlace() else { return }
-        let span = vm.visibleRegion?.span ?? MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
-        let center = CLLocationCoordinate2D(
-            latitude: place.coordinate.latitude - span.latitudeDelta * 0.15,
-            longitude: place.coordinate.longitude
-        )
-        withAnimation(.easeInOut) {
-            vm.cameraPosition = .region(MKCoordinateRegion(center: center, span: span))
+            chipButton(GlassChip(text: "explore.enable_location", systemIcon: "location.fill")) { vm.enableLocation() }
         }
     }
 }

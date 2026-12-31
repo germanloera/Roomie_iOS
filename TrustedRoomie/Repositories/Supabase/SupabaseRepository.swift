@@ -40,6 +40,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func deleteListing(id: String) async throws
     func deleteOtherListingRows(table: String, listingId: String, keepIds: [String]) async throws
 
+    func getAvailableCities() async throws -> [CityPlaces]
     func getNearbyProperties(_ search: ListingSearch) async throws -> [ListingWithProperty]
     func getListing(id: String) async throws -> ListingWithProperty?
     func getSharedServices(id: String) async throws -> [ListingSharedService]

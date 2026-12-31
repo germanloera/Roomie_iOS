@@ -1640,6 +1640,23 @@
         }
       }
     },
+    "common.clear_search" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear search"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar búsqueda"
+          }
+        }
+      }
+    },
     "common.close" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2405,6 +2422,108 @@
         }
       }
     },
+    "explore.cities_in_view %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld city with places"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cities with places"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ciudad con lugares"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ciudades con lugares"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "explore.city_rooms %@ %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@rooms@"
+          },
+          "substitutions" : {
+            "rooms" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg room"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg rooms"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@rooms@"
+          },
+          "substitutions" : {
+            "rooms" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg habitación"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg habitaciones"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "explore.empty" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2428,13 +2547,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No rooms available in this area"
+            "value" : "No places available in this area"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay habitaciones disponibles en esta zona"
+            "value" : "No hay lugares disponibles en esta zona"
           }
         }
       }
@@ -2541,19 +2660,60 @@
         }
       }
     },
-    "explore.rooms_in_area %lld" : {
+    "explore.no_matches" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld rooms in the area"
+            "value" : "No rooms match your search"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld habitaciones en la zona"
+            "value" : "Ninguna habitación coincide con tu búsqueda"
+          }
+        }
+      }
+    },
+    "explore.rooms_in_area %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld room in the area"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rooms in the area"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld habitación en la zona"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld habitaciones en la zona"
+                }
+              }
+            }
           }
         }
       }
@@ -2575,6 +2735,40 @@
         }
       }
     },
+    "explore.prompt_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by city, neighborhood or place name to see available rooms."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca por ciudad, colonia o nombre del lugar para ver habitaciones disponibles."
+          }
+        }
+      }
+    },
+    "explore.prompt_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a name or area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un nombre o una zona"
+          }
+        }
+      }
+    },
     "explore.search_area" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2588,6 +2782,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar en esta zona"
+          }
+        }
+      }
+    },
+    "explore.search_everywhere" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search everywhere"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en todas las zonas"
           }
         }
       }
