@@ -14,22 +14,22 @@ struct ProfileIsLeaseHolderInAddress: View {
     var onChange: (Bool) -> Void
 
     var body: some View {
-        ProfileSection(title: L10n.string("profile.housing.title")) {
-            ProfileCard {
-                HStack(spacing: 12) {
-                    ProfileRow(
-                        icon: Image(systemName: "house"),
-                        title: L10n.string("profile.housing.lives_here")
-                    )
-                    .accessibilityHidden(true)
-
-                    Toggle("profile.housing.lives_here", isOn: Binding(get: { isLivingHere }, set: onChange))
-                        .labelsHidden()
-                        .tint(Color.roomie.pine)
-                        .disabled(isSaving)
-                }
-            }
+        DashboardSection(title: L10n.string("profile.housing.title")) {
+            FlatRow(
+                title: L10n.string("profile.housing.lives_here"),
+                leading: { IconCircle(systemName: "house") },
+                // Sin margen, la lista recorta el borde del interruptor.
+                detail: { toggle.labelsHidden().padding(.trailing, 2) }
+            )
+            // Un solo control: si no, VoiceOver lee el título dos veces.
+            .accessibilityRepresentation { toggle }
         }
+    }
+
+    private var toggle: some View {
+        Toggle("profile.housing.lives_here", isOn: Binding(get: { isLivingHere }, set: onChange))
+            .tint(Color.roomie.pine)
+            .disabled(isSaving)
     }
 }
 

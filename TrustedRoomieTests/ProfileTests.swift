@@ -75,4 +75,78 @@ struct ProfileTests {
         await vm.setLivesInHome(false)
         #expect(server.writes.isEmpty)
     }
+
+    // MARK: - Carga
+
+    private func serveProfile() {
+        server.currentUser = User(id: "ana", name: "Ana")
+        server.emergencyContacts = [EmergencyContact(id: "1", name: "Luis"), EmergencyContact(id: "2", name: "Eva")]
+        server.userHistory = [TenantResidenceHistory(id: "1", propertyName: "Narvarte", period: "2024 – 2025")]
+        server.userReviews = [Review(id: "1", stars: 5), Review(id: "2", stars: 4)]
+    }
+
+    @Test func loadsReviewsRatingAndHistory() async {
+        serveProfile()
+        let vm = makeModel()
+        #expect(vm.averageRating == nil)
+        await vm.refreshUser()
+        #expect(vm.reviews.map(\.id) == ["1", "2"])
+        #expect(vm.averageRating == 4.5)
+        #expect(vm.history.map(\.propertyName) == ["Narvarte"])
+        #expect(vm.contact2.name == "Eva")
+        #expect(!vm.loadFailed && !vm.isLoading)
+    }
+
+    @Test("Si falla la recarga se avisa y se conserva lo cargado; al reintentar se quita el aviso")
+    func aFailedReloadKeepsTheData() async {
+        serveProfile()
+        let vm = makeModel()
+        await vm.refreshUser()
+
+        server.userReviews = nil
+        await vm.refreshUser()
+        #expect(vm.loadFailed && !vm.isLoading)
+        #expect(vm.user.name == "Ana")
+        #expect(vm.reviews.count == 2 && vm.history.count == 1)
+
+        serveProfile()
+        await vm.reload()
+        #expect(!vm.loadFailed)
+    }
+
+    @Test("Una carga que falla no cambia las alertas al guardar")
+    func aFailedLoadDoesNotAffectTheSaveAlerts() async {
+        let vm = makeOwner()
+        await vm.refreshUser()
+        #expect(vm.loadFailed)
+        #expect(vm.homeErrorMessage == nil)
+
+        server.failingWrite = "update user"
+        #expect(await !vm.saveChanges())
+        #expect(vm.errorMessage == L10n.string("payments.error.generic"))
+    }
+
+    @Test func doesNotLoadTwiceAtOnce() async {
+        serveProfile()
+        let vm = makeModel()
+        server.whileLoadingHistory = { await vm.reload() }
+        await vm.reload()
+        #expect(server.calls.count { $0 == "user" } == 1)
+        #expect(vm.reviews.count == 2)
+    }
+
+    @Test("Una recarga que empezó antes de guardar no regresa el interruptor")
+    func aReloadDoesNotUndoTheSwitch() async {
+        serveProfile()
+        server.occupancy = HouseOccupant(id: "o", propertyId: "casa", userId: "ana", role: .leaseholder, joinedAt: "2026-01-01")
+        server.propertyRow = Property(id: "casa", titularUserId: "ana", name: "Roma", ownerLivesInProperty: true)
+        let vm = makeOwner()
+        server.whileLoadingHistory = { await vm.setLivesInHome(false) }
+        await vm.refreshUser()
+        #expect(vm.home?.ownerLivesInProperty == false)
+
+        server.whileLoadingHistory = nil
+        await vm.refreshUser()
+        #expect(vm.home?.ownerLivesInProperty == true)
+    }
 }

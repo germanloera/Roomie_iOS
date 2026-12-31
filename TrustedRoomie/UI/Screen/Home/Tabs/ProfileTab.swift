@@ -25,8 +25,18 @@ public struct ProfileTab: View {
                 // La sesión llega un instante después de crear la pestaña.
                 Color.clear
             } else if startupViewmodel.userRole == .new {
-                ProfileEmptyState()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                VStack(spacing: 0) {
+                    Text("navigation.tab.profile")
+                        .roomieFont(.title)
+                        .foregroundStyle(Color.roomie.ink)
+                        .accessibilityAddTraits(.isHeader)
+                        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+
+                    // Con letra grande en horizontal no cabe: se desplaza en vez de recortarse.
+                    ScrollView { ProfileEmptyState() }
+                        .defaultScrollAnchor(.center, for: .alignment)
+                        .scrollBounceBehavior(.basedOnSize)
+                }
             } else {
                 VStack(spacing: 0) {
                     // REGISTERED ya tiene el acceso a Configuración en su barra de navegación.

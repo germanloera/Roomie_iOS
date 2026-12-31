@@ -75,6 +75,7 @@ extension View {
                             .frame(width: 40.0, height: 40.0)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("settings.preferences.screen_title")
                 }
             }
     }

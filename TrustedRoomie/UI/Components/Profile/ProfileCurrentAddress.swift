@@ -19,28 +19,22 @@ public struct ProfileCurrentAddress: View {
         self.listing = listing
     }
 
-    public var body: some View {
-        ProfileSection(title: L10n.string("profile.current_address.title")) {
-            ProfileCard {
-                VStack(spacing: 16) {
-                    ProfileRow(
-                        icon: Image("outline_location_on_24"),
-                        title: home.exactAddress,
-                        subtitle: [home.zone, home.city].filter { !$0.isEmpty }.joined(separator: ", ")
-                    )
+    private var subtitle: String {
+        let area = [home.zone, home.city].filter { !$0.isEmpty }.joined(separator: ", ")
+        let link = listing == nil ? "" : L10n.string("profile.current_address.view_listing")
+        return [area, link].filter { !$0.isEmpty }.joined(separator: "\n")
+    }
 
-                    if let listing {
-                        DefaultButton(
-                            text: "profile.current_address.view_listing",
-                            iconName: "home_icon_svg",
-                            color: Color.roomie.sand,
-                            textColor: Color.roomie.pine
-                        ) {
-                            router?.navigate(to: HomeRoute.ListingDetails(id: listing.id.orEmpty, listing: listing))
-                        }
-                    }
-                }
-            }
+    public var body: some View {
+        DashboardSection(title: L10n.string("profile.current_address.title")) {
+            FlatRow(
+                title: home.exactAddress,
+                subtitle: subtitle,
+                action: listing.map { listing in
+                    { router?.navigate(to: HomeRoute.ListingDetails(id: listing.id.orEmpty, listing: listing)) }
+                },
+                leading: { IconCircle(systemName: "mappin.and.ellipse") }
+            )
         }
     }
 }

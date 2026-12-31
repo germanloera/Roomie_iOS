@@ -17,15 +17,13 @@ public struct ProfileHistory: View {
 
     public var body: some View {
         if !history.isEmpty {
-            ProfileSection(title: L10n.string("profile.history.title")) {
-                ProfileCard {
-                    ForEach(history) { item in
-                        ApartmentItem(
-                            topText: item.propertyName,
-                            bottomText: item.period,
-                            isLast: item.id == history.last?.id
-                        )
-                    }
+            DashboardSection(title: L10n.string("profile.history.title")) {
+                ForEach(history) { item in
+                    ApartmentItem(
+                        topText: item.propertyName,
+                        bottomText: item.period,
+                        isLast: item.id == history.last?.id
+                    )
                 }
             }
         }

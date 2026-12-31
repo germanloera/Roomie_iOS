@@ -54,15 +54,15 @@ public struct UserCard: View {
             }
             .fixedSize(horizontal: false, vertical: true)
 
+            Rectangle()
+                .fill(Color.roomie.line)
+                .frame(height: 1)
+
             // Con texto grande los botones no caben en una fila.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { actions }
                 VStack(spacing: 10) { actions }
             }
-
-            Rectangle()
-                .fill(Color.roomie.line)
-                .frame(height: 1)
         }
     }
 

@@ -41,6 +41,8 @@ public final class ProfileViewModel {
     }
 
     public var isLoading = false
+    /// Falló la última carga. Lo que ya se había leído se conserva.
+    public private(set) var loadFailed = false
     public var errorMessage: String?
 
     /// Antes de cargar, `user` está vacío y guardarlo borraría los datos reales.
@@ -50,6 +52,8 @@ public final class ProfileViewModel {
     private let authRepository: any AuthRepository
     private let sessionManager: UserSessionManager
     @ObservationIgnored private let sessionTaskHolder = TaskHolder()
+    /// Guardados del interruptor: una carga que empezó antes traería el valor anterior.
+    @ObservationIgnored private var homeSaves = 0
     
     public init(
         supabaseRepository: any SupabaseRepositoryProtocol = SupabaseRepository.shared,
@@ -77,8 +81,7 @@ public final class ProfileViewModel {
             for await session in self.authRepository.session {
                 if Task.isCancelled { break }
                 if case .authenticated(_, _, _) = session {
-                    await refreshUser()
-                    
+                    await reload()
                 }
             }
         }
@@ -139,7 +142,10 @@ extension ProfileViewModel{
     public func setLivesInHome(_ lives: Bool) async {
         guard ownsHome, !isSavingHome, let previous = home, let id = previous.id else { return }
         isSavingHome = true
-        defer { isSavingHome = false }
+        defer {
+            isSavingHome = false
+            homeSaves += 1
+        }
         home?.ownerLivesInProperty = lives
         do {
             home?.ownerLivesInProperty = try await supabaseRepository
@@ -165,9 +171,16 @@ extension ProfileViewModel{
 /// Extension para desplegar en informacion del usuario en la pantalla de perfil
 extension ProfileViewModel{
     
+    /// Igual que `refreshUser()`, salvo que ya haya una carga en curso.
+    public func reload() async {
+        guard !isLoading else { return }
+        await refreshUser()
+    }
+
     /// Refresca los datos del usuario actual y sus contactos de emergencia desde Supabase.
     public func refreshUser() async {
         isLoading = true
+        let homeSaves = homeSaves
         
         do {
             let updatedData = try await supabaseRepository.getCurrentUserData()
@@ -193,14 +206,17 @@ extension ProfileViewModel{
                 contact2 = contacts.last ?? contact2
                 self.history = history
                 self.reviews = reviews
-                self.home = home
-                self.homeListing = homeListing
-                
+                if homeSaves == self.homeSaves, !isSavingHome {
+                    self.home = home
+                    self.homeListing = homeListing
+                }
             }
+            loadFailed = false
             isLoading = false
         } catch {
             e("ProfileViewModel -> refreshUser ", error: error)
             errorMessage = L10n.string("common.load_error")
+            loadFailed = true
             isLoading = false
             
         }

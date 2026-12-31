@@ -13,7 +13,7 @@ struct ProfileResidenceReviews: View {
 
     var body: some View {
         if let vm, !vm.residences.isEmpty {
-            ProfileSection(title: L10n.string("profile.residences.title")) {
+            DashboardSection(title: L10n.string("profile.residences.title")) {
                 ForEach(vm.residences, id: \.propertyId) { residence in
                     row(
                         residence.placeTarget,

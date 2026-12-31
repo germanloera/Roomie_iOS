@@ -12,85 +12,29 @@ import SwiftUI
 public struct ProfilePublishPlaceItem: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var headerTitle: String
-    public var optionTitle: String
-    public var optionSubtitle: String
-    public var iconName: String
     /// Solo para el titular, que no tiene la pestaña Explorar para llegar a su anuncio.
-    public var showsMyListings: Bool
-    public var onTap: (() -> Void)?
-
-    public init(
-        headerTitle: String = L10n.string("profile.publish_place.header"),
-        optionTitle: String = L10n.string("profile.publish_place.title"),
-        optionSubtitle: String = L10n.string("profile.publish_place.subtitle"),
-        iconName: String = "house",
-        showsMyListings: Bool = false,
-        onTap: (() -> Void)? = nil
-    ) {
-        self.headerTitle = headerTitle
-        self.optionTitle = optionTitle
-        self.optionSubtitle = optionSubtitle
-        self.iconName = iconName
-        self.showsMyListings = showsMyListings
-        self.onTap = onTap
-    }
+    public var showsMyListings = false
 
     public var body: some View {
-        ProfileSection(title: headerTitle) {
-            Button {
-                if let onTap {
-                    onTap()
-                } else {
-                    router?.navigate(to: HomeRoute.ProfilePublishPlace())
-                }
-            } label: {
-                row(optionTitle, optionSubtitle, icon: iconName, tileColor: Color.roomie.pineFill, iconColor: .white, subtitleColor: Color.roomie.onPineContainer)
-                    .padding(16)
-                    .background(Color.roomie.pineContainer, in: RoomieShapes.large)
-            }
-            .buttonStyle(DefaultButtonStyle())
-
-            if showsMyListings {
-                Button {
-                    router?.navigate(to: HomeRoute.ManageListings)
-                } label: {
-                    ProfileCard {
-                        row(L10n.string("profile.my_listings.title"), L10n.string("profile.my_listings.subtitle"), icon: "list.bullet")
-                    }
-                }
-                .buttonStyle(DefaultButtonStyle())
-            }
-        }
-    }
-
-    private func row(
-        _ title: String,
-        _ subtitle: String,
-        icon: String,
-        tileColor: Color = Color.roomie.pineContainer,
-        iconColor: Color = Color.roomie.pine,
-        subtitleColor: Color = Color.roomie.mute
-    ) -> some View {
-        HStack(spacing: 12) {
-            ProfileRow(
-                icon: Image(systemName: icon),
-                title: title,
-                subtitle: subtitle,
-                tileColor: tileColor,
-                iconColor: iconColor,
-                subtitleColor: subtitleColor
+        DashboardSection(title: L10n.string("profile.publish_place.header")) {
+            FlatRow(
+                title: L10n.string("profile.publish_place.title"),
+                subtitle: L10n.string("profile.publish_place.subtitle"),
+                action: { router?.navigate(to: HomeRoute.ProfilePublishPlace()) },
+                leading: { IconCircle(systemName: "house", tint: .white, background: Color.roomie.pineFill) }
             )
 
-            Image("outline_chevron_right_24")
-                .renderingMode(.template)
-                .foregroundStyle(Color.roomie.pine)
-                .accessibilityHidden(true)
+            if showsMyListings {
+                FlatRow(
+                    title: L10n.string("profile.my_listings.title"),
+                    subtitle: L10n.string("profile.my_listings.subtitle"),
+                    action: { router?.navigate(to: HomeRoute.ManageListings) },
+                    leading: { IconCircle(systemName: "list.bullet") }
+                )
+            }
         }
     }
 }
-
-public typealias ProfilePublishPlace = ProfilePublishPlaceItem
 
 #Preview {
     ZStack {

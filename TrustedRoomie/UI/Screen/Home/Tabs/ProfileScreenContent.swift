@@ -16,9 +16,12 @@ public struct ProfileSessionStartedState: View {
 
     public var body: some View {
         ProfileContent(
-            user: vm.user,
+            // La sesión no se entera de lo que se edita en Datos personales.
+            user: profileVM.canEdit ? profileVM.user : vm.user,
             role: vm.userRole,
             isLoaded: profileVM.canEdit,
+            isLoading: profileVM.isLoading,
+            loadFailed: profileVM.loadFailed,
             averageRating: profileVM.averageRating,
             home: profileVM.home,
             homeListing: profileVM.homeListing,
@@ -28,10 +31,14 @@ public struct ProfileSessionStartedState: View {
             reviews: profileVM.reviews,
             showsLivesHere: profileVM.ownsHome,
             isSavingLivesHere: profileVM.isSavingHome,
-            onLivesHereChange: { lives in Task { await profileVM.setLivesInHome(lives) } }
+            onLivesHereChange: { lives in Task { await profileVM.setLivesInHome(lives) } },
+            onReload: { await profileVM.reload() }
         )
         .errorAlert($profileVM.homeErrorMessage)
-        .onAppear { Task { await roomiesVM?.refreshResidences() } }
+        .onAppear {
+            Task { await profileVM.reload() }
+            Task { await roomiesVM?.refreshResidences() }
+        }
     }
 }
 
@@ -41,6 +48,8 @@ struct ProfileContent: View {
     var role: UserRole
     /// Hasta que carga no se afirma que falten el teléfono o las reseñas.
     var isLoaded: Bool
+    var isLoading = false
+    var loadFailed = false
     var averageRating: Double?
     var home: Property?
     var homeListing: ListingWithProperty?
@@ -51,54 +60,72 @@ struct ProfileContent: View {
     var showsLivesHere = false
     var isSavingLivesHere = false
     var onLivesHereChange: (Bool) -> Void = { _ in }
+    var onReload: () async -> Void = {}
 
     private var showsContact: Bool {
         isLoaded && (role != .registered || !phone.orEmpty.isEmpty)
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                UserCard(
-                    user: user,
-                    role: role,
-                    zone: home?.zone ?? "",
-                    averageRating: averageRating,
-                    reviewCount: isLoaded ? reviews.count : nil
-                )
+        VStack(alignment: .leading, spacing: 0) {
+            // Fuera de la lista: ella conserva su posición y el aviso quedaría oculto arriba.
+            if loadFailed {
+                LoadErrorNotice(spacing: 8) { Task { await onReload() } }
+                    .disabled(isLoading)
+                    .padding(.bottom, 8)
+            }
 
-                if let home {
-                    ProfileCurrentAddress(home: home, listing: homeListing)
-                }
-
-                if role == .leaseholder, showsLivesHere, let home {
-                    ProfileIsLeaseHolderInAddress(
-                        isLivingHere: home.ownerLivesInProperty,
-                        isSaving: isSavingLivesHere,
-                        onChange: onLivesHereChange
+            ScrollView {
+                DashboardGrid {
+                    UserCard(
+                        user: user,
+                        role: role,
+                        zone: home?.zone ?? "",
+                        averageRating: averageRating,
+                        reviewCount: isLoaded ? reviews.count : nil
                     )
-                }
-
-                if showsContact {
-                    ProfileContactSection(phone: phone, emergencyContacts: emergencyContacts)
-                }
-
-                ProfileHistory(history: history)
-
-                ProfileResidenceReviews()
-
-                if role == .registered || role == .leaseholder {
-                    ProfilePublishPlaceItem(showsMyListings: role == .leaseholder)
-                }
-
-                if isLoaded {
-                    ProfileReviewsSection(reviews: reviews)
+                    .padding(.top, 4)
+                } blocks: {
+                    blocks
                 }
             }
-            .padding(.top, 4)
-            .padding(.bottom, 24)
+            .scrollIndicators(.hidden)
+            .refreshable {
+                // Tarea propia: SwiftUI puede cancelar la de `refreshable` al redibujar la lista.
+                await Task { await onReload() }.value
+            }
         }
-        .scrollIndicators(.hidden)
+    }
+
+    @ViewBuilder
+    private var blocks: some View {
+        if let home {
+            ProfileCurrentAddress(home: home, listing: homeListing)
+        }
+
+        if role == .leaseholder, showsLivesHere, let home {
+            ProfileIsLeaseHolderInAddress(
+                isLivingHere: home.ownerLivesInProperty,
+                isSaving: isSavingLivesHere,
+                onChange: onLivesHereChange
+            )
+        }
+
+        if role == .registered || role == .leaseholder {
+            ProfilePublishPlaceItem(showsMyListings: role == .leaseholder)
+        }
+
+        if showsContact {
+            ProfileContactSection(phone: phone, emergencyContacts: emergencyContacts)
+        }
+
+        ProfileHistory(history: history)
+
+        ProfileResidenceReviews()
+
+        if isLoaded {
+            ProfileReviewsSection(reviews: reviews)
+        }
     }
 }
 
@@ -133,4 +160,21 @@ struct ProfileContent: View {
     ProfileContent(user: User(name: "Ana López", role: .registered), role: .registered, isLoaded: true)
     .padding(.horizontal, 20)
     .bg()
+}
+
+#Preview("Sin anuncio, teléfono ni reseñas") {
+    ProfileContent(
+        user: User(name: "Diego Salas", role: .tenant),
+        role: .tenant,
+        isLoaded: true,
+        home: Property(exactAddress: "Orizaba 140", zone: "Roma Norte", city: "CDMX")
+    )
+    .padding(.horizontal, 20)
+    .bg()
+}
+
+#Preview("Error en la primera carga") {
+    ProfileContent(user: User(name: "Ana López", role: .tenant), role: .tenant, isLoaded: false, loadFailed: true)
+        .padding(.horizontal, 20)
+        .bg()
 }

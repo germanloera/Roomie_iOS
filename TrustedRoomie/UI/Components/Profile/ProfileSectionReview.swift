@@ -16,20 +16,11 @@ public struct ProfileReviewsSection: View {
     }
 
     public var body: some View {
-        ProfileSection(title: L10n.Profile.reviewsTitle(reviews.count)) {
-            if reviews.isEmpty {
-                ProfileCard {
-                    Text("profile.reviews.empty")
-                        .roomieFont(.body)
-                        .foregroundStyle(Color.roomie.mute)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-
-            ForEach(reviews) { review in
-                ProfileCard { ProfileReviewItem(review: review) }
-            }
+        DashboardSection(
+            title: L10n.Profile.reviewsTitle(reviews.count),
+            emptyText: reviews.isEmpty ? L10n.string("profile.reviews.empty") : nil
+        ) {
+            ForEach(reviews) { ProfileReviewItem(review: $0) }
         }
     }
 }
@@ -66,6 +57,7 @@ private struct ProfileReviewItem: View {
                     .foregroundStyle(Color.roomie.ink)
             }
         }
+        .flatRow()
         .accessibilityElement(children: .combine)
     }
 }

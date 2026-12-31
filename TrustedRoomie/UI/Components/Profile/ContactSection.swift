@@ -14,8 +14,6 @@ public struct ProfileContactSection: View {
     public var phone: String
     public var emergencyContacts: [EmergencyContact]
 
-    private let emergencyTitle = Color.dynamic(light: Color.roomie.clayFill, dark: RoomiePalette.clayPrimaryDark)
-
     /// Los contactos sin teléfono no se muestran.
     public init(phone: String?, emergencyContacts: [EmergencyContact]) {
         self.phone = phone.orEmpty
@@ -23,44 +21,41 @@ public struct ProfileContactSection: View {
     }
 
     public var body: some View {
-        ProfileSection(
+        DashboardSection(
             title: L10n.string("settings.personal_info.contact_title"),
-            onEdit: { router?.navigate(to: SettingsRoute.PersonalInfoScreen()) }
+            actionText: L10n.string("common.edit"),
+            action: { router?.navigate(to: SettingsRoute.PersonalInfoScreen()) }
         ) {
-            ProfileCard {
-                VStack(spacing: 12) {
-                    phoneRow
-                    emergency
-                }
-            }
+            phoneRow
+            emergency
+                .padding(.top, 8)
         }
     }
 
     private var phoneRow: some View {
-        line {
-            Label("settings.personal_info.phone", systemImage: "phone")
-                .roomieFont(.body)
-                .foregroundStyle(Color.roomie.mute)
-        } value: {
-            if phone.isEmpty {
-                Text("profile.contact.no_phone")
-                    .roomieFont(.caption)
-                    .foregroundStyle(Color.roomie.mute)
-            } else {
-                FormattedText(text: phone, format: .phone())
-                    .roomieFont(.bodyStrong)
-                    .foregroundStyle(Color.roomie.ink)
+        FlatRow(
+            title: L10n.string("settings.personal_info.phone"),
+            leading: { IconCircle(systemName: "phone") },
+            detail: {
+                if phone.isEmpty {
+                    Text("profile.contact.no_phone")
+                        .roomieFont(.caption)
+                        .foregroundStyle(Color.roomie.mute)
+                } else {
+                    FormattedText(text: phone, format: .phone())
+                        .roomieFont(.bodyStrong)
+                        .foregroundStyle(Color.roomie.ink)
+                }
             }
-        }
-        .padding(12)
-        .background(Color.roomie.sand.opacity(0.6), in: RoomieShapes.medium)
+        )
+        .accessibilityElement(children: .combine)
     }
 
     private var emergency: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("settings.personal_info.emergency_contacts", systemImage: "cross.case")
                 .roomieFont(.section)
-                .foregroundStyle(emergencyTitle)
+                .foregroundStyle(Color.roomie.pine)
 
             if emergencyContacts.isEmpty {
                 Text("profile.contact.no_emergency")

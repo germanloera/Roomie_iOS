@@ -189,6 +189,23 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     // MARK: - Perfil
 
     private(set) var savedContacts: [EmergencyContact] = []
+    /// Con nil, la consulta falla.
+    var emergencyContacts: [EmergencyContact]?
+    var userHistory: [TenantResidenceHistory]?
+    var userReviews: [Review]?
+    /// Se ejecuta durante la consulta del historial, antes de responder.
+    var whileLoadingHistory: (() async -> Void)?
+
+    func getEmergencyContacts(userId: String, policy: PersistencePolicy) async throws -> [EmergencyContact] {
+        try answer("contacts \(userId)", emergencyContacts)
+    }
+    func getUserHistory(userId: String, policy: PersistencePolicy) async throws -> [TenantResidenceHistory] {
+        await whileLoadingHistory?()
+        return try answer("history \(userId)", userHistory)
+    }
+    func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review] {
+        try answer("received \(userId)", userReviews)
+    }
 
     func updateUserData(_ newData: User, saveLocally: Bool) async throws -> User {
         try write("update user \(newData.name)")
@@ -352,10 +369,7 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     // MARK: - Sin uso en estas pruebas
 
     func hasActiveAuthenticatedSession() async -> Bool { false }
-    func getEmergencyContacts(userId: String, policy: PersistencePolicy) async throws -> [EmergencyContact] { throw Failure() }
     func getAvailableListing(policy: PersistencePolicy) async throws -> [Listing] { throw Failure() }
-    func getUserHistory(userId: String, policy: PersistencePolicy) async throws -> [TenantResidenceHistory] { throw Failure() }
-    func getUserReviews(userId: String, policy: PersistencePolicy) async throws -> [Review] { throw Failure() }
     func startListingChat(listingId: String) async throws -> String { throw Failure() }
     func sendMessage(id: String, chatId: String, senderId: String, text: String) async throws -> ChatMessage { throw Failure() }
 }
