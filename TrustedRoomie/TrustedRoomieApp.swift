@@ -13,6 +13,7 @@ import Orchard
     @Environment(\.scenePhase) private var scenePhase
     @State private var sessionManager = UserSessionManager.shared
     @State private var hasCompletedInitialStartup = false
+    @AppStorage(ColorMode.storageKey) private var colorMode = ColorMode.system
 
     init() {
         Task {
@@ -25,6 +26,7 @@ import Orchard
     var body: some Scene {
         WindowGroup {
             NavigationScreen().bg()
+                .preferredColorScheme(colorMode.colorScheme)
                 .environment(sessionManager)
                 .task {
                     await SupabaseProvider.shared.initialize()

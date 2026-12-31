@@ -69,6 +69,28 @@ public struct PrivacyScreen: View {
                             }
                         }
                     }
+
+                    Text(L10n.string("settings.privacy.danger_zone").uppercased())
+                        .roomieFont(.section)
+                        .foregroundStyle(Color.roomie.destructive)
+                        .padding(.top, 8)
+
+                    SettingOptionItem(
+                        title: "settings.delete_account",
+                        iconName: "trash_icon",
+                        titleColor: Color.roomie.destructive,
+                        iconBackground: .clear,
+                        iconTint: Color.roomie.destructive,
+                        rightIcon: nil
+                    ) {
+                        // Uno por apertura: así no queda el error de un intento anterior.
+                        let vm = OnboardingViewModel()
+                        router?.presentBottomSheet(.custom(
+                            showDragHandle: false,
+                            canDismiss: { !vm.isLoading },
+                            content: AnyView(DeleteAccountBottomSheetContent(vm: vm))
+                        ))
+                    }
                 }
                 .padding(.vertical, 10)
                 .padding(.bottom, 20)

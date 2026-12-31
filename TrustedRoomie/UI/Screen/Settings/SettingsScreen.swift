@@ -16,6 +16,7 @@ public struct SettingsScreen: View {
     @State private var onboarding : OnboardingViewModel = OnboardingViewModel()
 
     @State private var bottomSheetVisibility: Bool = false
+    @AppStorage(ColorMode.storageKey) private var colorMode = ColorMode.system
     
     private var title = ""
     public init(title: String) {
@@ -53,6 +54,19 @@ public struct SettingsScreen: View {
                         router.navigate(to: SettingsRoute.PrivacyScreen())
                     }
 
+                    BaseCard {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("settings.color_mode")
+                                .roomieFont(.bodyStrong)
+                                .foregroundStyle(Color.roomie.ink)
+
+                            Picker("settings.color_mode", selection: $colorMode) {
+                                ForEach(ColorMode.allCases, id: \.self) { Text($0.label) }
+                            }
+                            .pickerStyle(.segmented)
+                        }
+                    }
+
                     SettingOptionItem(
                         title: "settings.logout",
                         iconName: "exit_icon",
@@ -64,23 +78,6 @@ public struct SettingsScreen: View {
                         router.presentBottomSheet(.logout(
                             userEmail: sessionManager?.email ?? "",
                             onLogout: { onboarding.logOut(router: router) }
-                        ))
-                    }
-
-                    SettingOptionItem(
-                        title: "settings.delete_account",
-                        iconName: "trash_icon",
-                        titleColor: Color.roomie.destructive,
-                        iconBackground: .clear,
-                        iconTint: Color.roomie.destructive,
-                        rightIcon: nil
-                    ) {
-                        // Uno por apertura: así no queda el error de un intento anterior.
-                        let vm = OnboardingViewModel()
-                        router.presentBottomSheet(.custom(
-                            showDragHandle: false,
-                            canDismiss: { !vm.isLoading },
-                            content: AnyView(DeleteAccountBottomSheetContent(vm: vm))
                         ))
                     }
                 }

@@ -52,6 +52,7 @@ struct LocalizationTests {
             + LeaveReason.allCases.map(\.label)
             + [UserRole.new, .registered, .tenant, .leaseholder].map(\.label)
             + [ListingStatusEnum.disponible, .pendiente, .oculto].map(\.label)
+            + ColorMode.allCases.map(\.label)
 
         #expect(labels.allSatisfy { !$0.isEmpty && !$0.contains(".") })
     }
