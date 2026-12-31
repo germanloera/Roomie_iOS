@@ -13,7 +13,7 @@ public final class OnboardingViewModel {
     private let photoFiles: any ListingPhotoRepository
     public private(set) var isLoading = false
     /// Último error, visible en el formulario hasta el siguiente intento.
-    public private(set) var errorMessage: String?
+    public var errorMessage: String?
 
     public init(
         auth: any AuthRepository = AuthRepositoryImpl.shared,
@@ -109,24 +109,17 @@ public final class OnboardingViewModel {
         }
     }
 
-    public func logOut( router: NavigationRouter){
-        Task{
-            do{
+    public func logOut(router: NavigationRouter) {
+        submit(onSuccess: router.popToRoot) { [auth] in
+            do {
                 try await auth.signOut()
-                router.popToRoot()
-            }catch{
-                e("Logout Error", error: error)
+                return .success
+            } catch {
+                e("OnboardingViewModel -> logOut", error: error)
+                return .error(message: L10n.string("settings.logout.error"))
             }
-            
         }
     }
-    
-    
-    
-    
-    
-    
-
 }
 
 private extension String {

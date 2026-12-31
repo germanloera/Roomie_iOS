@@ -36,6 +36,22 @@ struct OnboardingTests {
         #expect(auth.calls.last == "resetPassword ana@correo.com 123456")
     }
 
+    @Test func aFailedLogoutShowsTheErrorAndStays() async {
+        router.navigate(to: SettingsRoute.Settings())
+        let vm = OnboardingViewModel(auth: auth)
+        auth.signOutFails = true
+
+        vm.logOut(router: router)
+        #expect(await eventually { vm.errorMessage == L10n.string("settings.logout.error") })
+        #expect(L10n.string("settings.logout.error") != "settings.logout.error")
+        #expect(!router.path.isEmpty)
+
+        auth.signOutFails = false
+        vm.logOut(router: router)
+        #expect(await eventually { router.path.isEmpty })
+        #expect(vm.errorMessage == nil)
+    }
+
     // MARK: - Eliminar la cuenta
 
     /// Con dos anuncios, la hoja abierta y Configuración a la vista.

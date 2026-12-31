@@ -88,6 +88,7 @@ public struct SettingsScreen: View {
         }
         .screenFrame()
         .bg()
+        .errorAlert($onboarding.errorMessage)
         .toolbar {
             
             ToolbarItem(placement: .principal) {

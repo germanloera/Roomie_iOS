@@ -6283,40 +6283,6 @@
         }
       }
     },
-    "permissions.photos.rationale" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Required to upload photos of apartments you list or update your profile picture."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Necesario para subir fotos de los departamentos que publiques o actualizar tu foto de perfil."
-          }
-        }
-      }
-    },
-    "permissions.photos.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photos Access"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acceso a Fotos"
-          }
-        }
-      }
-    },
     "permissions.settings_alert.open_settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8989,6 +8955,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerrar sesión"
+          }
+        }
+      }
+    },
+    "settings.logout.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't sign out. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cerrar sesión. Intenta de nuevo."
           }
         }
       }

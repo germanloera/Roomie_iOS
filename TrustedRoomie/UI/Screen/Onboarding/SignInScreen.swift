@@ -20,7 +20,7 @@ public struct SignInScreen: View {
     @State private var password: String = ""
 
     public var body: some View {
-  
+        ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Image("person_icon")
                     .resizable()
@@ -71,8 +71,8 @@ public struct SignInScreen: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
-       
-        
+        }
+        .scrollIndicators(.hidden)
     }
 }
 

@@ -6,8 +6,6 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>TrustedRoomie necesita tu ubicación para encontrar departamentos y roomies cercanos a ti en el mapa.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>TrustedRoomie necesita acceder a tus fotos para que puedas seleccionar y subir imágenes de tus departamentos o perfil.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>dmsans_extrabold.ttf</string>

@@ -17,7 +17,7 @@ public struct PasswordRecoveryScreen: View {
     @State private var email: String = ""
 
     public var body: some View {
-    
+        ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Image("lock_icon")
                     .resizable()
@@ -46,6 +46,8 @@ public struct PasswordRecoveryScreen: View {
                 .frame(maxWidth: .infinity)
                 .formSubmitState(isEnabled: !email.isEmpty && !vm.isLoading, isSubmitting: vm.isLoading)
             }
+        }
+        .scrollIndicators(.hidden)
     }
 }
 

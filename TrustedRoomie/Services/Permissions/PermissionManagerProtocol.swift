@@ -12,7 +12,6 @@ import Foundation
 public protocol PermissionManagerProtocol: AnyObject {
     var notificationsStatus: PermissionStatus { get }
     var locationStatus: PermissionStatus { get }
-    var photoLibraryStatus: PermissionStatus { get }
 
     func status(for type: PermissionType) -> PermissionStatus
     func refreshStatuses() async

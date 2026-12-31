@@ -11,7 +11,6 @@ import Foundation
 public enum PermissionType: String, CaseIterable, Identifiable, Sendable, Hashable {
     case notifications
     case locationWhenInUse
-    case photoLibrary
 
     public var id: String { rawValue }
 
@@ -22,8 +21,6 @@ public enum PermissionType: String, CaseIterable, Identifiable, Sendable, Hashab
             return L10n.string("permissions.notifications.title")
         case .locationWhenInUse:
             return L10n.string("permissions.location.title")
-        case .photoLibrary:
-            return L10n.string("permissions.photos.title")
         }
     }
 
@@ -34,8 +31,6 @@ public enum PermissionType: String, CaseIterable, Identifiable, Sendable, Hashab
             return L10n.string("permissions.notifications.rationale")
         case .locationWhenInUse:
             return L10n.string("permissions.location.rationale")
-        case .photoLibrary:
-            return L10n.string("permissions.photos.rationale")
         }
     }
 
@@ -46,8 +41,6 @@ public enum PermissionType: String, CaseIterable, Identifiable, Sendable, Hashab
             return "bell.badge.fill"
         case .locationWhenInUse:
             return "location.fill"
-        case .photoLibrary:
-            return "photo.on.rectangle.angled"
         }
     }
 }

@@ -10,11 +10,10 @@ import SwiftUI
 import Observation
 import UserNotifications
 import CoreLocation
-import Photos
 import UIKit
 
 /// Gestor centralizado y reactivo de permisos para TrustedRoomie.
-/// Supervisa Notificaciones, Ubicación (WhenInUse) y Fototeca en tiempo real.
+/// Supervisa Notificaciones y Ubicación (WhenInUse) en tiempo real.
 @Observable
 @MainActor
 public final class PermissionManager: NSObject, PermissionManagerProtocol {
@@ -23,7 +22,6 @@ public final class PermissionManager: NSObject, PermissionManagerProtocol {
     // MARK: - Estados Reactivos
     public private(set) var notificationsStatus: PermissionStatus = .notDetermined
     public private(set) var locationStatus: PermissionStatus = .notDetermined
-    public private(set) var photoLibraryStatus: PermissionStatus = .notDetermined
     public private(set) var isRefreshing: Bool = false
 
     // MARK: - Dependencias Nativas
@@ -69,8 +67,6 @@ public final class PermissionManager: NSObject, PermissionManagerProtocol {
             return notificationsStatus
         case .locationWhenInUse:
             return locationStatus
-        case .photoLibrary:
-            return photoLibraryStatus
         }
     }
 
@@ -80,13 +76,11 @@ public final class PermissionManager: NSObject, PermissionManagerProtocol {
         isRefreshing = true
         async let notif = checkNotificationsStatus()
         async let loc = checkLocationStatus()
-        async let photos = checkPhotoLibraryStatus()
 
-        let (newNotif, newLoc, newPhotos) = await (notif, loc, photos)
+        let (newNotif, newLoc) = await (notif, loc)
 
         self.notificationsStatus = newNotif
         self.locationStatus = newLoc
-        self.photoLibraryStatus = newPhotos
         self.isRefreshing = false
     }
 
@@ -99,8 +93,6 @@ public final class PermissionManager: NSObject, PermissionManagerProtocol {
             return await requestNotificationsPermission()
         case .locationWhenInUse:
             return await requestLocationPermission()
-        case .photoLibrary:
-            return await requestPhotoLibraryPermission()
         }
     }
 
@@ -119,11 +111,6 @@ public final class PermissionManager: NSObject, PermissionManagerProtocol {
         // 2. Ubicación: si está pendiente, solicitar autorización de uso en app
         if locationStatus.canRequestDirectly {
             _ = await requestLocationPermission()
-        }
-
-        // 3. Fotos: si está pendiente, solicitar acceso
-        if photoLibraryStatus.canRequestDirectly {
-            _ = await requestPhotoLibraryPermission()
         }
 
         await refreshStatuses()
@@ -198,41 +185,12 @@ public final class PermissionManager: NSObject, PermissionManagerProtocol {
         }
     }
 
-    private func checkPhotoLibraryStatus() -> PermissionStatus {
-        let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-        return currentPHStatus(status)
-    }
-
-    private func requestPhotoLibraryPermission() async -> PermissionStatus {
-        let status = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
-        let mapped = currentPHStatus(status)
-        self.photoLibraryStatus = mapped
-        return mapped
-    }
-
     // MARK: - Mapeadores de Estados Nativos
 
     private func currentCLLocationStatus(_ status: CLAuthorizationStatus) -> PermissionStatus {
         switch status {
         case .authorizedWhenInUse, .authorizedAlways:
             return .authorized
-        case .denied:
-            return .denied
-        case .restricted:
-            return .restricted
-        case .notDetermined:
-            return .notDetermined
-        @unknown default:
-            return .notDetermined
-        }
-    }
-
-    private func currentPHStatus(_ status: PHAuthorizationStatus) -> PermissionStatus {
-        switch status {
-        case .authorized:
-            return .authorized
-        case .limited:
-            return .limited
         case .denied:
             return .denied
         case .restricted:

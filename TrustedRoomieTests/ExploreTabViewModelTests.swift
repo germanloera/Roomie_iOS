@@ -13,11 +13,12 @@ final class FakeLocation: LocationRepositoryProtocol {
     var currentLocation: LocationModel?
     var isLoading = false
     var lastError: LocationError?
-    var delay: Duration = .zero
+    /// La posición no llega hasta que la prueba lo ponga en `false`.
+    var isWaiting = false
     var result: LocationModel?
 
     func updateLocation() async throws -> LocationModel {
-        try await Task.sleep(for: delay)
+        while isWaiting { try await Task.sleep(for: .milliseconds(5)) }
         guard let result else { throw Failure() }
         return result
     }
@@ -29,7 +30,6 @@ final class FakeLocation: LocationRepositoryProtocol {
 private final class FakePermissions: PermissionManagerProtocol {
     var notificationsStatus: PermissionStatus = .denied
     var locationStatus: PermissionStatus = .authorized
-    var photoLibraryStatus: PermissionStatus = .denied
     var requested: [PermissionType] = []
     var openedSettings = false
 
@@ -295,15 +295,16 @@ struct ExploreTabViewModelTests {
     @Test("Una ubicación que llega tarde no reemplaza la ciudad elegida")
     func chosenCityWins() async {
         location.result = user
-        location.delay = .milliseconds(150)
+        location.isWaiting = true
         server.onSearch = { _, _ in [otherRoom] }
         let vm = makeModel(locationTimeout: .milliseconds(10))
         vm.start()
         #expect(await eventually { vm.showsPrompt })
         vm.selectCity(merida)
-        await pause(300)
+        location.isWaiting = false
+        #expect(await eventually { vm.properties.map(\.id) == ["b"] })
+        await pause()
         #expect(server.searches == [ListingSearch(bounds: merida.bounds)])
-        #expect(vm.properties.map(\.id) == ["b"])
     }
 
     @Test("Mover el mapa no cancela una búsqueda en camino")
@@ -515,7 +516,7 @@ struct ExploreTabViewModelTests {
     @Test("Una posición tardía centra el mapa si nadie lo ha movido", arguments: [false, true])
     func lateLocation(userMoves: Bool) async {
         location.result = user
-        location.delay = .seconds(1) // Más que la pausa del hilo principal al arrancar la suite.
+        location.isWaiting = true
         server.onSearch = { _, _ in [room] }
         let vm = makeModel(locationTimeout: .milliseconds(10))
         vm.start()
@@ -523,8 +524,10 @@ struct ExploreTabViewModelTests {
         #expect(vm.showsLocationButton)
         if userMoves { vm.onCameraSettled(area(20, -90), byUser: true) }
 
+        location.isWaiting = false
         #expect(await eventually { !vm.showsLocationButton })
-        try? await Task.sleep(for: .milliseconds(50))
+        if !userMoves { #expect(await eventually { !server.searches.isEmpty }) }
+        await pause()
         #expect(server.searches.count == (userMoves ? 0 : 1))
     }
 
