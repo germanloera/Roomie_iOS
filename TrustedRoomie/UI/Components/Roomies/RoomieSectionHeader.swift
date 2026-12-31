@@ -7,73 +7,31 @@
 
 import SwiftUI
 
-/// Encabezado de sección para listas de roomies con título en mayúsculas y acción de texto opcional a la derecha.
+/// Encabezado de sección de una lista.
 /// Equivalente en SwiftUI al composable `RoomieSectionHeader` de Jetpack Compose (`ui.components.roomies`).
 public struct RoomieSectionHeader: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
     public var text: LocalizedText
-    public var rightText: LocalizedText
-    public var onTap: (() -> Void)?
 
-    public init(
-        text: LocalizedText = "",
-        rightText: LocalizedText = "",
-        onTap: (() -> Void)? = nil
-    ) {
+    public init(text: LocalizedText = "") {
         self.text = text
-        self.rightText = rightText
-        self.onTap = onTap
     }
 
-    
-    public init(
-        text: String,
-        rightText: String = "",
-        onTap: (() -> Void)? = nil
-    ) {
-        self.init(
-            text: LocalizedText(text),
-            rightText: LocalizedText(rightText),
-            onTap: onTap
-        )
+    public init(text: String) {
+        self.init(text: LocalizedText(text))
     }
 
     public var body: some View {
-        HStack(alignment: .center) {
-            text.text
-                .roomieFont(.bodyStrong)
-                .foregroundStyle(Color.roomie.ink)
-                .accessibilityAddTraits(.isHeader)
-
-            Spacer()
-
-            if !rightText.isEmpty {
-                Button {
-                    onTap?()
-                } label: {
-                    rightText.text
-                        .roomieFont(.captionStrong)
-                        .foregroundStyle(Color.roomie.pine)
-                        .multilineTextAlignment(.center)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 20)
+        text.text
+            .roomieFont(.bodyStrong)
+            .foregroundStyle(Color.roomie.ink)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 20)
     }
 }
 
 #Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack(spacing: 16) {
-            RoomieSectionHeader(text: "Roomies actuales (3)", rightText: "+ Invitar")
-            RoomieSectionHeader(text: "Solicitudes de salida (1)")
-        }
+    RoomieSectionHeader(text: "Solicitudes de salida (1)")
         .padding()
-    }
+        .bg()
 }

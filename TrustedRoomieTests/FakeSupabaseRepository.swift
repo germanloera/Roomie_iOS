@@ -259,6 +259,14 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
 
     // MARK: - Invitaciones
 
+    var propertyInvitations: [Invitation] = []
+    var propertyInvitationsError: (any Error)?
+    func getPropertyInvitations(propertyId: String) async throws -> [Invitation] {
+        calls.append("propertyInvitations \(propertyId)")
+        if let propertyInvitationsError { throw propertyInvitationsError }
+        return propertyInvitations
+    }
+
     var invitation: Invitation?
     var invitationError: InvitationError?
     private(set) var sentInvitation: NewInvitation?
@@ -296,7 +304,9 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     }
     func completeExit(id: String) async throws { try exit("complete \(id)") }
 
-    func getPropertySummary(id: String) async throws -> PropertySummary { try answer("property \(id)", nil) }
+    /// Con nil, la consulta falla.
+    var propertySummary: PropertySummary?
+    func getPropertySummary(id: String) async throws -> PropertySummary { try answer("property \(id)", propertySummary) }
     var members: [HouseOccupant] = []
     var pastMembers: [HouseOccupant] = []
     func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant] { members }

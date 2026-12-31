@@ -10329,7 +10329,41 @@
         }
       }
     },
-    "roomies.header.past_count %lld" : {
+    "roomies.hero.invite_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite people from your chat with them"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invita desde el chat con la persona interesada"
+          }
+        }
+      }
+    },
+    "roomies.hero.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Living in the house"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viven en la casa"
+          }
+        }
+      }
+    },
+    "roomies.hero.pending_invitations %lld" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -10338,13 +10372,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld former"
+                  "value" : "%lld unanswered invitation"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld former"
+                  "value" : "%lld unanswered invitations"
                 }
               }
             }
@@ -10356,16 +10390,50 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld anterior"
+                  "value" : "%lld invitación sin responder"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld anteriores"
+                  "value" : "%lld invitaciones sin responder"
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "roomies.hero.view_chats" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View chats"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver chats"
+          }
+        }
+      }
+    },
+    "roomies.invitations.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven't sent any invitations yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no has enviado invitaciones."
           }
         }
       }

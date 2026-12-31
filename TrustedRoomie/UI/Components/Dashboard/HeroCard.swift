@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// El dato principal de una pantalla y su única acción principal.
+/// El dato principal de una pantalla y, si la tiene, su única acción principal.
 struct HeroCard: View {
     let label: String
     let value: String
@@ -9,8 +9,8 @@ struct HeroCard: View {
     var progress: Double?
     var progressText: String?
     var message: String?
-    let actionText: String
-    let action: () -> Void
+    var actionText: String?
+    var action: () -> Void = {}
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -31,8 +31,10 @@ struct HeroCard: View {
 
             if let progress { bar(progress) }
 
-            // Con letra grande no caben lado a lado.
-            if typeSize >= .xxxLarge {
+            if message == nil && actionText == nil {
+                EmptyView()
+            } else if typeSize >= .xxxLarge {
+                // Con letra grande no caben lado a lado.
                 messageText
                 button(maxWidth: .infinity)
             } else {
@@ -93,19 +95,22 @@ struct HeroCard: View {
         }
     }
 
+    @ViewBuilder
     private func button(maxWidth: CGFloat? = nil) -> some View {
-        Button(action: action) {
-            Text(actionText)
-                .roomieFont(.bodyStrong)
-                .foregroundStyle(Color.roomie.homeGreenCardBackground)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-                .frame(maxWidth: maxWidth, minHeight: 44)
-                .background(Color.roomie.homeGreenCardText, in: .capsule)
-                .contentShape(.capsule)
+        if let actionText {
+            Button(action: action) {
+                Text(actionText)
+                    .roomieFont(.bodyStrong)
+                    .foregroundStyle(Color.roomie.homeGreenCardBackground)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: maxWidth, minHeight: 44)
+                    .background(Color.roomie.homeGreenCardText, in: .capsule)
+                    .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
     }
 }
 
@@ -122,6 +127,7 @@ struct HeroCard: View {
         ) {}
         HeroCard(label: "Tu saldo pendiente", value: "$0", message: "Estás al corriente", actionText: "Ver pagos") {}
         HeroCard(label: "Recaudado y validado este mes", value: "$0", actionText: "Ver pagos") {}
+        HeroCard(label: "Viven en la casa", value: "3 integrantes")
     }
     .padding()
     .bg()

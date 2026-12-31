@@ -24,6 +24,18 @@ public extension SupabaseRepository {
         "*, users:user_profiles!recipient_user_id(name, nickname), titular:user_profiles!titular_user_id(name, nickname)"
     }
 
+    /// Todas las invitaciones para vivir en la propiedad, de cualquiera de sus anuncios, de la más reciente a la más antigua.
+    func getPropertyInvitations(propertyId: String) async throws -> [Invitation] {
+        let client = await provider.awaitClient()
+        return try await client
+            .from("invitations")
+            .select("*, users:user_profiles!recipient_user_id(name, nickname), listings!inner(property_id)")
+            .eq("listings.property_id", value: propertyId.lowercased())
+            .order("created_at", ascending: false)
+            .execute()
+            .value
+    }
+
     /// Invitación con sus dos usuarios, o nil si no existe o no es del usuario actual.
     func getInvitation(id: String) async throws -> Invitation? {
         let client = await provider.awaitClient()

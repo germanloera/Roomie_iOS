@@ -123,15 +123,7 @@ extension HomeDashboard {
         let invitations = state.pendingInvitations
         if !invitations.isEmpty {
             DashboardSection(title: L10n.string("home.section.interested")) {
-                ForEach(invitations) { invitation in
-                    let name = invitation.users?.displayName ?? ""
-                    RoomieListItem(
-                        initial: name.initials(),
-                        name: name,
-                        sinceDate: L10n.Home.moveIn(invitation.proposedMoveInDate.shortSQLDate),
-                        chipText: invitation.status.label
-                    )
-                }
+                ForEach(invitations) { InvitationListItem(invitation: $0) }
             }
         }
     }
@@ -214,28 +206,17 @@ extension HomeDashboard {
                     title: listing.title,
                     subtitle: L10n.string("home.house.view_listing"),
                     action: { onShowListing(id) },
-                    leading: { iconCircle("house") }
+                    leading: { IconCircle(systemName: "house") }
                 )
             }
             if state.isTitular {
                 FlatRow(
                     title: L10n.string("home.house.manage_listings"),
                     action: onManageListings,
-                    leading: { iconCircle("list.bullet") }
+                    leading: { IconCircle(systemName: "list.bullet") }
                 )
             }
         }
-    }
-
-    private func iconCircle(_ systemName: String) -> some View {
-        Image(systemName: systemName)
-            .resizable()
-            .scaledToFit()
-            .frame(width: 18, height: 18)
-            .foregroundStyle(Color.roomie.pine)
-            .frame(width: 40, height: 40)
-            .background(Color.roomie.pineContainer, in: .circle)
-            .accessibilityHidden(true)
     }
 
     private func money(_ amount: Double) -> String { amount.currencyText(state.listing?.currency) }

@@ -211,8 +211,8 @@ public enum L10n {
             String(localized: "invitation.hero \(name)")
         }
 
-        public static func pastCount(_ count: Int) -> String {
-            String(localized: "roomies.header.past_count \(count)")
+        public static func pendingInvitations(_ count: Int) -> String {
+            String(localized: "roomies.hero.pending_invitations \(count)")
         }
 
         public static func since(_ date: String) -> String {

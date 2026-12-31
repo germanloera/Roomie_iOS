@@ -19,12 +19,18 @@ struct LeavingRequestNotification: View {
     /// La fecha solo cuenta cuando acepta el titular.
     let onAction: (ExitAction, Date) -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var date = Date.now
     @State private var isConfirming = false
 
     private var choosesDate: Bool { isTitular && actions.contains(.accept) }
 
     var body: some View {
+        // Con letra de accesibilidad los botones no caben lado a lado.
+        let buttons = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -55,7 +61,7 @@ struct LeavingRequestNotification: View {
             }
 
             if !actions.isEmpty {
-                HStack(spacing: 12) {
+                buttons {
                     ForEach(actions, id: \.self) { action in
                         button(action)
                     }
@@ -65,12 +71,8 @@ struct LeavingRequestNotification: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Color.roomie.leavingRequestBackground)
-        .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(Color.roomie.leavingRequestBorder, lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Color.roomie.card, in: RoomieShapes.medium)
+        .overlay { RoomieShapes.medium.strokeBorder(Color.roomie.line, lineWidth: 1) }
         .alert("roomies.exit.complete_title", isPresented: $isConfirming) {
             Button("common.cancel", role: .cancel) {}
             Button("roomies.exit.complete", role: .destructive) { onAction(.complete, date) }
@@ -79,17 +81,18 @@ struct LeavingRequestNotification: View {
         }
     }
 
+    /// Con el borde blanco de siempre, los botones no se distinguen de la tarjeta en claro.
     @ViewBuilder
     private func button(_ action: ExitAction) -> some View {
         switch action {
         case .accept:
-            BaseSimpleButton(text: "roomies.exit.accept") { onAction(.accept, date) }
+            BaseSimpleButton(text: "roomies.exit.accept", borderColor: Color.roomie.line) { onAction(.accept, date) }
         case .reject:
-            BaseSimpleButton(text: "roomies.exit.reject", textColor: Color.roomie.error) { onAction(.reject, date) }
+            BaseSimpleButton(text: "roomies.exit.reject", textColor: Color.roomie.error, borderColor: Color.roomie.line) { onAction(.reject, date) }
         case .cancel:
-            BaseSimpleButton(text: "roomies.exit.cancel", textColor: Color.roomie.error) { onAction(.cancel, date) }
+            BaseSimpleButton(text: "roomies.exit.cancel", textColor: Color.roomie.error, borderColor: Color.roomie.line) { onAction(.cancel, date) }
         case .complete:
-            BaseSimpleButton(text: "roomies.exit.complete") { isConfirming = true }
+            BaseSimpleButton(text: "roomies.exit.complete", borderColor: Color.roomie.line) { isConfirming = true }
         }
     }
 

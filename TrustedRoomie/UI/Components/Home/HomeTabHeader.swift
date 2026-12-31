@@ -43,7 +43,8 @@ public struct HomeTabHeader: View {
                 addButton
 
             case HomeTabsTenantLeaseholder.roomies.id:
-                heading(L10n.string("navigation.tab.roomies"))
+                let name = roomiesVM?.property?.name ?? ""
+                heading(name.isEmpty ? L10n.string("navigation.tab.roomies") : name, lineLimit: 2)
 
             case HomeTabsTenantLeaseholder.profile.id, HomeTabsRegistered.profile.id:
                 Text("navigation.tab.profile")
@@ -65,7 +66,7 @@ public struct HomeTabHeader: View {
     }
 
     /// Rol y zona de la casa sobre el título.
-    private func heading(_ title: String) -> some View {
+    private func heading(_ title: String, lineLimit: Int = 1) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let roomiesVM, let property = roomiesVM.property {
                 Text(verbatim: [
@@ -79,7 +80,7 @@ public struct HomeTabHeader: View {
 
             Text(verbatim: title)
                 .roomieFont(.title)
-                .lineLimit(1)
+                .lineLimit(lineLimit)
                 .foregroundStyle(Color.roomie.ink)
                 .accessibilityAddTraits(.isHeader)
         }

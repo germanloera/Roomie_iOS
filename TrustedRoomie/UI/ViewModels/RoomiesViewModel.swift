@@ -24,12 +24,17 @@ public final class RoomiesViewModel {
     public private(set) var history: [HouseOccupant] = []
     /// Salidas sin finalizar: el titular ve las de su casa; el inquilino, la suya.
     public private(set) var exitRequests: [ExitRequest] = []
+    /// Primero las pendientes. Solo las lee el titular; nil mientras no se hayan podido leer.
+    public private(set) var invitations: [Invitation]?
     public private(set) var writtenReviews: [Review] = []
     /// Casas donde vive o vivió como inquilino. No dependen de la ocupación vigente.
     public private(set) var residences: [Residence] = []
     public private(set) var isLoading = false
     /// Indica si ya se consultó la ocupación del usuario actual sin error.
     public private(set) var hasLoadedOccupancy = false
+    /// Falló la última carga. Lo que ya se había leído se conserva.
+    public private(set) var loadFailed = false
+    /// Error de una acción sobre una salida.
     public var errorMessage: String?
 
     // MARK: - Formularios
@@ -102,6 +107,7 @@ public final class RoomiesViewModel {
         occupancy = nil
         hasLoadedOccupancy = false
         isLoading = false
+        loadFailed = false
         errorMessage = nil
         clearHouse()
         writtenReviews = []
@@ -115,6 +121,7 @@ public final class RoomiesViewModel {
         members = []
         history = []
         exitRequests = []
+        invitations = nil
     }
 }
 
@@ -128,7 +135,6 @@ extension RoomiesViewModel {
         loadRevision += 1
         let revision = loadRevision
         isLoading = true
-        errorMessage = nil
 
         do {
             let current = try await repository.getUserOccupancy(userId: userId)
@@ -138,47 +144,63 @@ extension RoomiesViewModel {
             hasLoadedOccupancy = true
         } catch {
             guard revision == loadRevision else { return }
-            report(error, in: "getUserOccupancy")
+            e("RoomiesViewModel -> getUserOccupancy", error: error)
+            loadFailed = true
             isLoading = false
             return
         }
 
+        let loaded: [Bool]
         if let propertyId = occupancy?.propertyId {
             let repository = self.repository
-            async let property: Void = load("getPropertySummary", revision) {
+            async let property = load("getPropertySummary", revision) {
                 try await repository.getPropertySummary(id: propertyId)
             } apply: { self.property = $0 }
-            async let members: Void = load("getCurrentOccupants", revision) {
+            async let members = load("getCurrentOccupants", revision) {
                 try await repository.getCurrentOccupants(propertyId: propertyId)
             } apply: { self.members = $0 }
-            async let history: Void = load("getPastOccupants", revision) {
+            async let history = load("getPastOccupants", revision) {
                 try await repository.getPastOccupants(propertyId: propertyId)
             } apply: { self.history = $0 }
-            async let exits: Void = load("getOpenExitRequests", revision) {
+            async let exits = load("getOpenExitRequests", revision) {
                 try await repository.getOpenExitRequests(propertyId: propertyId)
             } apply: { self.exitRequests = $0 }
-            async let residences: Void = refreshResidences()
-            _ = await (property, members, history, exits, residences)
+            async let invitations = loadInvitations(propertyId, revision)
+            async let residences = refreshResidences()
+            loaded = await [property, members, history, exits, invitations, residences]
         } else {
             await refreshRoleIfMovedOut()
-            await refreshResidences()
+            loaded = [await refreshResidences()]
         }
 
-        if revision == loadRevision { isLoading = false }
+        guard revision == loadRevision else { return }
+        loadFailed = loaded.contains(false)
+        isLoading = false
+    }
+
+    private func loadInvitations(_ propertyId: String, _ revision: Int) async -> Bool {
+        guard isTitular else { return true }
+        return await load("getPropertyInvitations", revision) { [repository] in
+            try await repository.getPropertyInvitations(propertyId: propertyId)
+        } apply: { all in
+            self.invitations = all.filter { $0.status == .pendiente } + all.filter { $0.status != .pendiente }
+        }
     }
 
     /// Lo que se puede reseñar y lo ya reseñado; también lo usa el perfil.
-    public func refreshResidences() async {
-        guard let userId else { return }
+    /// Devuelve `false` si algo no se pudo leer.
+    @discardableResult
+    public func refreshResidences() async -> Bool {
+        guard let userId else { return true }
         let revision = loadRevision
         let repository = self.repository
-        async let residences: Void = load("getResidences", revision) {
+        async let residences = load("getResidences", revision) {
             try await repository.getResidences()
         } apply: { self.residences = $0 }
-        async let reviews: Void = load("getReviewsWritten", revision) {
+        async let reviews = load("getReviewsWritten", revision) {
             try await repository.getReviewsWritten(authorUserId: userId)
         } apply: { self.writtenReviews = $0 }
-        _ = await (residences, reviews)
+        return await [residences, reviews] == [true, true]
     }
 
     /// Al finalizar una salida el servidor cambia el rol, quizá porque la confirmó el titular desde su teléfono.
@@ -192,26 +214,21 @@ extension RoomiesViewModel {
         }
     }
 
-    /// Carga una sección. Si falla, conserva lo que hubiera y no afecta a las demás.
+    /// Carga una sección. Si falla, devuelve `false`, conserva lo que hubiera y no afecta a las demás.
     private func load<T: Sendable>(
         _ name: String,
         _ revision: Int,
         fetch: @Sendable () async throws -> T,
         apply: @MainActor (T) -> Void
-    ) async {
+    ) async -> Bool {
         do {
             let value = try await fetch()
-            guard revision == loadRevision else { return }
-            apply(value)
+            if revision == loadRevision { apply(value) }
+            return true
         } catch {
-            guard revision == loadRevision else { return }
-            report(error, in: name)
+            e("RoomiesViewModel -> \(name)", error: error)
+            return false
         }
-    }
-
-    private func report(_ error: Error, in name: String) {
-        e("RoomiesViewModel -> \(name)", error: error)
-        errorMessage = error.localizedDescription
     }
 }
 
@@ -220,6 +237,8 @@ extension RoomiesViewModel {
 extension RoomiesViewModel {
 
     public var isTitular: Bool { occupancy?.role == .leaseholder }
+
+    public var pendingInvitationsCount: Int { invitations?.count { $0.status == .pendiente } ?? 0 }
 
     private func isCurrentUser(_ occupant: HouseOccupant) -> Bool {
         occupant.userId.lowercased() == userId
@@ -382,8 +401,42 @@ extension RoomiesViewModel {
             formErrorMessage = error.localizedDescription
         }
         await refresh()
-        // El formulario ya muestra su error; evita una segunda alerta en la tab.
-        if !saved { errorMessage = nil }
         return saved
     }
 }
+
+#if DEBUG
+extension RoomiesViewModel {
+    /// Estado fijo para `#Preview`: no observa la sesión ni consulta el servidor. Sin rol, aún no se ha leído nada.
+    static func preview(
+        _ role: OccupantRoleEnum?,
+        invitations: [Invitation]? = InvitationStatusEnum.allCases.map {
+            Invitation(id: $0.rawValue, proposedMoveInDate: "2027-01-15", status: $0, users: User(name: "Luis"))
+        },
+        loadFailed: Bool = false
+    ) -> RoomiesViewModel {
+        let vm = RoomiesViewModel()
+        vm.sessionTaskHolder.cancel()
+        vm.loadFailed = loadFailed
+        guard let role else { return vm }
+
+        func occupant(_ id: String, _ name: String, _ role: OccupantRoleEnum = .tenant) -> HouseOccupant {
+            HouseOccupant(
+                id: id, propertyId: "p", userId: id, role: role,
+                joinedAt: "2026-09-01", user: OccupantUser(name: name)
+            )
+        }
+        vm.members = [occupant("l", "Mariana", .leaseholder), occupant("t", "Diego"), occupant("x", "Ana")]
+        vm.occupancy = vm.members.first { $0.role == role }
+        vm.userId = vm.occupancy?.userId
+        vm.hasLoadedOccupancy = true
+        vm.property = PropertySummary(id: "p", name: "Habitación amueblada en Plutarco Elías Calles", zone: "Centro", city: "")
+        vm.history = [occupant("h", "Lucía")]
+        vm.invitations = role == .leaseholder ? invitations : nil
+        if role == .leaseholder {
+            vm.exitRequests = [ExitRequest(id: "e", tenantUserId: "x", reason: "Trabajo")]
+        }
+        return vm
+    }
+}
+#endif
