@@ -19,7 +19,7 @@ struct NotifyPaymentBottomSheet: View {
 
     var body: some View {
         PaymentSheetContent(
-            title: L10n.Payments.notifyTitle(vm.payment(of: share)?.name ?? ""),
+            title: L10n.string("payments.notify_payment"),
             action: "bottomsheet.notify_payment.submit",
             isEnabled: !vm.isLoadingReceipt,
             isSubmitting: vm.isSubmitting,
@@ -28,6 +28,10 @@ struct NotifyPaymentBottomSheet: View {
         ) {
             Task { await vm.reportPayment() }
         } content: {
+            PaymentSheetSummary(payment: vm.payment(of: share), amount: share.amount) {
+                IconCircle(systemName: "creditcard")
+            }
+
             if let receipt = vm.receipt.flatMap(UIImage.init(data:)) {
                 Image(uiImage: receipt)
                     .resizable()
@@ -72,7 +76,7 @@ struct NotifyPaymentBottomSheet: View {
             .padding(16)
             .background(Color.roomie.cardGlass)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .dashedBorder(color: Color.roomie.sand, cornerRadius: 16)
+            .dashedBorder(color: Color.roomie.mute, cornerRadius: 16)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

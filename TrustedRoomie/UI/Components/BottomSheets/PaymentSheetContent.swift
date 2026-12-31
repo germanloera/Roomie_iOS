@@ -40,11 +40,7 @@ struct PaymentSheetContent<Content: View>: View {
                 Group { content }
                     .disabled(isSubmitting)
 
-                if let errorMessage {
-                    Text(errorMessage)
-                        .roomieFont(.body)
-                        .foregroundStyle(Color.roomie.destructive)
-                }
+                FormErrorText(message: errorMessage)
 
                 GreenCTAButton(text: isSubmitting ? "payments.sending" : action, onTap: onAction)
                     .formSubmitState(isEnabled: isEnabled && !isSubmitting, isSubmitting: false)
@@ -56,14 +52,46 @@ struct PaymentSheetContent<Content: View>: View {
     }
 }
 
-/// Texto secundario de las hojas de pagos.
-struct PaymentSheetNote: View {
-    let text: String
+/// De qué gasto trata la hoja y cuánto es.
+struct PaymentSheetSummary<Leading: View>: View {
+    let payment: SharedPayment?
+    let amount: Double
+    @ViewBuilder let leading: Leading
 
     var body: some View {
-        Text(text)
+        FlatRow(
+            title: payment?.name ?? "",
+            subtitle: payment.map { L10n.Home.paymentDue($0.dueDate.shortSQLDate) } ?? "",
+            leading: { leading },
+            detail: {
+                Text(amount.currencyText(nil))
+                    .roomieFont(.title)
+                    .foregroundStyle(Color.roomie.ink)
+            }
+        )
+    }
+}
+
+/// Texto secundario de las hojas de pagos. Con ícono, va en un recuadro.
+struct PaymentSheetNote: View {
+    let text: String
+    var systemIcon: String?
+
+    var body: some View {
+        if let systemIcon {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Image(systemName: systemIcon).accessibilityHidden(true)
+                Text(text).frame(maxWidth: .infinity, alignment: .leading)
+            }
             .roomieFont(.caption)
-            .foregroundStyle(Color.roomie.mute)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(Color.roomie.onPineContainer)
+            .padding(16)
+            .background(Color.roomie.pineContainer, in: RoomieShapes.medium)
+        } else {
+            Text(text)
+                .roomieFont(.caption)
+                .foregroundStyle(Color.roomie.mute)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }

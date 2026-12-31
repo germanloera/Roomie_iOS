@@ -100,6 +100,8 @@ public struct HomeTabHeader: View {
                 .font(.system(size: 14, weight: .semibold))
                 .frame(width: 40, height: 40)
                 .glassEffect()
+                // Área táctil de 44 puntos sin mover el encabezado.
+                .contentShape(Rectangle().inset(by: -2))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))

@@ -7,153 +7,96 @@
 
 import SwiftUI
 
-/// Parte de un roomie dentro de la tarjeta de un gasto.
-public struct RoomiePaymentEntry: Identifiable, Hashable, Sendable {
-    public let id: String
-    public var name: String
-    public var amount: String
-    public var status: PaymentShareStatusEnum
-    /// Lo que el usuario puede hacer con esta parte. Con nil se muestra el estado.
-    public var action: ShareAction?
-
-    public init(id: String, name: String, amount: String, status: PaymentShareStatusEnum, action: ShareAction? = nil) {
-        self.id = id
-        self.name = name
-        self.amount = amount
-        self.status = status
-        self.action = action
-    }
-}
-
-/// Tarjeta principal de resumen de pago (ej. renta) con desglose opcional por cada roomie ocupante.
+/// Un gasto. Se despliega para ver la parte de cada persona.
 /// Equivalente en SwiftUI al composable `PaymentPaymentsItem` de Jetpack Compose (`ui.components.payments.items`).
-public struct PaymentPaymentsItem: View {
-    public var title: String
-    public var dueDate: String
-    public var totalAmount: String
-    /// Parte del usuario, si es inquilino: se muestra su importe y su acción sin abrir el reparto.
-    public var ownEntry: RoomiePaymentEntry?
-    /// Vacío muestra solo la cabecera.
-    public var roomies: [RoomiePaymentEntry]
-    public var onRoomieAction: ((RoomiePaymentEntry) -> Void)?
+struct PaymentPaymentsItem<Details: View>: View {
+    let title: String
+    let dueText: String
+    let amount: String
+    var isSettled = false
+    /// Nil si ninguna parte le toca al usuario.
+    var status: BalanceStatus?
+    /// Un `PaymentRoomieItem` por persona.
+    @ViewBuilder let details: Details
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isExpanded = false
 
-    public init(
-        title: String,
-        dueDate: String,
-        totalAmount: String,
-        ownEntry: RoomiePaymentEntry? = nil,
-        roomies: [RoomiePaymentEntry] = [],
-        onRoomieAction: ((RoomiePaymentEntry) -> Void)? = nil
-    ) {
-        self.title = title
-        self.dueDate = dueDate
-        self.totalAmount = totalAmount
-        self.ownEntry = ownEntry
-        self.roomies = roomies
-        self.onRoomieAction = onRoomieAction
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { isExpanded.toggle() }
+            } label: {
+                header
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(isExpanded ? "common.expanded" : "common.collapsed"))
+            // El símbolo "checkmark" del chip hace que VoiceOver lo anuncie como seleccionado.
+            .accessibilityRemoveTraits(.isSelected)
+
+            if isExpanded {
+                VStack(spacing: 0) { details }
+                    .padding(.leading, 12)
+                    .padding(.bottom, 12)
+            }
+        }
+        .flatRow(verticalPadding: 0)
     }
 
-    public var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 0) {
+    private var header: some View {
+        // Con letra de accesibilidad el importe y el chip no caben al lado del nombre.
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+
+        return HStack(spacing: 12) {
+            layout {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .roomieFont(roomies.isEmpty ? .bodyStrong : .heading)
+                        .roomieFont(.heading)
                         .foregroundStyle(Color.roomie.ink)
 
-                    Text(dueDate)
+                    Text(dueText)
                         .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.mute)
                 }
+                .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(ownEntry?.amount ?? totalAmount)
+                VStack(alignment: isLarge ? .leading : .trailing, spacing: 4) {
+                    Text(amount)
                         .roomieFont(.bodyStrong)
                         .foregroundStyle(Color.roomie.ink)
 
-                    if ownEntry != nil {
-                        Text(L10n.Payments.ofTotal(totalAmount))
-                            .roomieFont(.caption)
-                            .foregroundStyle(Color.roomie.mute)
-                    }
-                }
-                .multilineTextAlignment(.trailing)
-            }
-
-            if !roomies.isEmpty {
-                HStack(spacing: 12) {
-                    splitToggle
-                    if !isExpanded, let ownEntry {
-                        PaymentShareStatus(status: ownEntry.status, action: ownEntry.action) {
-                            onRoomieAction?(ownEntry)
-                        }
+                    if isSettled {
+                        GreenChip(text: "payments.filter.settled", systemIcon: "checkmark")
+                    } else if let status {
+                        BalanceChip(status: status)
                     }
                 }
             }
 
-            if isExpanded {
-                ForEach(roomies) { roomie in
-                    PaymentRoomieItem(
-                        name: roomie.name,
-                        amount: roomie.amount,
-                        status: roomie.status,
-                        action: roomie.action,
-                        isLast: roomie.id == roomies.last?.id
-                    ) {
-                        onRoomieAction?(roomie)
-                    }
-                }
-            }
-        }
-        .flatRow()
-    }
-
-    private var splitToggle: some View {
-        let settled = roomies.count { $0.status == .validado }
-        return Button {
-            withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
-        } label: {
-            HStack(spacing: 8) {
-                HStack(spacing: 4) {
-                    ForEach(roomies) { roomie in
-                        Circle().fill(dotColor(roomie.status)).frame(width: 8, height: 8)
-                    }
-                }
+            Image(systemName: "chevron.down")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.roomie.mute)
+                .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 .accessibilityHidden(true)
-
-                Text(isExpanded ? L10n.string("payments.split.hide") : L10n.Payments.showSplit(settled, of: roomies.count))
-                    .roomieFont(.caption)
-                    .foregroundStyle(Color.roomie.mute)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-    }
-
-    private func dotColor(_ status: PaymentShareStatusEnum) -> Color {
-        switch status {
-        case .validado: Color.roomie.ok
-        case .faltaTitular: Color.roomie.warn
-        case .pendiente, .faltaInquilino: Color.roomie.line
-        }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 }
 
 #Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack(spacing: 16) {
-            PaymentPaymentsItem(title: "Renta julio", dueDate: "Vence 5 jul", totalAmount: "$8,250", roomies: [
-                RoomiePaymentEntry(id: "1", name: "Mariana", amount: "$4,125", status: .faltaTitular, action: .review),
-                RoomiePaymentEntry(id: "2", name: "Alejandro", amount: "$4,125", status: .validado)
-            ])
-            PaymentPaymentsItem(title: "Internet", dueDate: "Vence 8 jul", totalAmount: "$599")
+    VStack(spacing: 12) {
+        PaymentPaymentsItem(title: "Renta julio", dueText: "Vence 5 jul · de $8,250", amount: "$4,125", status: .overdue) {
+            PaymentRoomieItem(name: "Mariana", amount: "$4,125", status: .faltaTitular, action: .review, about: "Mariana, Renta julio")
+            PaymentRoomieItem(name: "Alejandro", amount: "$4,125", status: .validado, isLast: true)
         }
-        .padding()
+        PaymentPaymentsItem(title: "Internet", dueText: "Vence 8 jul", amount: "$599", isSettled: true) {}
     }
+    .padding()
+    .bg()
 }

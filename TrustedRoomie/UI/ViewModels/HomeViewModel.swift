@@ -8,11 +8,6 @@
 import Foundation
 import Observation
 
-/// Cómo va un roomie con los gastos de la casa, de lo más urgente a lo menos.
-enum BalanceStatus: CaseIterable {
-    case overdue, inReview, pending, upToDate
-}
-
 /// Lo que debe un roomie y su situación.
 struct RoomieBalance: Identifiable {
     let roomie: HouseOccupant
@@ -51,27 +46,13 @@ extension HomeUiState {
     // MARK: Importes
 
     /// Lo validado este mes.
-    var paid: Double { paidCents / 100 }
+    var paid: Double { relevantShares.progress.paid }
 
     /// Todo lo que falta validar, también lo que ya se reportó.
-    var pending: Double { pendingCents / 100 }
+    var pending: Double { relevantShares.progress.pending }
 
     /// Parte validada del total, de 0 a 100 y sin redondear hacia arriba.
-    var percent: Int {
-        let total = paidCents + pendingCents
-        return total > 0 ? Int(paidCents * 100 / total) : 0
-    }
-
-    private var paidCents: Double {
-        Self.cents(relevantShares.filter { share in
-            guard share.status == .validado, let date = share.titularConfirmedAt?.serverDate else { return false }
-            return Calendar.current.isDate(date, equalTo: .now, toGranularity: .month)
-        })
-    }
-
-    private var pendingCents: Double {
-        Self.cents(relevantShares.filter { $0.status != .validado })
-    }
+    var percent: Int { relevantShares.progress.percent }
 
     /// Avisos que el titular tiene por revisar.
     var toConfirm: Int { relevantShares.count { $0.status == .faltaTitular } }
@@ -104,24 +85,16 @@ extension HomeUiState {
     /// Gastos vencidos sin pagar: el inquilino, los suyos; el titular, los que deben los demás.
     var overduePayments: [SharedPayment] {
         pendingPayments.filter { payment in
-            isPastDue(payment) && relevantShares.contains { $0.sharedPaymentId == payment.id && $0.isUnpaid }
+            payment.isPastDue && relevantShares.contains { $0.sharedPaymentId == payment.id && $0.isUnpaid }
         }
     }
 
     /// Lo que debe cada roomie del titular, primero quien necesita atención.
     var roomieBalances: [RoomieBalance] {
-        let pastDue = Set(upcomingPayments.filter(isPastDue).map(\.id))
+        let pastDue = Set(upcomingPayments.filter(\.isPastDue).map(\.id))
         let balances = occupants.filter { !isOwn($0.userId) }.map { roomie in
-            let id = roomie.userId.lowercased()
-            let open = shares.filter { $0.userId.lowercased() == id && $0.status != .validado }
-            let status: BalanceStatus = if open.contains(where: { $0.isUnpaid && pastDue.contains($0.sharedPaymentId) }) {
-                .overdue
-            } else if open.contains(where: { $0.status == .faltaTitular }) {
-                .inReview
-            } else {
-                open.isEmpty ? .upToDate : .pending
-            }
-            return RoomieBalance(roomie: roomie, owed: Self.cents(open) / 100, status: status)
+            let open = shares.filter { $0.belongs(to: roomie.userId) && $0.status != .validado }
+            return RoomieBalance(roomie: roomie, owed: open.cents / 100, status: open.balanceStatus(pastDue: pastDue))
         }
         return BalanceStatus.allCases.flatMap { status in balances.filter { $0.status == status } }
     }
@@ -154,25 +127,12 @@ extension HomeUiState {
 
     /// Las partes propias para el inquilino; las de los demás para el titular, cuya parte no es un cobro.
     private var relevantShares: [SharedPaymentShare] {
-        shares.filter { isOwn($0.userId) != isTitular }
+        shares.relevant(to: user?.id, isTitular: isTitular)
     }
 
     private func ownShare(of payment: SharedPayment) -> SharedPaymentShare? {
         shares.first { $0.sharedPaymentId == payment.id && isOwn($0.userId) }
     }
-
-    /// Lo que vence hoy aún no está vencido.
-    private func isPastDue(_ payment: SharedPayment) -> Bool { payment.dueDate < Date.now.sqlDay }
-
-    /// En centavos enteros: una suma de `Double` puede dar 99.99999.
-    private static func cents(_ shares: [SharedPaymentShare]) -> Double {
-        (shares.reduce(0) { $0 + $1.amount } * 100).rounded()
-    }
-}
-
-private extension SharedPaymentShare {
-    /// Falta que la pague o la reporte quien la debe.
-    var isUnpaid: Bool { status == .pendiente || status == .faltaInquilino }
 }
 
 @Observable

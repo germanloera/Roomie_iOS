@@ -111,14 +111,6 @@ public enum L10n {
             String(localized: "home.header.greeting \(name)")
         }
 
-        public static func inReview(_ amount: String) -> String {
-            String(localized: "home.summary.in_review \(amount)")
-        }
-
-        public static func validatedShares(_ count: Int, of total: Int) -> String {
-            String(localized: "home.summary.validated \(count) \(total)")
-        }
-
         public static func moveIn(_ date: String) -> String {
             String(localized: "home.invitation.move_in \(date)")
         }
@@ -158,12 +150,16 @@ public enum L10n {
             String(localized: "payments.of_total \(total)")
         }
 
-        public static func showSplit(_ settled: Int, of total: Int) -> String {
-            String(localized: "payments.split.show \(settled) \(total)")
+        public static func percentComplete(_ percent: Int) -> String {
+            String(localized: "payments.percent_complete \(percent)")
         }
 
-        public static func notifyTitle(_ payment: String) -> String {
-            String(localized: "bottomsheet.notify_payment.title \(payment)")
+        public static func overdueSince(_ date: String) -> String {
+            String(localized: "payments.overdue_since \(date)")
+        }
+
+        public static func amountDue(_ amount: String, _ date: String) -> String {
+            String(localized: "payments.amount_due \(amount) \(date)")
         }
 
         public static func reviewTitle(_ name: String) -> String {

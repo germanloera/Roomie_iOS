@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Fila de una lista plana que lleva a otra pantalla: título, subtítulo y contenido opcional a los lados.
+/// Fila de una lista plana: título, subtítulo y contenido opcional a los lados. Con acción, toda la fila lleva a otra pantalla.
 struct FlatRow<Leading: View, Detail: View>: View {
     let title: String
     let subtitle: String
     let showsChevron: Bool
-    let action: () -> Void
+    let action: (() -> Void)?
     let leading: Leading
     let detail: Detail
 
@@ -15,7 +15,7 @@ struct FlatRow<Leading: View, Detail: View>: View {
         title: String,
         subtitle: String = "",
         showsChevron: Bool = true,
-        action: @escaping () -> Void,
+        action: (() -> Void)? = nil,
         @ViewBuilder leading: () -> Leading = { EmptyView() },
         @ViewBuilder detail: () -> Detail = { EmptyView() }
     ) {
@@ -28,39 +28,47 @@ struct FlatRow<Leading: View, Detail: View>: View {
     }
 
     var body: some View {
+        if let action {
+            Button(action: action) { row.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
         // Con letra de accesibilidad el detalle no cabe al lado del título.
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(spacing: 12))
 
-        Button(action: action) {
-            HStack(spacing: 12) {
-                leading
+        return HStack(spacing: 12) {
+            leading
 
-                layout {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(title)
-                            .roomieFont(.bodyStrong)
-                            .foregroundStyle(Color.roomie.ink)
+            layout {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title)
+                        .roomieFont(.bodyStrong)
+                        .foregroundStyle(Color.roomie.ink)
 
-                        if !subtitle.isEmpty {
-                            Text(subtitle)
-                                .roomieFont(.caption)
-                                .foregroundStyle(Color.roomie.mute)
-                        }
+                    if !subtitle.isEmpty {
+                        Text(subtitle)
+                            .roomieFont(.caption)
+                            .foregroundStyle(Color.roomie.mute)
+                            // Sin esto, con letra de accesibilidad se corta aunque haya alto para dos líneas.
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    detail
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
 
-                if showsChevron { RowChevron() }
+                detail
             }
-            .flatRow()
-            .contentShape(Rectangle())
+
+            if showsChevron && action != nil { RowChevron() }
         }
-        .buttonStyle(.plain)
+        .flatRow()
     }
 }
 

@@ -7,152 +7,92 @@
 
 import SwiftUI
 
-/// Tarjeta que representa una incidencia con detalle opcional y estado de pago vinculado.
+/// Un incidente de la casa, con su estado y el pago vinculado si lo tiene.
 /// Equivalente en SwiftUI al composable `PaymentIncidentItem` de Jetpack Compose (`ui.components.payments.items`).
-public struct PaymentIncidentItem: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
-    public var title: String
-    public var categoryAndDate: String
-    public var statusText: String
-    /// nil muestra solo la cabecera, como en Inicio.
-    public var descriptionText: String?
-    public var linkedPaymentDetail: String?
-    public var isSubmitting: Bool
-    /// nil si el usuario no puede resolverlo.
-    public var onResolve: (() -> Void)?
+struct PaymentIncidentItem: View {
+    let title: String
+    let categoryAndDate: String
+    let descriptionText: String
+    let isOpen: Bool
+    var linkedPayment: String?
+    /// Nil si el usuario no puede resolverlo.
+    var onResolve: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var isConfirming = false
 
-    public init(
-        title: String,
-        categoryAndDate: String,
-        statusText: String,
-        descriptionText: String? = nil,
-        linkedPaymentDetail: String? = nil,
-        isSubmitting: Bool = false,
-        onResolve: (() -> Void)? = nil
-    ) {
-        self.title = title
-        self.categoryAndDate = categoryAndDate
-        self.statusText = statusText
-        self.descriptionText = descriptionText
-        self.linkedPaymentDetail = linkedPaymentDetail
-        self.isSubmitting = isSubmitting
-        self.onResolve = onResolve
-    }
+    var body: some View {
+        // Con letra de accesibilidad el chip no cabe al lado del título.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
 
-    private var statusChip: some View {
-        Chip(
-            text: statusText,
-            color: Color.roomie.sand,
-            textColor: Color.roomie.ink.opacity(0.7)
-        )
-    }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                IconCircle(
+                    systemName: isOpen ? "checkmark.shield" : "checkmark",
+                    tint: isOpen ? Color.roomie.onClayContainer : Color.roomie.onPineContainer,
+                    background: isOpen ? Color.roomie.clayContainer : Color.roomie.pineContainer
+                )
 
-    public var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Cabecera de incidencia con icono, título y chip de estado
-            HStack(alignment: .center, spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color.roomie.sand)
-                        .frame(width: 44, height: 44)
-
-                    Image("shield_check")
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .padding(1)
-                        .frame(width: 20, height: 20)
-                        .foregroundStyle(Color.roomie.warn)
-                }
-                .frame(width: 44, height: 44)
-
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title)
-                        .roomieFont(.bodyStrong)
-                        .foregroundStyle(Color.roomie.ink)
-
-                    Text(categoryAndDate)
-                        .roomieFont(.caption)
-                        .foregroundStyle(Color.roomie.mute)
-
-                    // Con texto muy grande no caben lado a lado.
-                    if typeSize.isAccessibilitySize {
-                        statusChip.padding(.top, 4)
-                    }
-                }
-
-                if !typeSize.isAccessibilitySize {
-                    Spacer()
-                    statusChip
-                }
-            }
-
-            if let descriptionText {
-                Text(descriptionText)
-                    .roomieFont(.body)
-                    .foregroundStyle(Color.roomie.ink.opacity(0.75))
-
-                if let linkedPaymentDetail {
-                    // Tarjeta interna de pago único vinculado
+                layout {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack(spacing: 8) {
-                            Image("payments_icon")
-                                .renderingMode(.template)
-                                .resizable()
-                                .scaledToFit()
-                                .padding(1)
-                                .frame(width: 16, height: 16)
-                                .foregroundStyle(Color.roomie.pine)
+                        Text(title)
+                            .roomieFont(.bodyStrong)
+                            .foregroundStyle(Color.roomie.ink)
 
-                            Text("payments.incident.linked_payment")
-                                .roomieFont(.bodyStrong)
-                                .foregroundStyle(Color.roomie.pine)
-                        }
-
-                        Text(linkedPaymentDetail)
+                        Text(categoryAndDate)
                             .roomieFont(.caption)
                             .foregroundStyle(Color.roomie.mute)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(Color.roomie.sand)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                } else {
-                    Text("payments.incident.no_linked_payment")
-                        .roomieFont(.captionStrong)
-                        .foregroundStyle(Color.roomie.ink.opacity(0.75))
+
+                    if isOpen {
+                        YellowChip(text: "common.pending")
+                    } else {
+                        GreenChip(text: "home.incident.resolved")
+                    }
                 }
             }
+            .accessibilityElement(children: .combine)
 
-            if onResolve != nil {
-                BaseSimpleButton(text: "incidents.resolve") { isConfirming = true }
-                    .formSubmitState(isEnabled: !isSubmitting, isSubmitting: isSubmitting)
+            Text(descriptionText)
+                .roomieFont(.body)
+                .foregroundStyle(Color.roomie.ink.opacity(0.8))
+
+            if let linkedPayment {
+                HStack(spacing: 8) {
+                    Image(systemName: "creditcard")
+                        .accessibilityLabel("payments.incident.linked_payment")
+                    Text(linkedPayment)
+                }
+                .roomieFont(.captionStrong)
+                .foregroundStyle(Color.roomie.pine)
+                .accessibilityElement(children: .combine)
+            }
+
+            if let onResolve {
+                BaseSimpleButton(text: "incidents.resolve", systemIcon: "checkmark", onTap: onResolve)
+                    // Del ancho de su texto, salvo que la letra sea muy grande y no quepa.
+                    .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
+                    .accessibilityLabel(Text(verbatim: "\(L10n.string("incidents.resolve")), \(title)"))
+                    // El símbolo "checkmark" hace que VoiceOver lo anuncie como seleccionado.
+                    .accessibilityRemoveTraits(.isSelected)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .flatRow()
-        .alert("incidents.resolve_title", isPresented: $isConfirming) {
-            Button("common.cancel", role: .cancel) {}
-            Button("incidents.resolve") { onResolve?() }
-        } message: {
-            Text("incidents.resolve_message \(title)")
-        }
     }
 }
 
 #Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
-
-        VStack(spacing: 16) {
-            PaymentIncidentItem(title: "Cristal roto", categoryAndDate: "Accidente · 8 jul", statusText: "Abierto", descriptionText: "Se rompió la ventana.", linkedPaymentDetail: "$1,200")
-            PaymentIncidentItem(title: "Cristal roto", categoryAndDate: "Accidente · 8 jul", statusText: "Resuelto")
-        }
-        .padding()
+    VStack(spacing: 12) {
+        PaymentIncidentItem(
+            title: "Cristal roto", categoryAndDate: "Accidente · 8 jul", descriptionText: "Se rompió la ventana.",
+            isOpen: true, linkedPayment: "$1,200 · vence 12 jul"
+        ) {}
+        PaymentIncidentItem(
+            title: "Fuga", categoryAndDate: "Mantenimiento · 8 jul", descriptionText: "Gotea la llave.", isOpen: false
+        )
     }
+    .padding()
+    .bg()
 }
