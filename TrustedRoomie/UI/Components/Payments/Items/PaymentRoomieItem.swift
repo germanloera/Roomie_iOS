@@ -14,14 +14,19 @@ public struct PaymentRoomieItem: View {
     public var amount: String
     public var status: PaymentShareStatusEnum
     public var action: ShareAction?
+    /// De qué es la acción, para VoiceOver.
+    public var about: String
     public var isLast: Bool
     public var onAction: (() -> Void)?
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(
         name: String,
         amount: String,
         status: PaymentShareStatusEnum,
         action: ShareAction? = nil,
+        about: String = "",
         isLast: Bool = false,
         onAction: (() -> Void)? = nil
     ) {
@@ -29,29 +34,42 @@ public struct PaymentRoomieItem: View {
         self.amount = amount
         self.status = status
         self.action = action
+        self.about = about
         self.isLast = isLast
         self.onAction = onAction
     }
 
     public var body: some View {
+        // Con letra de accesibilidad el botón o el estado no caben al lado del nombre.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
+
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 // Avatar circular con inicial
                 InitialsAvatar(initials: name.initials())
 
-                // Nombre y monto
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(name)
-                        .roomieFont(.bodyStrong)
-                        .foregroundStyle(Color.roomie.ink)
+                layout {
+                    // Nombre y monto
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(name)
+                            .roomieFont(.bodyStrong)
+                            .foregroundStyle(Color.roomie.ink)
 
-                    Text(amount)
-                        .roomieFont(.caption)
-                        .foregroundStyle(Color.roomie.mute)
+                        Text(amount)
+                            .roomieFont(.caption)
+                            .foregroundStyle(Color.roomie.mute)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+
+                    if let action {
+                        ShareActionButton(action: action, about: about) { onAction?() }
+                    } else {
+                        statusChip
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                PaymentShareStatus(status: status, action: action) { onAction?() }
             }
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -65,35 +83,38 @@ public struct PaymentRoomieItem: View {
         }
         .frame(maxWidth: .infinity)
     }
+
+    @ViewBuilder
+    private var statusChip: some View {
+        switch status {
+        case .validado: GreenChip(text: "payments.status.validated")
+        case .faltaTitular: YellowChip(text: "payments.status.to_validate")
+        case .pendiente, .faltaInquilino: Chip(text: "common.pending")
+        }
+    }
 }
 
-/// Botón con lo que el usuario puede hacer con una parte, o su estado si no puede hacer nada.
-struct PaymentShareStatus: View {
-    let status: PaymentShareStatusEnum
-    let action: ShareAction?
-    let onAction: () -> Void
+/// Botón para avisar o revisar una parte. VoiceOver dice de qué es: todos se llaman igual.
+struct ShareActionButton: View {
+    let action: ShareAction
+    let about: String
+    let onTap: () -> Void
 
     var body: some View {
-        if let action {
-            Button(action: onAction) {
-                Chip(
-                    text: action == .notify ? "payments.notify_payment" : "payments.review",
-                    color: Color.roomie.pineFill,
-                    textColor: .white
-                )
-                // Área táctil de 44 puntos sin agrandar la fila.
-                .padding(.vertical, 10)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.vertical, -10)
-        } else {
-            switch status {
-            case .validado: GreenChip(text: "payments.status.validated")
-            case .faltaTitular: YellowChip(text: "payments.status.to_validate")
-            case .pendiente, .faltaInquilino: Chip(text: "common.pending")
-            }
+        let text = L10n.string(action == .notify ? "payments.notify_payment" : "payments.review")
+        Button(action: onTap) {
+            Text(text)
+                .roomieFont(.captionStrong)
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+                .frame(minHeight: 44)
+                .background(Color.roomie.pineFill, in: .capsule)
+                .contentShape(.capsule)
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: "\(text), \(about)"))
     }
 }
 
@@ -103,7 +124,7 @@ struct PaymentShareStatus: View {
             .ignoresSafeArea()
 
         VStack(spacing: 0) {
-            PaymentRoomieItem(name: "Mariana", amount: "$4,125", status: .pendiente, action: .notify)
+            PaymentRoomieItem(name: "Mariana", amount: "$4,125", status: .pendiente, action: .notify, about: "Internet")
             PaymentRoomieItem(name: "Juan", amount: "$4,125", status: .validado, isLast: true)
         }
         .padding()

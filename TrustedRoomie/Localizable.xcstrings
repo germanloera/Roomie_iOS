@@ -953,23 +953,6 @@
         }
       }
     },
-    "bottomsheet.notify_payment.title %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notify payment for %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notificar pago de %@"
-          }
-        }
-      }
-    },
     "bottomsheet.shared_payment.amount_label" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5544,23 +5527,6 @@
         }
       }
     },
-    "payments.incident.no_linked_payment" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No linked payment"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin pago vinculado"
-          }
-        }
-      }
-    },
     "payments.new_shared_expense" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5754,13 +5720,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” can't be reopened."
+            "value" : "“%@” will be marked as resolved for the whole home. It can't be reopened."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” no se podrá volver a abrir."
+            "value" : "“%@” quedará como resuelto para toda la casa. No se puede reabrir."
           }
         }
       }
@@ -5914,23 +5880,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renta"
-          }
-        }
-      }
-    },
-    "payments.tab.services" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expenses"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gastos"
           }
         }
       }
@@ -10125,40 +10074,6 @@
         }
       }
     },
-    "home.summary.in_review %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ under review"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ en revisión"
-          }
-        }
-      }
-    },
-    "home.summary.validated %lld %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld of %2$lld shares verified this month"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld aportaciones de este mes validadas"
-          }
-        }
-      }
-    },
     "home.summary.pending" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10172,23 +10087,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu saldo pendiente"
-          }
-        }
-      }
-    },
-    "home.summary.up_to_date" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to date"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al día"
           }
         }
       }
@@ -10244,40 +10142,6 @@
         }
       }
     },
-    "payments.split.show %lld %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "View split (%1$lld/%2$lld)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver reparto (%1$lld/%2$lld)"
-          }
-        }
-      }
-    },
-    "payments.split.hide" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide split"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ocultar reparto"
-          }
-        }
-      }
-    },
     "payments.section.to_review" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10291,6 +10155,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por confirmar"
+          }
+        }
+      }
+    },
+    "payments.section.to_pay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To pay"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por pagar"
+          }
+        }
+      }
+    },
+    "payments.overdue_since %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdue since %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venció el %@"
+          }
+        }
+      }
+    },
+    "payments.percent_complete %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% complete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% completado"
+          }
+        }
+      }
+    },
+    "payments.valid_rule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A payment is valid once both parties confirm it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un pago es válido cuando ambos lo confirman"
+          }
+        }
+      }
+    },
+    "payments.amount_due %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · due %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · vence %2$@"
+          }
+        }
+      }
+    },
+    "incidents.load_error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incidents couldn't be loaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los incidentes."
+          }
+        }
+      }
+    },
+    "common.expanded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expanded"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplegado"
+          }
+        }
+      }
+    },
+    "common.collapsed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapsed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraído"
           }
         }
       }

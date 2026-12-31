@@ -67,22 +67,30 @@ struct HeroCard: View {
     }
 
     private func bar(_ progress: Double) -> some View {
-        HStack(spacing: 12) {
-            Capsule()
-                .fill(Color.roomie.homeGreenCardText.opacity(0.2))
-                .overlay {
-                    GeometryReader { proxy in
-                        Capsule()
-                            .fill(Color.roomie.homeGreenCardText)
-                            .frame(width: proxy.size.width * min(max(progress, 0), 1))
-                    }
-                }
-                .frame(height: 6)
-                .accessibilityHidden(true)
+        // El texto baja de renglón si no cabe al lado.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { barAndText(progress) }
+            VStack(alignment: .leading, spacing: 8) { barAndText(progress) }
+        }
+    }
 
-            if let progressText {
-                Text(progressText).roomieFont(.captionStrong)
+    @ViewBuilder
+    private func barAndText(_ progress: Double) -> some View {
+        Capsule()
+            .fill(Color.roomie.homeGreenCardText.opacity(0.2))
+            .overlay {
+                GeometryReader { proxy in
+                    Capsule()
+                        .fill(Color.roomie.homeGreenCardText)
+                        .frame(width: proxy.size.width * min(max(progress, 0), 1))
+                }
             }
+            .frame(minWidth: 60)
+            .frame(height: 6)
+            .accessibilityHidden(true)
+
+        if let progressText {
+            Text(progressText).roomieFont(.captionStrong)
         }
     }
 

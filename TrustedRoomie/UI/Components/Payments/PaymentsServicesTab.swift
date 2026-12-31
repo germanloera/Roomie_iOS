@@ -7,118 +7,133 @@
 
 import SwiftUI
 
-/// Gastos compartidos de la casa, con la parte de cada roomie.
+/// Gastos compartidos de la casa: el saldo, lo que espera al usuario y cada gasto con sus partes.
 /// Equivalente en SwiftUI al composable `PaymentsServicesTab` de Jetpack Compose (`ui.components.payments`).
-public struct PaymentsServicesTab: View {
-    @Environment(PaymentsViewModel.self) private var vm: PaymentsViewModel?
-    @Environment(\.scenePhase) private var scenePhase
+struct PaymentsServicesTab: View {
+    let vm: PaymentsViewModel
     @State private var filter = PaymentFilter.all
 
-    public init() {}
-
-    public var body: some View {
-        if let vm {
-            content(vm: vm)
-        }
-    }
-
-    private func content(vm: PaymentsViewModel) -> some View {
-        ScrollView(.vertical) {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                if vm.loadFailed {
-                    LoadErrorNotice(text: "payments.load_error") { reload(vm) }
-                } else if !vm.hasLoaded {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 40)
-                } else if vm.house.payments.isEmpty {
-                    Text(vm.isTitular ? "payments.empty_titular" : "payments.empty")
-                        .roomieFont(.body)
-                        .foregroundStyle(Color.roomie.mute)
-                }
-
-                if !vm.house.payments.isEmpty {
-                    PaymentSummaryView(summary: vm.summary)
-
-                    let toReview = vm.sharesToReview
-                    if !toReview.isEmpty {
-                        RoomieSectionHeader(text: "payments.section.to_review")
-                        ForEach(toReview) { share in
-                            PaymentRoomieItem(
-                                name: vm.name(of: share),
-                                amount: [vm.payment(of: share)?.name, share.amount.currencyText(nil)]
-                                    .compactMap { $0 }.joined(separator: " · "),
-                                status: share.status,
-                                action: .review
-                            ) { vm.open(share) }
-                        }
+    var body: some View {
+        PaymentsSection(vm: vm, errorText: "payments.load_error") {
+            if vm.house.payments.isEmpty {
+                PaymentsEmptyText(text: vm.isTitular ? "payments.empty_titular" : "payments.empty")
+            } else {
+                let payments = vm.payments(filter)
+                DashboardGrid {
+                    hero
+                    actionsSection
+                    DashboardSection(title: L10n.string("payments.section.expenses")) {
+                        FilterChips(filters: PaymentFilter.allCases, selection: $filter, label: \.label)
                     }
-
-                    RoomieSectionHeader(text: "payments.section.expenses")
-                    FilterChips(filters: PaymentFilter.allCases, selection: $filter, label: \.label)
-
-                    let payments = vm.payments(filter)
-                    if payments.isEmpty {
-                        Text("payments.filter.empty")
-                            .roomieFont(.body)
-                            .foregroundStyle(Color.roomie.mute)
-                            .padding(.vertical, 12)
-                    }
-                    ForEach(payments) { payment in
-                        card(payment, vm: vm)
-                    }
+                    if payments.isEmpty { PaymentsEmptyText(text: "payments.filter.empty") }
+                } blocks: {
+                    ForEach(payments) { expense($0) }
                 }
             }
-            .padding(.top, 10)
-            .padding(.bottom, 20)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .refreshable {
-            // Tarea propia: SwiftUI puede cancelar la de `refreshable` al redibujar la lista.
-            await Task { await vm.refresh() }.value
-        }
-        .onAppear { reload(vm) }
-        .onChange(of: scenePhase) { _, phase in
-            // La otra persona pudo pagar o validar mientras la app estaba en segundo plano.
-            if phase == .active { reload(vm) }
         }
     }
 
-    private func reload(_ vm: PaymentsViewModel) {
-        guard !vm.isLoading else { return }
-        Task { await vm.refresh() }
+    // MARK: - Saldo
+
+    private var hero: some View {
+        let progress = vm.progress
+        let hasAmounts = progress.total > 0
+        return HeroCard(
+            label: L10n.string(vm.isTitular ? "home.overview.collected_this_month" : "home.summary.pending"),
+            value: money(vm.isTitular ? progress.paid : progress.pending),
+            valueDetail: hasAmounts ? L10n.Payments.ofTotal(money(progress.total)) : nil,
+            progress: hasAmounts ? Double(progress.percent) / 100 : nil,
+            progressText: L10n.Payments.percentComplete(progress.percent),
+            message: L10n.string("payments.valid_rule")
+        )
     }
 
-    private func card(_ payment: SharedPayment, vm: PaymentsViewModel) -> some View {
+    // MARK: - Por pagar o por confirmar
+
+    @ViewBuilder
+    private var actionsSection: some View {
+        let shares = vm.sharesToAct
+        if !shares.isEmpty {
+            let title = L10n.string(vm.isTitular ? "payments.section.to_review" : "payments.section.to_pay")
+            DashboardSection(title: "\(title) (\(shares.count))") {
+                ForEach(shares) { share in
+                    if vm.isTitular { reviewRow(share) } else { payRow(share) }
+                }
+            }
+        }
+    }
+
+    private func reviewRow(_ share: SharedPaymentShare) -> some View {
+        let name = vm.name(of: share)
+        return FlatRow(
+            title: name,
+            subtitle: "\(paymentName(share)) · \(money(share.amount))",
+            leading: { InitialsAvatar(initials: name.initials(), size: 40) },
+            detail: { actionButton(share, .review) }
+        )
+    }
+
+    private func payRow(_ share: SharedPaymentShare) -> some View {
+        let payment = vm.payment(of: share)
+        let isPastDue = payment?.isPastDue == true
+        let date = payment?.dueDate.shortSQLDate ?? ""
+        return FlatRow(
+            title: paymentName(share),
+            subtitle: "\(money(share.amount)) · \(isPastDue ? L10n.Payments.overdueSince(date) : L10n.Home.paymentDue(date))",
+            leading: {
+                if isPastDue {
+                    IconCircle(
+                        systemName: "creditcard",
+                        tint: Color.roomie.emergencyText,
+                        background: Color.roomie.emergencyContainer
+                    )
+                } else {
+                    IconCircle(systemName: "creditcard")
+                }
+            },
+            detail: { actionButton(share, .notify) }
+        )
+    }
+
+    private func actionButton(_ share: SharedPaymentShare, _ action: ShareAction) -> some View {
+        ShareActionButton(action: action, about: about(share)) { vm.open(share) }
+    }
+
+    // MARK: - Gastos
+
+    private func expense(_ payment: SharedPayment) -> some View {
         let shares = vm.shares(of: payment)
-        func entry(_ share: SharedPaymentShare) -> RoomiePaymentEntry {
-            RoomiePaymentEntry(
-                id: share.id,
-                name: vm.name(of: share),
-                amount: share.amount.currencyText(nil),
-                status: share.status,
-                action: vm.action(for: share)
-            )
-        }
+        let total = money(payment.totalAmount)
+        let due = L10n.Home.paymentDue(payment.dueDate.shortSQLDate)
+        let own = vm.ownAmount(of: payment)
         return PaymentPaymentsItem(
             title: payment.name,
-            dueDate: L10n.Home.paymentDue(payment.dueDate.shortSQLDate),
-            totalAmount: payment.totalAmount.currencyText(nil),
-            ownEntry: vm.isTitular ? nil : vm.ownShare(of: payment).map(entry),
-            roomies: shares.map(entry)
-        ) { entry in
-            if let share = shares.first(where: { $0.id == entry.id }) { vm.open(share) }
+            dueText: own == nil ? due : "\(due) · \(L10n.Payments.ofTotal(total))",
+            amount: own.map(money) ?? total,
+            isSettled: vm.isSettled(payment),
+            status: vm.status(of: payment)
+        ) {
+            ForEach(shares) { share in
+                PaymentRoomieItem(
+                    name: vm.name(of: share),
+                    amount: money(share.amount),
+                    status: share.status,
+                    action: vm.action(for: share),
+                    about: about(share),
+                    isLast: share.id == shares.last?.id
+                ) { vm.open(share) }
+            }
         }
     }
-}
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
+    // MARK: - Ayudas
 
-        PaymentsServicesTab()
-            .padding(.horizontal)
-            .environment(PaymentsViewModel())
+    private func paymentName(_ share: SharedPaymentShare) -> String { vm.payment(of: share)?.name ?? "" }
+
+    /// El titular revisa a varias personas; el inquilino solo avisa lo suyo.
+    private func about(_ share: SharedPaymentShare) -> String {
+        vm.isTitular ? "\(vm.name(of: share)), \(paymentName(share))" : paymentName(share)
     }
+
+    private func money(_ amount: Double) -> String { amount.currencyText(nil) }
 }

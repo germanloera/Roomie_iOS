@@ -39,7 +39,7 @@ struct SharedPaymentBottomSheet: View {
             FutureDatePicker(label: "bottomsheet.shared_payment.due_date_label", date: $vm.draftDueDate)
 
             if let splitText {
-                PaymentSheetNote(text: splitText)
+                PaymentSheetNote(text: splitText, systemIcon: "person.2")
             }
         }
     }

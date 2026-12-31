@@ -16,18 +16,16 @@ public enum PaymentsDestination: Int, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .services: return L10n.string("payments.tab.services")
+        case .services: return L10n.string("navigation.tab.payments")
         case .incidents: return L10n.string("payments.tab.incidents")
         }
     }
 }
 
-/// Pantalla principal de Pagos con selector tipo píldora (Servicios / Incidentes) y listados scrolleables.
+/// Pantalla principal de Pagos con pestañas (Pagos / Incidentes) y listados scrolleables.
 /// Equivalente en SwiftUI al composable `PaymentsScreen` de Jetpack Compose (`ui.screen.home.tabs`).
 @MainActor
 public struct PaymentsScreen: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-
     @Environment(PaymentsViewModel.self) private var vm: PaymentsViewModel?
 
     public var id: Int = -1
@@ -51,26 +49,18 @@ public struct PaymentsScreen: View {
                 addLabel: vm.section == .services ? "payments.new_shared_expense" : "payments.report_incident",
                 onAdd: addAction(vm)
             )
-        
-            UnderlineTabs(tabs: PaymentsDestination.allCases, selection: $vm.section, label: \.label) { section in
+
+            UnderlineTabs(tabs: PaymentsDestination.allCases, selection: $vm.section, label: \.label, stacksIfNeeded: true) { section in
                 section == .services
-                    ? vm.house.payments.count
+                    ? vm.payments(.pending).count
                     : vm.house.incidents.count { $0.status == .abierto }
             }
 
-            Group {
-                switch vm.section {
-                case .services:
-                    PaymentsServicesTab()
-                case .incidents:
-                    PaymentsIncidents()
-                }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
-
-
-
+            switch vm.section {
+            case .services: PaymentsServicesTab(vm: vm)
+            case .incidents: PaymentsIncidents(vm: vm)
+            }
         }
-        .scrollIndicators(.hidden)
         .errorAlert($vm.errorMessage)
         .roomieSheet(
             item: Binding(get: { vm.sheet }, set: { if $0 == nil { vm.closeSheet() } }),
@@ -81,6 +71,7 @@ public struct PaymentsScreen: View {
             case .notify(let share): NotifyPaymentBottomSheet(vm: vm, share: share)
             case .review(let share): ReviewPaymentBottomSheet(vm: vm, share: share)
             case .incident: IncidentBottomSheet(vm: vm)
+            case .resolve(let incident): ResolveIncidentBottomSheet(vm: vm, incident: incident)
             }
         }
     }
@@ -102,13 +93,25 @@ public struct PaymentsScreen: View {
     }
 }
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
+#if DEBUG
+/// Los estados que una cuenta real rara vez muestra.
+struct PaymentsPreview: View {
+    let vm: PaymentsViewModel
 
-        PaymentsScreen()
-            .environment(NavigationRouter())
-            .environment(PaymentsViewModel())
+    var body: some View {
+        PaymentsScreen(id: HomeTabsTenantLeaseholder.payments.id)
+            .screenFrame()
+            .bg()
+            .environment(vm)
     }
 }
+
+#Preview("Titular") { PaymentsPreview(vm: .preview(.leaseholder)) }
+#Preview("Inquilino") { PaymentsPreview(vm: .preview(.tenant)) }
+#Preview("Incidentes") { PaymentsPreview(vm: .preview(.tenant, section: .incidents)) }
+#Preview("Primera carga") { PaymentsPreview(vm: .preview(nil)) }
+#Preview("Error") { PaymentsPreview(vm: .preview(.leaseholder, loadFailed: true)) }
+#Preview("Error en la primera carga") { PaymentsPreview(vm: .preview(nil, section: .incidents, loadFailed: true)) }
+#Preview("Sin gastos") { PaymentsPreview(vm: .preview(.leaseholder, isEmpty: true)) }
+#Preview("Sin incidentes") { PaymentsPreview(vm: .preview(.tenant, section: .incidents, isEmpty: true)) }
+#endif

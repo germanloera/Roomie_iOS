@@ -21,9 +21,9 @@ struct ReviewPaymentBottomSheet: View {
         ) {
             Task { await vm.reviewPayment(accept: true) }
         } content: {
-            Text(verbatim: "\(vm.payment(of: share)?.name ?? "") · \(share.amount.currencyText(nil))")
-                .roomieFont(.bodyStrong)
-                .foregroundStyle(Color.roomie.ink)
+            PaymentSheetSummary(payment: vm.payment(of: share), amount: share.amount) {
+                InitialsAvatar(initials: vm.name(of: share).initials(), size: 40)
+            }
 
             receipt
 

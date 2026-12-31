@@ -61,6 +61,20 @@ struct PaymentsTests {
         )
     }
 
+    /// Parte de un gasto distinto de "g".
+    private func part(
+        _ payment: String, _ user: String, _ status: PaymentShareStatusEnum = .pendiente, amount: Double = 33.33
+    ) -> SharedPaymentShare {
+        var part = share(user, status, amount: amount)
+        part.id = "\(payment)-\(user)"
+        part.sharedPaymentId = payment
+        return part
+    }
+
+    private func day(_ offset: Int) -> String {
+        Calendar.current.date(byAdding: .day, value: offset, to: .now)!.sqlDay
+    }
+
     private func photo() -> Data {
         UIGraphicsImageRenderer(size: CGSize(width: 40, height: 20)).image { context in
             UIColor.orange.setFill()
@@ -136,11 +150,12 @@ struct PaymentsTests {
         #expect(tenant.sheet == nil)
     }
 
-    @Test("La lista va del vencimiento más lejano al más próximo y nombra a quien ya se fue")
+    @Test("La lista empieza por lo pendiente que vence antes, sigue con lo liquidado más reciente y nombra a quien ya se fue")
     func list() async {
-        server.payments = ["2027-01-10", "2027-03-01", "2026-12-01"].map { SharedPayment(id: $0, dueDate: $0) }
+        server.payments = ["2027-01-10", "2026-11-01", "2027-03-01", "2026-12-01"].map { SharedPayment(id: $0, dueDate: $0) }
+        server.shares = ["2026-11-01", "2026-12-01"].map { part($0, "t", .validado) } + [part("2027-01-10", "t"), part("2027-03-01", "t")]
         let vm = await makePayments("t")
-        #expect(vm.house.payments.map(\.id) == ["2027-03-01", "2027-01-10", "2026-12-01"])
+        #expect(vm.payments(.all).map(\.id) == ["2027-01-10", "2027-03-01", "2026-12-01", "2026-11-01"])
         #expect(vm.name(of: share("ex")) == "Eva")
     }
 
@@ -485,37 +500,101 @@ struct PaymentsTests {
 
     // MARK: - Resumen y filtros
 
-    @Test("El inquilino ve su parte; el titular espera a que paguen todos")
-    func filters() async {
-        server.payments.append(SharedPayment(id: "sin-partes", propertyId: "p", name: "Luz"))
-        server.shares = [share("l", .validado), share("t", .validado), share("x", .faltaTitular)]
-
-        let tenant = await makePayments("t")
-        #expect(tenant.payments(.settled).map(\.id) == ["g"])
-        #expect(tenant.payments(.pending).map(\.id) == ["sin-partes"])
-        #expect(tenant.sharesToReview.isEmpty)
-
-        let titular = await makePayments("l")
-        #expect(titular.payments(.settled).isEmpty)
-        #expect(Set(titular.payments(.pending).map(\.id)) == ["g", "sin-partes"])
-        #expect(titular.payments(.all).count == 2)
-        #expect(titular.sharesToReview.map(\.id) == ["s-x"])
+    @Test("Un gasto está al día cuando tiene partes y todas están validadas, para ambos roles", arguments: ["l", "t"])
+    func filters(user: String) async {
+        server.payments += [
+            SharedPayment(id: "sin-partes", propertyId: "p", name: "Luz", dueDate: "2027-02-01"),
+            SharedPayment(id: "listo", propertyId: "p", name: "Agua", dueDate: "2027-01-01")
+        ]
+        server.shares = [
+            share("l", .validado), share("t", .validado), share("x", .faltaTitular),
+            part("listo", "l", .validado), part("listo", "t", .validado)
+        ]
+        let vm = await makePayments(user)
+        #expect(vm.payments(.pending).map(\.id) == ["g", "sin-partes"])
+        #expect(vm.payments(.settled).map(\.id) == ["listo"])
+        #expect(vm.payments(.all).map(\.id) == ["g", "sin-partes", "listo"])
     }
 
-    @Test("El avance solo cuenta los gastos que vencen este mes")
-    func summary() {
-        let payments = [SharedPayment(id: "g", dueDate: Date.now.sqlDay), SharedPayment(id: "viejo", dueDate: "2020-01-01")]
-        var old = share("t")
-        old.sharedPaymentId = "viejo"
-        let shares = [share("l", .validado), share("t", .faltaTitular), share("x", .validado), old]
+    @Test("Pagos e Inicio muestran las mismas cifras", arguments: [("l", 100.1, 99.8, 50), ("t", 100.1, 66.5, 60)])
+    func summary(user: String, paid: Double, pending: Double, percent: Int) async throws {
+        let lastMonth = try #require(Calendar.current.date(byAdding: .month, value: -1, to: .now))
+        func paidOn(_ date: Date, _ share: SharedPaymentShare) -> SharedPaymentShare {
+            share.copy(titularConfirmedAt: date.ISO8601Format())
+        }
+        server.shares = [
+            paidOn(.now, part("a", "t", .validado, amount: 100.1)), paidOn(lastMonth, part("b", "t", .validado, amount: 500)),
+            part("c", "t", .pendiente, amount: 33.3), part("d", "t", .faltaTitular, amount: 33.2),
+            part("d", "x", .faltaInquilino, amount: 33.3), part("d", "l", .pendiente, amount: 900)
+        ]
+        let payments = await makePayments(user)
+        let home = HomeViewModel(supabaseRepository: server, authRepository: auth)
+        home.startObservingSession()
+        #expect(await eventually { home.hasLoaded && !home.isLoading })
 
-        let tenant = PaymentSummary(payments: payments, shares: shares, userId: "T", isTitular: false)
-        #expect(tenant.amount == 33.33 && tenant.inReview == 33.33)
-        #expect(tenant.validated == 0 && tenant.total == 1 && tenant.toConfirm == 0)
+        #expect(payments.progress.paid == paid && home.state.paid == paid)
+        #expect(payments.progress.pending == pending && home.state.pending == pending)
+        #expect(payments.progress.percent == percent && home.state.percent == percent)
+    }
 
-        let titular = PaymentSummary(payments: payments, shares: shares, userId: "L", isTitular: true)
-        #expect(titular.validated == 1 && titular.total == 2 && titular.toConfirm == 1)
-        #expect(PaymentSummary(payments: payments, shares: shares, userId: nil, isTitular: true).total == 0)
+    @Test("El estado sale de la parte del inquilino o de las de los demás para el titular; lo que vence hoy no está vencido")
+    func statusPerRole() async {
+        let cases: [(id: String, due: Int, l: PaymentShareStatusEnum, t: PaymentShareStatusEnum?, tenant: BalanceStatus?, titular: BalanceStatus?)] = [
+            ("vencido", -1, .validado, .pendiente, .overdue, .overdue),
+            ("hoy", 0, .validado, .faltaInquilino, .pending, .pending),
+            ("reportado", -1, .validado, .faltaTitular, .inReview, .inReview),
+            ("solo-titular", -1, .pendiente, .validado, .upToDate, .upToDate),
+            ("sin-inquilino", -1, .pendiente, nil, nil, nil)
+        ]
+        server.payments = cases.map { SharedPayment(id: $0.id, totalAmount: 100, dueDate: day($0.due)) }
+        server.shares = cases.flatMap { item in
+            [part(item.id, "l", item.l, amount: 60)] + (item.t.map { [part(item.id, "t", $0, amount: 40)] } ?? [])
+        }
+        let tenant = await makePayments("t"), titular = await makePayments("l")
+        for (item, payment) in zip(cases, server.payments) {
+            #expect(tenant.status(of: payment) == item.tenant, "\(item.id)")
+            #expect(titular.status(of: payment) == item.titular, "\(item.id)")
+            #expect(tenant.ownAmount(of: payment) == (item.t == nil ? nil : 40), "\(item.id)")
+            #expect(titular.ownAmount(of: payment) == nil, "\(item.id)")
+        }
+    }
+
+    @Test("Lo que espera a cada rol va por vencimiento y, si coincide, por id")
+    func sharesToAct() async {
+        server.payments = [("c", 5), ("b", 1), ("a", 1), ("z", -3)].map { SharedPayment(id: $0, dueDate: day($1)) }
+        server.shares = [
+            part("c", "t"), part("b", "t", .faltaInquilino), part("a", "t"), part("z", "t", .faltaTitular),
+            part("c", "x", .faltaTitular), part("a", "l"), part("b", "x")
+        ]
+        #expect(await makePayments("t").sharesToAct.map(\.id) == ["a-t", "b-t", "c-t"])
+        #expect(await makePayments("l").sharesToAct.map(\.id) == ["z-t", "c-x"])
+    }
+
+    @Test("Los incidentes abiertos van antes que los resueltos, y en cada grupo el más reciente primero")
+    func incidentOrder() async {
+        server.incidents = [("1", 1, true), ("2", 4, false), ("3", 3, true), ("4", 2, false), ("5", 3, true)].map { id, day, isOpen in
+            Incident(id: id, status: isOpen ? .abierto : .resuelto, createdAt: "2026-12-0\(day)T10:00:00+00:00")
+        }
+        #expect(await makePayments("t").incidents.map(\.id) == ["5", "3", "1", "2", "4"])
+    }
+
+    @Test("Resolver desde la hoja la cierra; si falla, sigue abierta con el error dentro")
+    func resolveSheet() async {
+        server.incidents = [incident()]
+        let vm = await makePayments("l")
+        vm.startResolve(incident(by: "t", .resuelto))
+        #expect(vm.sheet == nil)
+
+        vm.startResolve(incident())
+        server.paymentError = IncidentError.notAllowed
+        await vm.resolve(incident())
+        #expect(vm.sheet == .resolve(incident()) && !vm.isSubmitting && vm.errorMessage == nil)
+        #expect(vm.sheetErrorMessage == IncidentError.notAllowed.errorDescription)
+
+        server.paymentError = nil
+        await vm.resolve(incident())
+        #expect(vm.sheet == nil && vm.sheetErrorMessage == nil && vm.errorMessage == nil)
+        #expect(server.writes == ["resolve i", "resolve i"])
     }
 
     @Test("Completar una tarea desde Inicio la guarda, o avisa si falla")

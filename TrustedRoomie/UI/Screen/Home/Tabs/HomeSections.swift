@@ -97,24 +97,9 @@ extension HomeDashboard {
                 ) {
                     InitialsAvatar(initials: name.initials(), size: 40)
                 } detail: {
-                    chip(balance.status)
+                    BalanceChip(status: balance.status)
                 }
             }
-        }
-    }
-
-    @ViewBuilder
-    private func chip(_ status: BalanceStatus) -> some View {
-        switch status {
-        case .overdue:
-            Chip(
-                text: "home.balances.overdue",
-                color: Color.roomie.emergencyContainer,
-                textColor: Color.roomie.emergencyText
-            )
-        case .inReview: YellowChip(text: "home.balances.to_validate")
-        case .pending: Chip(text: "common.pending", color: Color.roomie.sand, textColor: Color.roomie.ink)
-        case .upToDate: GreenChip(text: "home.balances.up_to_date")
         }
     }
 

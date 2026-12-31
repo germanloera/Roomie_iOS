@@ -21,6 +21,8 @@ public enum PaymentSheet: Identifiable, Hashable, Sendable {
     case review(SharedPaymentShare)
     /// El id es el del incidente nuevo: se conserva al reintentar para no duplicarlo.
     case incident(id: String)
+    /// Pide confirmar que el incidente quedó resuelto.
+    case resolve(Incident)
 
     public var id: String {
         switch self {
@@ -28,6 +30,7 @@ public enum PaymentSheet: Identifiable, Hashable, Sendable {
         case .notify(let share): "notify_\(share.id)"
         case .review(let share): "review_\(share.id)"
         case .incident(let id): "incident_\(id)"
+        case .resolve(let incident): "resolve_\(incident.id)"
         }
     }
 }
@@ -240,7 +243,8 @@ extension PaymentsViewModel {
             shares: shares,
             members: members,
             pastMembers: pastMembers,
-            incidents: incidents.sorted { $0.createdAt > $1.createdAt }
+            // Desempata por id: con la misma fecha, el servidor puede devolverlos en otro orden cada vez.
+            incidents: incidents.sorted { ($0.createdAt, $0.id) > ($1.createdAt, $1.id) }
         )
     }
 }
@@ -269,24 +273,50 @@ extension PaymentsViewModel {
         shares(of: payment).first { $0.userId.lowercased() == userId }
     }
 
-    /// Avisos que esperan la confirmación del titular.
-    public var sharesToReview: [SharedPaymentShare] {
-        house.shares.filter { action(for: $0) == .review }
+    /// Partes que esperan al usuario, primero la que vence antes: el inquilino las paga y el titular las confirma.
+    public var sharesToAct: [SharedPaymentShare] {
+        let dueDates = Dictionary(house.payments.map { ($0.id, $0.dueDate) }) { first, _ in first }
+        func order(_ share: SharedPaymentShare) -> (String, String) { (dueDates[share.sharedPaymentId] ?? "", share.id) }
+        return house.shares.filter { action(for: $0) != nil }.sorted { order($0) < order($1) }
     }
 
-    /// Para el inquilino un gasto está al día cuando lo está su parte; para el titular, cuando lo están todas.
+    /// Todas las partes del gasto están validadas.
+    public func isSettled(_ payment: SharedPayment) -> Bool {
+        let parts = shares(of: payment)
+        return !parts.isEmpty && parts.allSatisfy { $0.status == .validado }
+    }
+
+    /// Primero lo que falta, por vencimiento; luego lo liquidado, del más reciente al más antiguo.
     public func payments(_ filter: PaymentFilter) -> [SharedPayment] {
-        guard filter != .all else { return house.payments }
-        return house.payments.filter { payment in
-            let own = isTitular ? nil : ownShare(of: payment)
-            let parts = own.map { [$0] } ?? shares(of: payment)
-            let isSettled = !parts.isEmpty && parts.allSatisfy { $0.status == .validado }
-            return isSettled == (filter == .settled)
+        // `house.payments` va del vencimiento más lejano al más próximo.
+        let settled = house.payments.filter(isSettled)
+        let pending = Array(house.payments.filter { !isSettled($0) }.reversed())
+        return switch filter {
+        case .all: pending + settled
+        case .pending: pending
+        case .settled: settled
         }
     }
 
-    var summary: PaymentSummary {
-        PaymentSummary(payments: house.payments, shares: house.shares, userId: userId, isTitular: isTitular)
+    /// Las mismas cifras que Inicio.
+    var progress: PaymentProgress {
+        house.shares.relevant(to: userId, isTitular: isTitular).progress
+    }
+
+    /// Lo que le toca al inquilino. Nil para el titular y para quien llegó después del gasto.
+    public func ownAmount(of payment: SharedPayment) -> Double? {
+        isTitular ? nil : ownShare(of: payment)?.amount
+    }
+
+    /// El titular ve cómo van sus roomies; el inquilino, su parte. Nil si no hay partes que le toquen.
+    func status(of payment: SharedPayment) -> BalanceStatus? {
+        let parts = shares(of: payment).relevant(to: userId, isTitular: isTitular)
+        return parts.isEmpty ? nil : parts.balanceStatus(pastDue: payment.isPastDue ? [payment.id] : [])
+    }
+
+    /// Primero los abiertos; en cada grupo, el más reciente antes.
+    public var incidents: [Incident] {
+        house.incidents.filter { $0.status == .abierto } + house.incidents.filter { $0.status != .abierto }
     }
 
     public func payment(of share: SharedPaymentShare) -> SharedPayment? {
@@ -353,6 +383,12 @@ extension PaymentsViewModel {
         guard canReport else { return }
         closeSheet()
         sheet = .incident(id: UUID().uuidString.lowercased())
+    }
+
+    public func startResolve(_ incident: Incident) {
+        guard canResolve(incident) else { return }
+        closeSheet()
+        sheet = .resolve(incident)
     }
 
     public func open(_ share: SharedPaymentShare) {
@@ -527,7 +563,7 @@ extension PaymentsViewModel {
         guard revision == submitRevision else { return }
         isSubmitting = false
 
-        // Resolver un incidente no usa hoja: su error va a la pestaña.
+        // Si la hoja se cerró mientras tanto, el error va a la pestaña.
         let isSheetOpen = sheetId != nil && sheet?.id == sheetId
         if let failure, loaded.map(wasSaved) != true {
             if isSheetOpen {
@@ -540,3 +576,57 @@ extension PaymentsViewModel {
         }
     }
 }
+
+#if DEBUG
+extension PaymentsViewModel {
+    /// Datos de ejemplo para `#Preview`. Con `role` nil aún no se ha leído nada.
+    static func preview(
+        _ role: OccupantRoleEnum?,
+        section: PaymentsDestination = .services,
+        isEmpty: Bool = false,
+        loadFailed: Bool = false
+    ) -> PaymentsViewModel {
+        let vm = PaymentsViewModel()
+        vm.sessionTaskHolder.cancel()
+        vm.section = section
+        vm.loadFailed = loadFailed
+        // Evita que la pestaña lea del servidor al aparecer.
+        vm.isLoading = !loadFailed
+        guard let role else { return vm }
+
+        func occupant(_ id: String, _ name: String, _ role: OccupantRoleEnum = .tenant) -> HouseOccupant {
+            HouseOccupant(id: id, propertyId: "p", userId: id, role: role, user: OccupantUser(name: name))
+        }
+        func share(_ payment: String, _ user: String, _ amount: Double, _ status: PaymentShareStatusEnum) -> SharedPaymentShare {
+            SharedPaymentShare(
+                id: payment + user, sharedPaymentId: payment, userId: user, amount: amount,
+                status: status, titularConfirmedAt: status == .validado ? Date.now.ISO8601Format() : nil
+            )
+        }
+        let members = [occupant("l", "Mariana", .leaseholder), occupant("t", "Diego"), occupant("x", "Ana")]
+        vm.userId = role == .leaseholder ? "l" : "t"
+        vm.house.occupancy = members.first { $0.role == role }
+        vm.house.members = members
+        vm.hasLoaded = true
+        guard !isEmpty else { return vm }
+
+        let day = 86_400.0
+        vm.house.payments = [
+            SharedPayment(id: "agua", name: "Agua", totalAmount: 320, dueDate: Date.now.addingTimeInterval(day * 9).sqlDay),
+            SharedPayment(id: "internet", name: "Internet", totalAmount: 600, dueDate: Date.now.sqlDay),
+            SharedPayment(id: "renta", name: "Renta", totalAmount: 6200, dueDate: Date.now.addingTimeInterval(-day * 9).sqlDay),
+            SharedPayment(id: "gas", name: "Gas", totalAmount: 300, dueDate: Date.now.addingTimeInterval(-day * 20).sqlDay)
+        ]
+        vm.house.shares = [
+            share("internet", "l", 200, .validado), share("internet", "t", 200, .pendiente), share("internet", "x", 200, .faltaTitular),
+            share("renta", "l", 3100, .validado), share("renta", "t", 3100, .faltaInquilino),
+            share("gas", "l", 150, .validado), share("gas", "t", 150, .validado)
+        ]
+        vm.house.incidents = [
+            Incident(id: "1", reportedByUserId: "t", title: "Fuga en la cocina", category: .mantenimiento, description: "Gotea la llave del fregadero.", createdAt: Date.now.ISO8601Format()),
+            Incident(id: "2", reportedByUserId: "x", title: "Multa por ruido", category: .multa, description: "Llegó una multa del edificio.", status: .resuelto, paymentMode: .unico, amount: 850, dueDate: Date.now.sqlDay, createdAt: Date.now.ISO8601Format())
+        ]
+        return vm
+    }
+}
+#endif
