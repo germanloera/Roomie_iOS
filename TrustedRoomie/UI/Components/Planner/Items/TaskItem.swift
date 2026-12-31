@@ -18,7 +18,7 @@ public struct TaskItem: View {
     public var onTap: (() -> Void)?
     public var onChange: ((Bool) -> Void)?
 
-    /// Cambia cuando el dato se guarda, no al tocarla: si falla, sigue como estaba.
+    /// La cambia quien la muestra: al momento en Inicio, y al guardarse en Agenda.
     public var isChecked: Bool
 
     public init(
@@ -47,11 +47,13 @@ public struct TaskItem: View {
                     uncheckedBorderColor: Color.roomie.mute
                 )
                 .accessibilityLabel(title)
+                .accessibilityAddTraits(isChecked ? .isSelected : [])
 
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title)
                         .roomieFont(.bodyStrong)
-                        .foregroundStyle(Color.roomie.ink)
+                        .strikethrough(isChecked)
+                        .foregroundStyle(isChecked ? Color.roomie.mute : Color.roomie.ink)
 
                     Text(time)
                         .roomieFont(.caption)

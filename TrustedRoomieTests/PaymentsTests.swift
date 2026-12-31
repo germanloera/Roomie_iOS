@@ -533,6 +533,8 @@ struct PaymentsTests {
 
         server.failingWrite = nil
         await vm.setDone(vm.state.uncompletedTasks[0], true)
+        #expect(vm.state.uncompletedTasks.map(\.done) == [true])
+        await vm.refresh()
         #expect(vm.state.uncompletedTasks.isEmpty)
     }
 
@@ -548,8 +550,8 @@ struct PaymentsTests {
             paid("l", 33.34, .now), paid("t", 33.33, .now), paid("x", 0.1, .now), paid("x", 500, lastMonth),
             paid("t", 70, .now, .faltaTitular)
         ])
-        #expect(state.summary.amount == 33.43)
-        #expect(state.summary.toConfirm == 1)
+        #expect(state.paid == 33.43)
+        #expect(state.toConfirm == 1)
     }
 
     @Test("Inicio omite lo validado y ordena primero el más próximo")

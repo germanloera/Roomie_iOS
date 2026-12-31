@@ -25,10 +25,7 @@ public struct PaymentsIncidents: View {
                     }
 
                     if vm.loadFailed {
-                        Text("common.load_error")
-                            .roomieFont(.body)
-                            .foregroundStyle(Color.roomie.destructive)
-                        BaseSimpleButton(text: "common.retry") { reload(vm) }
+                        LoadErrorNotice { reload(vm) }
                     } else if !vm.hasLoaded {
                         ProgressView()
                             .frame(maxWidth: .infinity)

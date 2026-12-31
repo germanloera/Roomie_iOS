@@ -30,19 +30,17 @@ public struct PlannerScreen: View {
 
     public var id: Int = -1
 
-    public init(id: Int = -1) {
-        self.id = id
-    }
+    /// La guarda `HomeTabs`, para que Inicio pueda elegirla aunque esta pestaña ya se haya abierto.
+    @Binding private var selectedDestination: PlannerDestination
 
+    public init(id: Int = -1, section: Binding<PlannerDestination>) {
+        self.id = id
+        _selectedDestination = section
+    }
 
     @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
     @State private var vm = AgendaViewModel()
-    @State private var selectedDestination: PlannerDestination = .tasks
     @State private var isAdding = false
-
-  /*  public init(initialDestination: PlannerDestination = .tasks) {
-        self._selectedDestination = State(initialValue: initialDestination)
-    }*/
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -60,10 +58,7 @@ public struct PlannerScreen: View {
             ScrollView(.vertical) {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if vm.loadFailed {
-                        Text("common.load_error")
-                            .roomieFont(.body)
-                            .foregroundStyle(Color.roomie.destructive)
-                        BaseSimpleButton(text: "common.retry") { Task { await load() } }
+                        LoadErrorNotice { Task { await load() } }
                     }
 
                     if vm.house.propertyId != nil {
@@ -131,7 +126,7 @@ public struct PlannerScreen: View {
         RoomiePalette.ScreenBgBrush
             .ignoresSafeArea()
 
-        PlannerScreen()
+        PlannerScreen(section: .constant(.tasks))
             .environment(NavigationRouter())
     }
 }

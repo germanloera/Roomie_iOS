@@ -130,6 +130,26 @@ public enum L10n {
         public static func pendingConfirmations(_ count: Int) -> String {
             String(localized: "home.overview.pending_confirmation \(count)")
         }
+
+        public static func nextPayment(_ name: String, _ date: String) -> String {
+            String(localized: "home.hero.next_payment \(name) \(date)")
+        }
+
+        public static func paymentWasDue(_ name: String, _ date: String) -> String {
+            String(localized: "home.hero.payment_was_due \(name) \(date)")
+        }
+
+        public static func overduePayments(_ count: Int) -> String {
+            String(localized: "home.alert.overdue_payments \(count)")
+        }
+
+        public static func openIncidents(_ count: Int) -> String {
+            String(localized: "home.alert.open_incidents \(count)")
+        }
+
+        public static func owes(_ amount: String) -> String {
+            String(localized: "home.balances.owes \(amount)")
+        }
     }
 
     // MARK: - Pagos

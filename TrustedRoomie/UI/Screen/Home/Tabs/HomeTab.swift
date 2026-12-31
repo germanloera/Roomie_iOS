@@ -17,20 +17,23 @@ public struct HomeTab: View {
 
     private let onShowIncidents: () -> Void
     private let onShowPayments: () -> Void
-    private let onShowPlanner: () -> Void
+    private let onShowTasks: () -> Void
+    private let onShowEvents: () -> Void
     private let onShowRoomies: () -> Void
 
     public init(
         id: Int = -1,
         onShowIncidents: @escaping () -> Void = {},
         onShowPayments: @escaping () -> Void = {},
-        onShowPlanner: @escaping () -> Void = {},
+        onShowTasks: @escaping () -> Void = {},
+        onShowEvents: @escaping () -> Void = {},
         onShowRoomies: @escaping () -> Void = {}
     ) {
         self.id = id
         self.onShowIncidents = onShowIncidents
         self.onShowPayments = onShowPayments
-        self.onShowPlanner = onShowPlanner
+        self.onShowTasks = onShowTasks
+        self.onShowEvents = onShowEvents
         self.onShowRoomies = onShowRoomies
     }
 
@@ -43,29 +46,33 @@ public struct HomeTab: View {
                 userName: vm.state.user?.displayName ?? ""
             )
 
+            // Fuera de la lista: al recargar, el aviso queda a la vista y los datos también.
             if vm.loadFailed {
-                Text("common.load_error")
-                    .roomieFont(.body)
-                    .foregroundStyle(Color.roomie.destructive)
-                BaseSimpleButton(text: "common.retry") { Task { await vm.refresh() } }
+                LoadErrorNotice(spacing: 8) { Task { await vm.refresh() } }
                     .disabled(vm.isLoading)
-                    .padding(.vertical, 8)
+                    .padding(.bottom, 8)
             }
 
             if vm.hasLoaded {
-                HomeTabContent(
+                HomeDashboard(
                     state: vm.state,
                     onShowIncidents: onShowIncidents,
                     onShowPayments: onShowPayments,
-                    onShowPlanner: onShowPlanner,
+                    onShowTasks: onShowTasks,
+                    onShowEvents: onShowEvents,
                     onShowRoomies: onShowRoomies,
+                    onShowListing: { router?.navigate(to: HomeRoute.ListingById(id: $0)) },
+                    onManageListings: { router?.navigate(to: HomeRoute.ManageListings) },
                     onTaskDone: { task, done in Task { await vm.setDone(task, done) } }
                 )
                     .refreshable {
                         await vm.refresh()
                     }
             } else if !vm.loadFailed {
-                LoadingScreen()
+                ScrollView {
+                    DashboardSkeleton(loadingText: L10n.string("home.loading"))
+                }
+                .scrollDisabled(true)
             }
         }
         .errorAlert($vm.errorMessage)
@@ -86,153 +93,75 @@ public struct HomeTab: View {
     }
 }
 
-/// Contenido del Home tab: invitaciones, incidentes, pagos, tareas y eventos.
-struct HomeTabContent: View {
+/// Qué bloques ve cada rol y en qué orden: primero el dinero, luego lo urgente y al final la casa.
+struct HomeDashboard: View {
     var state: HomeUiState
     var onShowIncidents: () -> Void = {}
     var onShowPayments: () -> Void = {}
-    var onShowPlanner: () -> Void = {}
+    var onShowTasks: () -> Void = {}
+    var onShowEvents: () -> Void = {}
     var onShowRoomies: () -> Void = {}
+    var onShowListing: (String) -> Void = { _ in }
+    var onManageListings: () -> Void = {}
     var onTaskDone: (HouseTask, Bool) -> Void = { _, _ in }
-    @Environment(RoomiesViewModel.self) private var roomiesVM: RoomiesViewModel?
-
-    private let previewCount = 2
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                if let property = roomiesVM?.property {
-                    houseRow(property)
+            DashboardGrid {
+                hero
+            } blocks: {
+                overdueAlert
+                incidentsAlert
+                if state.isTitular {
+                    balancesSection
+                    invitationsSection
                 }
-
-                PaymentSummaryView(
-                    summary: state.summary,
-                    currency: state.listing?.currency,
-                    onReview: onShowPayments
-                )
-
-                RoomieSectionHeader(text: "home.section.invitations")
-
-                if state.invitations.isEmpty {
-                    emptyText("home.invitations.empty")
-                }
-                ForEach(state.invitations) { invitation in
-                    let name = invitation.users?.displayName ?? ""
-                    RoomieListItem(
-                        initial: name.initials(),
-                        name: name,
-                        sinceDate: L10n.Home.moveIn(invitation.proposedMoveInDate.shortSQLDate),
-                        chipText: invitation.status.label
-                    )
-                }
-
-                RoomieSectionHeader(text: "home.section.incidents", rightText: "common.view_all", onTap: onShowIncidents)
-
-                if state.incidents.isEmpty {
-                    emptyText("home.incidents.empty")
-                }
-                ForEach(state.incidents.prefix(previewCount)) { incident in
-                    PaymentIncidentItem(
-                        title: incident.title,
-                        categoryAndDate: "\(incident.category.label) · \(incident.createdAt.shortSQLDate)",
-                        statusText: incident.status.label
-                    )
-                }
-
-                RoomieSectionHeader(text: "home.section.pending_payments", rightText: "common.view_all", onTap: onShowPayments)
-
-                if state.pendingPayments.isEmpty {
-                    emptyText("home.payments.empty")
-                }
-                ForEach(state.pendingPayments.prefix(previewCount)) { payment in
-                    PaymentPaymentsItem(
-                        title: payment.name,
-                        dueDate: L10n.Home.paymentDue(payment.dueDate.shortSQLDate),
-                        totalAmount: payment.totalAmount.currencyText(state.listing?.currency)
-                    )
-                }
-
-                RoomieSectionHeader(text: "home.section.floor_tasks", rightText: "common.view_all", onTap: onShowPlanner)
-
-                if state.uncompletedTasks.isEmpty {
-                    emptyText("home.tasks.empty")
-                }
-                ForEach(state.uncompletedTasks.prefix(previewCount)) { task in
-                    TaskItem(
-                        title: task.title,
-                        time: task.users?.displayName ?? "",
-                        isChecked: task.done,
-                        onChange: { onTaskDone(task, $0) }
-                    )
-                }
-
-                RoomieSectionHeader(text: "home.section.upcoming_events", rightText: "navigation.tab.planner", onTap: onShowPlanner)
-
-                if state.upcomingEvents.isEmpty {
-                    emptyText("planner.events.empty")
-                }
-                ForEach(state.upcomingEvents) { event in
-                    EventItem(
-                        dateText: event.eventDate.shortSQLDate,
-                        title: event.title,
-                        time: event.eventTime.shortTime,
-                        readOnly: true
-                    )
-                }
+                paymentsSection
+                tasksSection
+                eventsSection
+                houseSection
             }
-            .padding(.bottom, 20)
-
         }
         .scrollIndicators(.hidden)
     }
-
-    private func houseRow(_ property: PropertySummary) -> some View {
-        let members = roomiesVM?.members ?? []
-        return Button(action: onShowRoomies) {
-            HStack(spacing: 8) {
-                Image(systemName: "house")
-                    .foregroundStyle(Color.roomie.pine)
-                    .accessibilityHidden(true)
-                Text(verbatim: property.name)
-                    .roomieFont(.captionStrong)
-                    .foregroundStyle(Color.roomie.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if !members.isEmpty {
-                    Text(L10n.Roomies.membersCount(members.count))
-                        .roomieFont(.caption)
-                        .foregroundStyle(Color.roomie.mute)
-                }
-                Image(systemName: "chevron.right")
-                    .font(.footnote)
-                    .foregroundStyle(Color.roomie.mute)
-                    .accessibilityHidden(true)
-            }
-            .flatRow()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func emptyText(_ key: LocalizedStringKey) -> some View {
-        Text(key)
-            .roomieFont(.body)
-            .foregroundStyle(Color.roomie.mute)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 12)
-    }
 }
 
-#Preview {
-    ZStack {
-        RoomiePalette.ScreenBgBrush
-            .ignoresSafeArea()
+private func previewState(_ role: OccupantRoleEnum) -> HomeUiState {
+    let today = Date.now.sqlDay
+    return HomeUiState(
+        user: User(id: role == .leaseholder ? "l" : "t"),
+        occupancyRole: role,
+        listing: role == .leaseholder ? Listing(id: "1", title: "Habitación amueblada") : nil,
+        upcomingEvents: [Event(id: "1", title: "Junta de la casa", eventDate: today, eventTime: "18:30:00")],
+        uncompletedTasks: [
+            HouseTask(id: "1", title: "Sacar la basura", assignedToUserId: "t", users: User(name: "Diego")),
+            HouseTask(id: "2", title: "Regar las plantas", assignedToUserId: "l", done: true, users: User(name: "Mariana"))
+        ],
+        upcomingPayments: [
+            SharedPayment(id: "1", name: "Renta", totalAmount: 6200, dueDate: "2026-01-05"),
+            SharedPayment(id: "2", name: "Internet", totalAmount: 599, dueDate: today)
+        ],
+        incidents: [Incident(id: "1", title: "Cristal roto")],
+        invitations: [Invitation(id: "1", proposedMoveInDate: today, users: User(name: "Luis"))],
+        shares: [
+            SharedPaymentShare(id: "1", sharedPaymentId: "1", userId: "t", amount: 3100, status: .pendiente),
+            SharedPaymentShare(id: "2", sharedPaymentId: "2", userId: "t", amount: 299.5, status: .faltaTitular)
+        ],
+        occupants: [
+            HouseOccupant(id: "1", userId: "l", role: .leaseholder, user: OccupantUser(name: "Mariana")),
+            HouseOccupant(id: "2", userId: "t", user: OccupantUser(name: "Diego"))
+        ]
+    )
+}
 
-        HomeTabContent(
-            state: HomeUiState(
-                uncompletedTasks: [HouseTask(id: "1", title: "Sacar la basura", users: User(name: "Mariana"))],
-                upcomingPayments: [SharedPayment(id: "1", name: "Internet", totalAmount: 599, dueDate: "2026-12-28")]
-            )
-        )
-        .padding()
-    }
+#Preview("Titular") {
+    HomeDashboard(state: previewState(.leaseholder)).screenFrame().bg()
+}
+
+#Preview("Inquilino") {
+    HomeDashboard(state: previewState(.tenant)).screenFrame().bg()
+}
+
+#Preview("Sin datos") {
+    HomeDashboard(state: HomeUiState(occupancyRole: .leaseholder)).screenFrame().bg()
 }

@@ -33,7 +33,7 @@ public struct PaymentPaymentsItem: View {
     public var totalAmount: String
     /// Parte del usuario, si es inquilino: se muestra su importe y su acción sin abrir el reparto.
     public var ownEntry: RoomiePaymentEntry?
-    /// Vacío muestra solo la cabecera, como en Inicio.
+    /// Vacío muestra solo la cabecera.
     public var roomies: [RoomiePaymentEntry]
     public var onRoomieAction: ((RoomiePaymentEntry) -> Void)?
     @State private var isExpanded = false

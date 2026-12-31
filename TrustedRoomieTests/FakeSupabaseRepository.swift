@@ -218,7 +218,13 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
 
     func getUpcomingEvents(propertyId: String) async throws -> [Event] { events.filter { !$0.isCompleted } }
     func getCompletedEvents(propertyId: String) async throws -> [Event] { events.filter(\.isCompleted) }
-    func getUncompletedTasks(propertyId: String) async throws -> [HouseTask] { tasks.filter { !$0.done } }
+    /// Se ejecuta durante la lectura de las tareas pendientes, antes de responder.
+    var whileLoadingTasks: (() async -> Void)?
+    func getUncompletedTasks(propertyId: String) async throws -> [HouseTask] {
+        let response = tasks.filter { !$0.done }
+        await whileLoadingTasks?()
+        return response
+    }
     func getCompletedTasks(propertyId: String) async throws -> [HouseTask] { tasks.filter(\.done) }
     func createEvent(propertyId: String, userId: String, title: String, date: String, time: String) async throws {
         try write("event \(propertyId) \(userId) \(title) \(date) \(time)")
@@ -228,6 +234,7 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         tasks.append(HouseTask(id: "nueva", propertyId: propertyId, title: title, assignedToUserId: assignedToUserId))
     }
     func setTaskDone(id: String, done: Bool) async throws {
+        await whileSaving?()
         try write("done \(id) \(done)")
         for index in tasks.indices where tasks[index].id == id { tasks[index].done = done }
     }
@@ -244,9 +251,10 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         if let error = homeErrors["incidents"] { throw error }
         return incidents
     }
+    var invitations: [Invitation] = []
     func getInvitations(listingId: String) async throws -> [Invitation] {
         calls.append("invitations \(listingId)")
-        return []
+        return invitations
     }
 
     // MARK: - Invitaciones

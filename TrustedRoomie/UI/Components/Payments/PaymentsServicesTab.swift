@@ -26,10 +26,7 @@ public struct PaymentsServicesTab: View {
         ScrollView(.vertical) {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if vm.loadFailed {
-                    Text("payments.load_error")
-                        .roomieFont(.body)
-                        .foregroundStyle(Color.roomie.destructive)
-                    BaseSimpleButton(text: "common.retry") { reload(vm) }
+                    LoadErrorNotice(text: "payments.load_error") { reload(vm) }
                 } else if !vm.hasLoaded {
                     ProgressView()
                         .frame(maxWidth: .infinity)

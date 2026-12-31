@@ -122,7 +122,8 @@ public struct RoundCheckBox: View {
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .contentShape(Circle())
+            // Se puede tocar en 44 puntos aunque se vea más pequeña.
+            .contentShape(Circle().inset(by: min(0, (size - 44) / 2)))
         }
         .buttonStyle(.plain)
         .disabled(!enabled)

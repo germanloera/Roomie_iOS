@@ -27,7 +27,7 @@ struct PlannerEventTab: View {
 
     private func item(_ event: Event, readOnly: Bool = false) -> some View {
         EventItem(
-            dateText: event.eventDate.shortSQLDate,
+            date: event.eventDate,
             title: event.title,
             time: event.eventTime.shortTime,
             readOnly: readOnly

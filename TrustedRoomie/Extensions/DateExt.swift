@@ -20,6 +20,12 @@ extension String {
         sqlDate(.dateTime.day().month(.abbreviated).year())
     }
 
+    /// Solo el día: "12". Separado del mes porque su orden cambia con el idioma.
+    var sqlDayNumber: String { sqlDate(.dateTime.day()) }
+
+    /// Solo el mes corto: "jul".
+    var sqlShortMonth: String { sqlDate(.dateTime.month(.abbreviated)) }
+
     private func sqlDate(_ format: Date.FormatStyle) -> String {
         // Se interpreta y se muestra en la misma zona para que un `date` no cambie de día.
         let strategy = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()

@@ -18,6 +18,7 @@ public struct HomeTabs: View {
     @State private var selection: Int
     @Binding private var isGuestInProfile: Bool
     @State private var tab: TabEnum = .map
+    @State private var plannerSection = PlannerDestination.tasks
     private var currentUserType: UserRole
 
     public init(userType: UserRole, isGuestInProfile: Binding<Bool>) {
@@ -69,6 +70,11 @@ public struct HomeTabs: View {
     private func showPayments(_ section: PaymentsDestination) {
         paymentsVM?.section = section
         selection = HomeTabsTenantLeaseholder.payments.id
+    }
+
+    private func showPlanner(_ section: PlannerDestination) {
+        plannerSection = section
+        selection = HomeTabsTenantLeaseholder.planner.id
     }
 
     @ViewBuilder
@@ -146,13 +152,14 @@ public struct HomeTabs: View {
                                 id: item.id,
                                 onShowIncidents: { showPayments(.incidents) },
                                 onShowPayments: { showPayments(.services) },
-                                onShowPlanner: { selection = HomeTabsTenantLeaseholder.planner.id },
+                                onShowTasks: { showPlanner(.tasks) },
+                                onShowEvents: { showPlanner(.events) },
                                 onShowRoomies: { selection = HomeTabsTenantLeaseholder.roomies.id }
                             ).screenFrame().bg()
                         case HomeTabsTenantLeaseholder.payments.id:
                             PaymentsScreen(id: item.id).screenFrame().bg()
                         case HomeTabsTenantLeaseholder.planner.id:
-                            PlannerScreen(id: item.id).screenFrame().bg()
+                            PlannerScreen(id: item.id, section: $plannerSection).screenFrame().bg()
                         case HomeTabsTenantLeaseholder.roomies.id:
                             RoomiesTab(id: item.id).screenFrame().bg()
                         case HomeTabsTenantLeaseholder.profile.id:

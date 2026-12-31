@@ -12,20 +12,21 @@ import SwiftUI
 public struct EventItem: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
-    public var dateText: String
+    /// Fecha SQL, `yyyy-MM-dd`.
+    public var date: String
     public var title: String
     public var time: String
     public var readOnly: Bool
     public var onTap: (() -> Void)?
 
     public init(
-        dateText: String,
+        date: String,
         title: String,
         time: String,
         readOnly: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
-        self.dateText = dateText
+        self.date = date
         self.title = title
         self.time = time
         self.readOnly = readOnly
@@ -36,17 +37,22 @@ public struct EventItem: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
                 // Badge con la fecha
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.roomie.pineContainer)
-                        .frame(width: 48, height: 48)
-
-                    Text(dateText)
+                VStack(spacing: 0) {
+                    Text(date.sqlDayNumber)
+                        .roomieFont(.heading)
+                    Text(date.sqlShortMonth)
+                        // Antes de `roomieFont`, que si no lo anula.
+                        .textCase(.uppercase)
                         .roomieFont(.captionStrong)
-                        .foregroundStyle(Color.roomie.onPineContainer)
-                        .multilineTextAlignment(.center)
                 }
-                .frame(width: 48, height: 48)
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(Color.roomie.onPineContainer)
+                .padding(4)
+                .frame(minWidth: 48, minHeight: 48)
+                .background(Color.roomie.pineContainer, in: RoomieShapes.small)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(date.shortSQLDate)
 
                 // Textos del evento
                 VStack(alignment: .leading, spacing: 0) {
@@ -88,8 +94,8 @@ public struct EventItem: View {
             .ignoresSafeArea()
 
         VStack(spacing: 12) {
-            EventItem(dateText: "12 jul", title: "Cena de roomies", time: "20:00")
-            EventItem(dateText: "12 jul", title: "Cena de roomies", time: "20:00", readOnly: true)
+            EventItem(date: "2027-07-12", title: "Cena de roomies", time: "20:00")
+            EventItem(date: "2027-07-12", title: "Cena de roomies", time: "20:00", readOnly: true)
         }
         .padding()
     }
