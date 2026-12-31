@@ -128,8 +128,8 @@ public struct PlannerScreen: View {
                 await closing { await vm.addTask(title: title, assigneeId: assigneeId) }
             }
         case .events:
-            AddEventItem(isSaving: vm.isSaving) { title, date in
-                await closing { await vm.addEvent(title: title, date: date) }
+            AddEventItem(isSaving: vm.isSaving) { title, date, time in
+                await closing { await vm.addEvent(title: title, date: date, time: time) }
             }
         }
     }

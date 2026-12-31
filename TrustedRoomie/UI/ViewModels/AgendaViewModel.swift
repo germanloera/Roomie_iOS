@@ -91,11 +91,12 @@ extension AgendaViewModel {
     }
 
     /// Devuelve si se guardó, para que el formulario solo se limpie entonces.
-    func addEvent(title: String, date: Date) async -> Bool {
-        guard let userId, let propertyId = house.propertyId, let title = Self.validTitle(title) else { return false }
+    /// De `date` solo cuenta el día y de `time`, la hora.
+    func addEvent(title: String, date: Date, time: Date) async -> Bool {
+        guard date.isTodayOrLater, let userId, let propertyId = house.propertyId, let title = Self.validTitle(title) else { return false }
         return await save {
             try await repository.createEvent(
-                propertyId: propertyId, userId: userId, title: title, date: date.sqlDay, time: date.sqlTime
+                propertyId: propertyId, userId: userId, title: title, date: date.sqlDay, time: time.sqlTime
             )
         }
     }

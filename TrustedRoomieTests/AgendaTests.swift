@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import Observation
 import Testing
 @testable import TrustedRoomie
 
@@ -22,10 +23,28 @@ struct AgendaTests {
 
     @Test func savesTheEventInTheFormatOfTheDatabase() async throws {
         let vm = await makeAgenda()
-        let date = try #require(Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 5, hour: 20, minute: 30)))
+        // Cada valor trae lo que no le toca: la hora de `date` y el día de `time` no cuentan.
+        let date = try #require(Calendar.current.date(from: DateComponents(year: 2099, month: 1, day: 5, hour: 23, minute: 59)))
+        let time = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 7, day: 1, hour: 20, minute: 30)))
 
-        #expect(await vm.addEvent(title: "  Cena ", date: date))
-        #expect(server.writes == ["event p ana Cena 2027-01-05 20:30"])
+        #expect(await vm.addEvent(title: "  Cena ", date: date, time: time))
+        #expect(server.writes == ["event p ana Cena 2099-01-05 20:30"])
+    }
+
+    @Test func eventsStartToday() async {
+        let vm = await makeAgenda()
+
+        #expect(await !vm.addEvent(title: "Cena", date: .now.addingTimeInterval(-86_400 * 2), time: .now))
+        #expect(server.writes.isEmpty)
+        #expect(await vm.addEvent(title: "Cena", date: .now, time: .now))
+    }
+
+    @Test func formDatesAreCheckedAgainWhenTheDayChanges() async {
+        await confirmation { changed in
+            withObservationTracking { #expect(Date.now.isTodayOrLater) } onChange: { changed() }
+            NotificationCenter.default.post(name: .NSCalendarDayChanged, object: nil)
+        }
+        #expect(!Date.now.addingTimeInterval(-86_400 * 2).isTodayOrLater)
     }
 
     @Test func rejectsTitlesTheDatabaseWouldReject() async {

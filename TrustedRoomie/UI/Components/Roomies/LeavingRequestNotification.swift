@@ -17,10 +17,10 @@ struct LeavingRequestNotification: View {
     let isTitular: Bool
     var isSubmitting = false
     /// La fecha solo cuenta cuando acepta el titular.
-    let onAction: (ExitAction, Date) -> Void
+    let onAction: (ExitAction, Date?) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var date = Date.now
+    @State private var date: Date?
     @State private var isConfirming = false
 
     private var choosesDate: Bool { isTitular && actions.contains(.accept) }
@@ -87,6 +87,7 @@ struct LeavingRequestNotification: View {
         switch action {
         case .accept:
             BaseSimpleButton(text: "roomies.exit.accept", borderColor: Color.roomie.line) { onAction(.accept, date) }
+                .formSubmitState(isEnabled: !choosesDate || date?.isTodayOrLater == true, isSubmitting: false)
         case .reject:
             BaseSimpleButton(text: "roomies.exit.reject", textColor: Color.roomie.error, borderColor: Color.roomie.line) { onAction(.reject, date) }
         case .cancel:

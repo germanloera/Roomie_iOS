@@ -17,6 +17,7 @@ struct InvitationTests {
     private func makeForm() -> SendInviteViewModel {
         let form = SendInviteViewModel(chatId: "c", listingPrice: 6500, supabaseRepository: server)
         form.deposit = "0"
+        form.moveInDate = .now
         return form
     }
 
@@ -24,20 +25,22 @@ struct InvitationTests {
     func sends() async throws {
         let form = makeForm()
         // Las 23:30 de aquí pueden ser ya el día siguiente en GMT.
-        form.moveInDate = try #require(Calendar.current.date(from: DateComponents(year: 2027, month: 3, day: 9, hour: 23, minute: 30)))
+        form.moveInDate = try #require(Calendar.current.date(from: DateComponents(year: 2099, month: 3, day: 9, hour: 23, minute: 30)))
         form.welcomeMessage = "  Hola  "
 
         #expect(await form.send())
         #expect(server.sentInvitation == NewInvitation(
-            chatId: "c", moveInDate: "2027-03-09", welcomeMessage: "Hola",
+            chatId: "c", moveInDate: "2099-03-09", welcomeMessage: "Hola",
             monthlyPrice: 6500, deposit: 0, minimumStayMonths: 6, paymentDueDay: 5
         ))
     }
 
     @Test("No se envía si falta un dato o no es válido")
     func validates() {
+        #expect(SendInviteViewModel(chatId: "c", listingPrice: 6500, supabaseRepository: server).moveInDate == nil)
         #expect(makeForm().canSend)
         let changes: [(SendInviteViewModel) -> Void] = [
+            { $0.moveInDate = nil }, { $0.moveInDate = .now.addingTimeInterval(-86_400 * 2) },
             { $0.deposit = "" }, { $0.monthlyPrice = "" }, { $0.monthlyPrice = "0" }, { $0.monthlyPrice = "10000000000" },
             { $0.minimumStayMonths = "0" }, { $0.minimumStayMonths = "61" },
             { $0.paymentDueDay = "0" }, { $0.paymentDueDay = "29" },

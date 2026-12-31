@@ -83,16 +83,37 @@ struct ExitRequestTests {
 
     // MARK: - Pedir
 
-    @Test("Solo el titular envía la fecha, con el día de su zona horaria", arguments: [("t", "null"), ("l", "2027-03-09")])
+    @Test("Solo el titular envía la fecha, con el día de su zona horaria", arguments: [("t", "null"), ("l", "2099-03-09")])
     func requests(user: String, date: String) async throws {
         let vm = await makeRoomies(user)
         vm.selectRoomie(occupant("t"))
         #expect(!vm.canSubmitLeave)
         vm.leaveReason = .trabajo
         // Las 23:30 de aquí pueden ser ya el día siguiente en GMT.
-        vm.leaveDate = try #require(Calendar.current.date(from: DateComponents(year: 2027, month: 3, day: 9, hour: 23, minute: 30)))
+        vm.leaveDate = try #require(Calendar.current.date(from: DateComponents(year: 2099, month: 3, day: 9, hour: 23, minute: 30)))
         #expect(await vm.submitLeave())
         #expect(server.writes == ["request o-t Trabajo \(date)"])
+    }
+
+    @Test("El titular tiene que elegir la fecha, desde hoy; el inquilino no")
+    func leaveDate() async {
+        let titular = await makeRoomies("l")
+        titular.selectRoomie(occupant("t"))
+        titular.leaveReason = .trabajo
+        #expect(titular.leaveDate == nil && !titular.canSubmitLeave)
+        titular.leaveDate = .now.addingTimeInterval(-86_400 * 2)
+        #expect(!titular.canSubmitLeave)
+        #expect(await !titular.submitLeave())
+        titular.leaveDate = .now
+        #expect(titular.canSubmitLeave)
+        titular.selectRoomie(occupant("x"))
+        #expect(titular.leaveDate == nil)
+
+        let tenant = await makeRoomies("t")
+        tenant.selectRoomie(occupant("t"))
+        tenant.leaveReason = .trabajo
+        #expect(await tenant.submitLeave())
+        #expect(server.writes == ["request o-t Trabajo null"])
     }
 
     @Test("Hoy es el día local, también a las 23:30")
@@ -106,14 +127,17 @@ struct ExitRequestTests {
     @Test("El titular acepta con fecha; rechazar y cancelar no la envían")
     func responds() async {
         let titular = await makeRoomies("l")
-        await titular.perform(.accept, on: request(.inquilino))
-        await titular.perform(.reject, on: request(.inquilino))
+        // Sin fecha, o con una que ya pasó, no llega al servidor
+        await titular.perform(.accept, on: request(.inquilino), date: nil)
+        await titular.perform(.accept, on: request(.inquilino), date: .now.addingTimeInterval(-86_400 * 2))
+        await titular.perform(.accept, on: request(.inquilino), date: .now)
+        await titular.perform(.reject, on: request(.inquilino), date: nil)
 
         let tenant = await makeRoomies("t")
-        await tenant.perform(.cancel, on: request(.inquilino))
-        await tenant.perform(.accept, on: request(.titular, date: "2027-01-20"))
+        await tenant.perform(.cancel, on: request(.inquilino), date: nil)
+        await tenant.perform(.accept, on: request(.titular, date: "2027-01-20"), date: nil)
         // No le corresponde: no llega al servidor
-        await tenant.perform(.accept, on: request(.inquilino))
+        await tenant.perform(.accept, on: request(.inquilino), date: nil)
         #expect(server.writes == ["respond e true \(Date.now.sqlDay)", "respond e false null", "respond e false null", "respond e true null"])
     }
 
@@ -122,7 +146,7 @@ struct ExitRequestTests {
         let vm = await makeRoomies("t")
         server.onExitSaved = { [server] in server.occupancy = nil }
         server.exitError = isAnswerLost ? URLError(.timedOut) : nil
-        await vm.perform(.complete, on: request(.inquilino, .acordada, date: "2026-12-01"))
+        await vm.perform(.complete, on: request(.inquilino, .acordada, date: "2026-12-01"), date: nil)
         #expect(server.writes == ["complete e"])
         #expect(vm.occupancy == nil)
         #expect(auth.refreshes == 1)
@@ -132,7 +156,7 @@ struct ExitRequestTests {
     @Test("Si confirmó el titular, el inquilino se actualiza al recargar y el titular conserva su rol")
     func completedByTitular() async {
         let titular = await makeRoomies("l")
-        await titular.perform(.complete, on: request(.inquilino, .acordada, date: "2026-12-01"))
+        await titular.perform(.complete, on: request(.inquilino, .acordada, date: "2026-12-01"), date: nil)
         #expect(auth.refreshes == 0)
 
         let tenant = await makeRoomies("t")
@@ -148,7 +172,7 @@ struct ExitRequestTests {
         let vm = await makeRoomies("l")
         server.exitError = error
         server.exitRequests = [request(.inquilino)]
-        await vm.perform(.reject, on: request(.inquilino))
+        await vm.perform(.reject, on: request(.inquilino), date: nil)
         #expect(vm.errorMessage == error.errorDescription)
         #expect(vm.errorMessage?.contains("roomies.exit_error") == false)
         #expect(vm.exitRequests.count == 1)
@@ -156,6 +180,7 @@ struct ExitRequestTests {
 
         vm.selectRoomie(occupant("x"))
         vm.leaveReason = .otro
+        vm.leaveDate = .now
         #expect(await !vm.submitLeave())
         #expect(vm.formErrorMessage == error.errorDescription)
     }
@@ -164,7 +189,7 @@ struct ExitRequestTests {
     func networkError() async {
         let vm = await makeRoomies("l")
         server.exitError = URLError(.notConnectedToInternet)
-        await vm.perform(.reject, on: request(.inquilino))
+        await vm.perform(.reject, on: request(.inquilino), date: nil)
         #expect(vm.errorMessage == ExitError.generic.errorDescription)
     }
 }

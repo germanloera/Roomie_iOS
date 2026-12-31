@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Observation
 
 extension String {
     /// Convierte una fecha SQL a un formato corto, p. ej. "12 jul". Un `yyyy-MM-dd` conserva su día;
@@ -56,6 +57,27 @@ nonisolated extension Date {
     /// `yyyy-MM-dd` del día en la zona horaria del usuario, no en GMT.
     public var sqlDay: String {
         formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+    }
+}
+
+extension Date {
+    /// La regla de las fechas de los formularios. Quien la observa la vuelve a comprobar al cambiar el día.
+    var isTodayOrLater: Bool {
+        _ = DayChange.shared.count
+        return sqlDay >= Date.now.sqlDay
+    }
+}
+
+/// Cuenta los cambios de día con la app abierta.
+@Observable
+private final class DayChange {
+    static let shared = DayChange()
+    private(set) var count = 0
+
+    private init() {
+        NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { DayChange.shared.count += 1 }
+        }
     }
 }
 

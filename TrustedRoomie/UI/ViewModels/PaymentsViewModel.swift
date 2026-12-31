@@ -113,7 +113,7 @@ public final class PaymentsViewModel {
     /// Nombre del gasto o título del incidente.
     public var draftName = ""
     public var draftTotal = ""
-    public var draftDueDate = Date.now
+    public var draftDueDate: Date?
     public var draftCategory: IncidentCategoryEnum?
     public var draftDescription = ""
 
@@ -348,7 +348,7 @@ extension PaymentsViewModel {
     public var canCreate: Bool {
         // El servidor cuenta caracteres Unicode, no letras compuestas ni emojis completos.
         !isSubmitting && isTitular && draftSplit != nil && (1...120).contains(trimmedName.unicodeScalars.count)
-            && draftDueDate.sqlDay >= Date.now.sqlDay
+            && draftDueDate?.isTodayOrLater == true
     }
 
     /// Cualquiera que viva en la casa puede reportar.
@@ -408,7 +408,7 @@ extension PaymentsViewModel {
         sheetErrorMessage = nil
         draftName = ""
         draftTotal = ""
-        draftDueDate = .now
+        draftDueDate = nil
         draftCategory = nil
         draftDescription = ""
         reviewedReceipt = .none
@@ -472,9 +472,8 @@ extension PaymentsViewModel {
 
     public func createPayment() async {
         guard case .create(let id) = sheet, canCreate,
-              let total = draftAmount, let propertyId = house.occupancy?.propertyId else { return }
+              let total = draftAmount, let dueDate = draftDueDate?.sqlDay, let propertyId = house.occupancy?.propertyId else { return }
         let name = trimmedName
-        let dueDate = draftDueDate.sqlDay
         await submit("createPayment") { [repository] in
             try await repository.createSharedPayment(id: id, propertyId: propertyId, name: name, total: total, dueDate: dueDate)
         } wasSaved: { house in

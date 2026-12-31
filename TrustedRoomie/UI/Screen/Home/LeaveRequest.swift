@@ -30,9 +30,9 @@ public struct LeaveRequest: View {
 
     private func confirm(_ vm: RoomiesViewModel) {
         let reason = vm.leaveReason?.text(comment: vm.leaveComment) ?? ""
-        let date = String(localized: "roomies.exit.date \(vm.leaveDate.sqlDay.longSQLDate)")
+        let date = vm.isTitular ? vm.leaveDate.map { String(localized: "roomies.exit.date \($0.sqlDay.longSQLDate)") } : nil
         router?.presentBottomSheet(.notifyLeave(
-            reason: vm.isTitular ? "\(reason)\n\(date)" : reason,
+            reason: [reason, date].compactMap(\.self).joined(separator: "\n"),
             onConfirm: { send(vm) }
         ))
     }

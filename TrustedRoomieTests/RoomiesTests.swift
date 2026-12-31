@@ -99,7 +99,7 @@ struct RoomiesTests {
         let request = ExitRequest(id: "e", propertyId: "p", tenantUserId: "t")
         server.exitRequests = [request]
         server.exitError = ExitError.notAllowed
-        await vm.perform(.reject, on: request)
+        await vm.perform(.reject, on: request, date: nil)
         #expect(vm.errorMessage == ExitError.notAllowed.errorDescription)
         #expect(!vm.loadFailed)
 

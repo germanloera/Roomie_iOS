@@ -13,7 +13,7 @@ public final class SendInviteViewModel {
     /// Tope de las columnas `numeric(12,2)`.
     private static let amountRange = 0.0..<10_000_000_000
 
-    public var moveInDate = Date()
+    public var moveInDate: Date?
     public var welcomeMessage = ""
     public var monthlyPrice: String
     public var deposit = ""
@@ -40,7 +40,8 @@ public final class SendInviteViewModel {
     /// Nil mientras falte un dato o no sea válido. Los límites son los mismos que comprueba el servidor.
     private var invitation: NewInvitation? {
         let message = welcomeMessage.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let price = Double(monthlyPrice), price > 0, Self.amountRange.contains(price),
+        guard let moveInDate, moveInDate.isTodayOrLater,
+              let price = Double(monthlyPrice), price > 0, Self.amountRange.contains(price),
               let deposit = Double(deposit), Self.amountRange.contains(deposit),
               let months = Int(minimumStayMonths), (1...60).contains(months),
               let day = Int(paymentDueDay), (1...28).contains(day),

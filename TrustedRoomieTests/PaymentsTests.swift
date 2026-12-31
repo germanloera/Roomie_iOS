@@ -88,6 +88,7 @@ struct PaymentsTests {
         vm.startPayment()
         vm.draftName = " Gas "
         vm.draftTotal = "900.50"
+        vm.draftDueDate = .now
         return vm
     }
 
@@ -144,6 +145,10 @@ struct PaymentsTests {
         vm.draftName = "Gas"
         vm.draftDueDate = .now.addingTimeInterval(-86_400 * 2)
         #expect(!vm.canCreate)
+        vm.draftDueDate = nil
+        #expect(!vm.canCreate)
+        await vm.createPayment()
+        #expect(server.writes.isEmpty)
 
         let tenant = await makePayments("t")
         tenant.startPayment()
@@ -180,7 +185,7 @@ struct PaymentsTests {
         #expect(id == id.lowercased())
         await vm.createPayment()
         #expect(server.writes == ["create \(id) p Gas 1234567.1 2099-03-09"])
-        #expect(vm.sheet == nil && vm.draftName.isEmpty && !vm.isSubmitting)
+        #expect(vm.sheet == nil && vm.draftName.isEmpty && vm.draftDueDate == nil && !vm.isSubmitting)
     }
 
     @Test("Un doble toque envía una sola vez")

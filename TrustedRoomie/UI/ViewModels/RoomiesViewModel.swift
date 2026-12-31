@@ -43,7 +43,7 @@ public final class RoomiesViewModel {
     public var leaveReason: LeaveReason?
     public var leaveComment = ""
     /// Solo la envía el titular, que es quien define la fecha.
-    public var leaveDate = Date.now
+    public var leaveDate: Date?
     public private(set) var reviewTarget: ReviewTarget?
     public var reviewStars = 0
     public var reviewComment = ""
@@ -309,12 +309,13 @@ extension RoomiesViewModel {
         selectedRoomie = occupant
         leaveReason = nil
         leaveComment = ""
-        leaveDate = .now
+        leaveDate = nil
         formErrorMessage = nil
     }
 
     public var canSubmitLeave: Bool {
         !isSubmitting && selectedRoomie != nil && leaveReason != nil
+            && (!isTitular || leaveDate?.isTodayOrLater == true)
     }
 
     public var canSubmitReview: Bool {
@@ -329,7 +330,7 @@ extension RoomiesViewModel {
     public func submitLeave() async -> Bool {
         guard canSubmitLeave, let roomie = selectedRoomie, let reason = leaveReason else { return false }
         let reasonText = reason.text(comment: leaveComment)
-        let date = isTitular ? leaveDate.sqlDay : nil
+        let date = isTitular ? leaveDate?.sqlDay : nil
         return await submit("submitLeave") { [repository] in
             try await Self.exitCall {
                 try await repository.requestExit(occupantId: roomie.id, reason: reasonText, exitDate: date)
@@ -338,9 +339,11 @@ extension RoomiesViewModel {
     }
 
     /// Responde, cancela o finaliza una salida. `date` solo se usa cuando acepta el titular.
-    public func perform(_ action: ExitAction, on request: ExitRequest, date: Date = .now) async {
+    public func perform(_ action: ExitAction, on request: ExitRequest, date: Date?) async {
         guard !isSubmitting, exitActions(for: request).contains(action) else { return }
-        let exitDate = action == .accept && isTitular ? date.sqlDay : nil
+        let sendsDate = action == .accept && isTitular
+        guard !sendsDate || date?.isTodayOrLater == true else { return }
+        let exitDate = sendsDate ? date?.sqlDay : nil
         let saved = await submit("perform \(action)") { [repository] in
             try await Self.exitCall {
                 switch action {
