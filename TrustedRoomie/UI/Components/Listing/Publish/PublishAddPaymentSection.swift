@@ -34,8 +34,14 @@ public struct PublishAddPaymentSection: View {
 
  
  
-    private func addItem() {
-        services.append(ListingSharedService(id: UUID().uuidString))
+    private var availableSuggestions: [String] {
+        let used = Set(services.map { ListingSuggestions.key($0.name) })
+        return ListingSuggestions.services.filter { !used.contains(ListingSuggestions.key($0)) }
+    }
+
+    private func addItem(name: String = "") {
+        services.append(ListingSharedService(id: UUID().uuidString, name: name))
+        onItemsChanged?(services)
     }
     
     private func updateItem(at index: Int, with value: ListingSharedService) {
@@ -63,6 +69,25 @@ public struct PublishAddPaymentSection: View {
                 }
             }
         ) {
+            WrappingHStack(verticalSpacing: 0) {
+                ForEach(availableSuggestions, id: \.self) { suggestion in
+                    Button { addItem(name: suggestion) } label: {
+                        Label(suggestion, systemImage: "plus")
+                            .labelStyle(.titleAndIcon)
+                            .roomieFont(.caption)
+                            .foregroundStyle(Color.roomie.ink)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 4)
+                            .frame(minHeight: 32)
+                            .background(Color.roomie.buttonGlass, in: .capsule)
+                            .overlay { Capsule().stroke(Color.roomie.inputBorder) }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
             if !services.isEmpty {
                 VStack(spacing: 10) {
                     ForEach(Array(services.enumerated()), id: \.element.id) { index, item in

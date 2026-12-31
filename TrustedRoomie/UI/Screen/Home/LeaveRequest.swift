@@ -93,7 +93,7 @@ public struct LeaveRequest: View {
                         .foregroundStyle(Color.roomie.mute)
 
                     // Chips de selección de motivo (Flow / Wrapping)
-                    WrappingHStack(horizontalSpacing: 8, verticalSpacing: 8) {
+                    WrappingHStack(verticalSpacing: 0) {
                         ForEach(LeaveReason.allCases) { reason in
                             ToggleChip(
                                 isSelected: Binding(
@@ -162,6 +162,12 @@ private struct FlowLayout: Layout {
     var spacing: CGFloat
     var lineSpacing: CGFloat
 
+    /// Lo que no cabe en una línea se parte en varias.
+    private func size(of subview: LayoutSubview, maxWidth: CGFloat) -> CGSize {
+        let ideal = subview.sizeThatFits(.unspecified)
+        return ideal.width <= maxWidth ? ideal : subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let maxWidth = proposal.width ?? .infinity
         var currentX: CGFloat = 0
@@ -169,7 +175,7 @@ private struct FlowLayout: Layout {
         var lineHeight: CGFloat = 0
 
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = size(of: subview, maxWidth: maxWidth)
             if currentX + size.width > maxWidth && currentX > 0 {
                 currentX = 0
                 currentY += lineHeight + lineSpacing
@@ -190,13 +196,13 @@ private struct FlowLayout: Layout {
         var lineHeight: CGFloat = 0
 
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = size(of: subview, maxWidth: bounds.width)
             if currentX + size.width > bounds.maxX && currentX > bounds.minX {
                 currentX = bounds.minX
                 currentY += lineHeight + lineSpacing
                 lineHeight = 0
             }
-            subview.place(at: CGPoint(x: currentX, y: currentY), proposal: .unspecified)
+            subview.place(at: CGPoint(x: currentX, y: currentY), proposal: ProposedViewSize(size))
             currentX += size.width + spacing
             lineHeight = max(lineHeight, size.height)
         }

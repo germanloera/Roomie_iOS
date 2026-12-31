@@ -23,31 +23,22 @@ public struct ListingLocationSection: View {
     }
 
     public var body: some View {
-
-
-        let initialPosition = MapCameraPosition.region(
-            MKCoordinateRegion(
-                center: CLLocationCoordinate2D(latitude: self.listing.latitude.orZero, longitude: self.listing.longitude.orZero),
-                span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
-            ))
-       
-        let place = self.listing.getMapPlace()
-
         FlatSection(title: L10n.string(vm.showsExactAddress == true ? "common.address" : "listing.detail.location")) {
-            ZStack {
-
-                Map(initialPosition: initialPosition, interactionModes: []) {
-                  Marker(place.title, coordinate: place.coordinate).tag(place.id)
+            // Sin coordenadas el mapa mostraría el punto 0,0, en el mar.
+            if let latitude = listing.latitude, let longitude = listing.longitude {
+                let place = listing.getMapPlace()
+                let position = MapCameraPosition.region(MKCoordinateRegion(
+                    center: CLLocationCoordinate2D(latitude: latitude, longitude: longitude),
+                    span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+                ))
+                Map(initialPosition: position, interactionModes: []) {
+                    Marker(place.title, coordinate: place.coordinate).tag(place.id)
                 }
                 .mapStyle(.standard(elevation: .flat))
                 .frame(maxWidth: .infinity)
                 .frame(height: 112)
-           
-                 
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 112)
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
 
             if let showsExactAddress = vm.showsExactAddress {
                 LocationInfoMessage(
@@ -89,9 +80,11 @@ public struct LocationInfoMessage: View {
     public var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(hasExactAddress ? "outline_location_on_24" : "outline_lock_24")
+                .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 18, height: 18)
+                .foregroundStyle(Color.roomie.ink)
 
             BasicText(highlightedText)
                 .roomieFont(.captionStrong)

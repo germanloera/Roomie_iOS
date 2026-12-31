@@ -4353,13 +4353,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You have no published listings yet."
+            "value" : "You have no listings yet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no tienes anuncios publicados."
+            "value" : "Aún no tienes anuncios"
           }
         }
       }
@@ -4632,13 +4632,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apt 123"
+            "value" : "Apt 4"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depto. 123"
+            "value" : "Depto. 4"
           }
         }
       }
@@ -4666,30 +4666,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6515 Yale St"
+            "value" : "Av. Álvaro Obregón 120"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orizaba 140"
-          }
-        }
-      }
-    },
-    "listing.publish.amenities_placeholder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E.g. washer, terrace, equipped kitchen or bike rack."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ej. lavadora, terraza, cocina equipada o bicicletero."
+            "value" : "Av. Álvaro Obregón 120"
           }
         }
       }
@@ -4717,7 +4700,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detroit"
+            "value" : "Mexico City"
           }
         },
         "es" : {
@@ -4830,23 +4813,6 @@
         }
       }
     },
-    "listing.publish.nearby_placeholder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E.g. gym, school, supermarket, subway or park."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ej. gimnasio, escuela, supermercado, metro o parque."
-          }
-        }
-      }
-    },
     "listing.publish.photos" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4870,13 +4836,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Monthly rent (MXN)"
+            "value" : "Monthly price"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renta mensual (MXN)"
+            "value" : "Precio mensual"
           }
         }
       }
@@ -4887,30 +4853,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Number of bedrooms"
+            "value" : "Available spots"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Número de habitaciones"
-          }
-        }
-      }
-    },
-    "listing.publish.rules_placeholder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add rules to set clear expectations."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agrega reglas para establecer expectativas claras."
+            "value" : "Lugares disponibles"
           }
         }
       }
@@ -4989,7 +4938,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MI"
+            "value" : "CDMX"
           }
         },
         "es" : {
@@ -10835,30 +10784,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About the place"
+            "value" : "Your place"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobre el lugar"
-          }
-        }
-      }
-    },
-    "listing.publish.section.rent" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rent and space"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renta y espacio"
+            "value" : "Tu lugar"
           }
         }
       }
@@ -10903,13 +10835,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Equipped kitchen|Washer|Terrace|Private bathroom|Wi-Fi|Bike rack|Pets|Parking"
+            "value" : "WiFi|Washing machine|Equipped kitchen|Terrace|Parking|Furnished|Private bathroom"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cocina equipada|Lavadora|Terraza|Baño propio|Wi-Fi|Bicicletero|Mascotas|Estacionamiento"
+            "value" : "WiFi|Lavadora|Cocina equipada|Terraza|Estacionamiento|Amueblado|Baño privado"
           }
         }
       }
@@ -10920,13 +10852,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No smoking indoors|Take turns cleaning|No parties after 11 pm|Give notice before having guests|Pets allowed"
+            "value" : "No smoking|No pets|Pets allowed|No parties|Quiet after 10 p.m.|Give notice before having guests"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No fumar dentro|Limpieza por turnos|Sin fiestas después de las 11 pm|Avisar antes de recibir visitas|Mascotas permitidas"
+            "value" : "No fumar|Sin mascotas|Se aceptan mascotas|Sin fiestas|Silencio después de las 10 p. m.|Avisar antes de recibir visitas"
           }
         }
       }
@@ -10937,13 +10869,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Subway 5 min away|Supermarket nearby|Gym 3 min away|Park nearby|Coffee shops"
+            "value" : "Metro|Bus stop|Supermarket|Park|Gym|University|Hospital"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metro a 5 min|Supermercado cercano|Gimnasio a 3 min|Parque cercano|Cafeterías"
+            "value" : "Metro|Parada de autobús|Supermercado|Parque|Gimnasio|Universidad|Hospital"
           }
         }
       }
@@ -11012,6 +10944,295 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu anuncio se guardó, pero no pudimos activar tu perfil de titular. Intenta de nuevo."
+          }
+        }
+      }
+    },
+    "listing.presets.services" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet|Electricity|Water|Gas|Cleaning|Maintenance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet|Luz|Agua|Gas|Limpieza|Mantenimiento"
+          }
+        }
+      }
+    },
+    "listing.publish.required_note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Required"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Obligatorio"
+          }
+        }
+      }
+    },
+    "listing.publish.required_field %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, required"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, obligatorio"
+          }
+        }
+      }
+    },
+    "listing.publish.required_missing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in the fields marked with *."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa los campos marcados con *."
+          }
+        }
+      }
+    },
+    "listing.publish.title_placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E.g. Bright room in Roma"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ej. Cuarto luminoso en la Roma"
+          }
+        }
+      }
+    },
+    "listing.publish.description_placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size, furniture, bathroom, atmosphere…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño, muebles, baño, ambiente…"
+          }
+        }
+      }
+    },
+    "listing.publish.zone_placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E.g. Roma Norte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ej. Roma Norte"
+          }
+        }
+      }
+    },
+    "listing.publish.section.location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicación"
+          }
+        }
+      }
+    },
+    "listing.publish.section.details" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalles opcionales"
+          }
+        }
+      }
+    },
+    "listing.publish.details_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They help people choose you. You can also add them later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayudan a que te elijan. También puedes agregarlos después."
+          }
+        }
+      }
+    },
+    "listing.publish.custom_placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe aquí"
+          }
+        }
+      }
+    },
+    "listing.manage.empty_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish your place so other people can find it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publica tu lugar para que otras personas puedan encontrarlo."
+          }
+        }
+      }
+    },
+    "listing.discard.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar los cambios?"
+          }
+        }
+      }
+    },
+    "listing.discard.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you entered will not be saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que escribiste no se guardará."
+          }
+        }
+      }
+    },
+    "listing.discard.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        }
+      }
+    },
+    "listing.discard.keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir editando"
+          }
+        }
+      }
+    },
+    "listing.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando anuncio"
           }
         }
       }

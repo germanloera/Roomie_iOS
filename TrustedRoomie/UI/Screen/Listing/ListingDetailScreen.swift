@@ -45,7 +45,14 @@ public struct ListingDetailScreen: View {
                                        roomsInfo: listing.roomsCount.map(L10n.Listing.bedroomsCount) ?? "",
                                        locationDetails : locationDetails,
                                        vm: vm)
-                    ListingLocationSection(vm: vm, listing: listing)
+                    if !listing.description.isBlank {
+                        FlatSection(title: L10n.string("listing.publish.description_label")) {
+                            Text(listing.description.orEmpty)
+                                .roomieFont(.body)
+                                .foregroundStyle(Color.roomie.mute)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
                     if !vm.services.isEmpty {
                         ListingMonthlyPaymentCard(items: vm.services.enumerated().map { index, service in
                             MonthlyPaymentItem(
@@ -55,8 +62,9 @@ public struct ListingDetailScreen: View {
                             )
                         })
                     }
-                    ListingRulesCard(vm: vm)
                     ListingAmenitiesCard(vm: vm)
+                    ListingRulesCard(vm: vm)
+                    ListingLocationSection(vm: vm, listing: listing)
                     ListingClosePlacesCard(vm: vm)
                     if isSignedIn {
                         ListingPlaceReviews(
@@ -74,6 +82,7 @@ public struct ListingDetailScreen: View {
             }
             contactBar
         }
+        .bg()
         .errorAlert(Binding(get: { vm.contactError }, set: { vm.contactError = $0 }))
         .onDisappear {
             vm.endContact()
@@ -115,12 +124,9 @@ public struct ListingDetailScreen: View {
         vm.photos.isEmpty ? [listing.coverPhotoUrl].compactMap { $0 } : vm.photos.map(\.photoUrl)
     }
 
-    /// "Zona, Ciudad · descripción", sin las partes vacías.
+    /// "Zona, Ciudad", sin las partes vacías.
     private var locationDetails: String {
-        func joined(_ parts: [String?], _ separator: String) -> String {
-            parts.filter { !$0.isBlank }.map(\.orEmpty).joined(separator: separator)
-        }
-        return joined([joined([listing.zone, listing.city], ", "), listing.description], " · ")
+        [listing.zone, listing.city].filter { !$0.isBlank }.map(\.orEmpty).joined(separator: ", ")
     }
 
     /// Solo REGISTERED puede contactar. Sin sesión se invita a entrar; los demás roles no ven el botón.
@@ -233,4 +239,11 @@ public struct ContactButton: View {
     }
 }
 
-
+#Preview("Sin coordenadas ni descripción") {
+    NavigationStack {
+        ListingDetailScreen(id: "", listing: ListingWithProperty(
+            name: "Prueba iOS", zone: "Roma Norte", city: "Ciudad de México", price: 6500, status: .disponible
+        ))
+    }
+    .environment(NavigationRouter())
+}

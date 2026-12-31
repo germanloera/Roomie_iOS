@@ -11,6 +11,7 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `BaseListingCardSection` de Jetpack Compose (`ui.base`).
 public struct BaseListingCardSection<Content: View>: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public var label: LocalizedText
     public var rightItem: AnyView?
@@ -52,10 +53,15 @@ public struct BaseListingCardSection<Content: View>: View {
     }
 
     public var body: some View {
+        // Con letra de accesibilidad, uno al lado del otro parte las palabras del título.
+        let header = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout())
+
         VStack(alignment: .leading, spacing: 12) {
             Rectangle().fill(Color.roomie.line).frame(height: 1)
 
-            HStack {
+            header {
                 if !label.isEmpty {
                     label.text
                         .roomieFont(.heading)
@@ -63,7 +69,7 @@ public struct BaseListingCardSection<Content: View>: View {
                         .accessibilityAddTraits(.isHeader)
                 }
 
-                Spacer()
+                Spacer(minLength: 0)
 
                 if let rightItem {
                     rightItem

@@ -14,6 +14,9 @@ public final class ManageListingViewModel {
     public private(set) var listings: [ListingWithProperty]?
     public private(set) var loadFailed = false
 
+    /// Solo los visibles; nil hasta que termina la primera carga.
+    public var publishedCount: Int? { listings?.count { $0.status == .disponible } }
+
     private let repository: any SupabaseRepositoryProtocol
 
     public init(repository: any SupabaseRepositoryProtocol = SupabaseRepository.shared) {

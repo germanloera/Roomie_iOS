@@ -70,6 +70,7 @@ public struct PublishAdd: View {
                     .foregroundStyle(Color.roomie.pine)
                     .multilineTextAlignment(.center)
             }
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

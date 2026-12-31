@@ -12,7 +12,7 @@ import UIKit
 public enum InputFormat: Equatable, Sendable {
     case none
     case phone(mask: String = "(###) ### ####", maskChar: Character = "#")
-    case number(allowDecimals: Bool = true, maxDecimals: Int = 2)
+    case number(allowDecimals: Bool = true, maxDecimals: Int = 2, maxDigits: Int? = nil)
     case currency(symbol: String = "$", maxDecimals: Int = 2)
     case customMask(mask: String, maskChar: Character = "#")
 
@@ -25,7 +25,7 @@ public enum InputFormat: Equatable, Sendable {
             return .default
         case .phone:
             return .phonePad
-        case .number(let allowDecimals, _):
+        case .number(let allowDecimals, _, _):
             return allowDecimals ? .decimalPad : .numberPad
         case .currency:
             return .decimalPad
@@ -46,8 +46,9 @@ public enum InputFormat: Equatable, Sendable {
             // Conservar únicamente dígitos
             return input.filter { $0.isNumber }
 
-        case .number(let allowDecimals, let maxDecimals):
-            return sanitizeNumber(input, allowDecimals: allowDecimals, maxDecimals: maxDecimals)
+        case .number(let allowDecimals, let maxDecimals, let maxDigits):
+            let number = sanitizeNumber(input, allowDecimals: allowDecimals, maxDecimals: maxDecimals)
+            return maxDigits.map { String(number.prefix($0)) } ?? number
 
         case .currency(_, let maxDecimals):
             return sanitizeNumber(input, allowDecimals: true, maxDecimals: maxDecimals)
@@ -80,7 +81,7 @@ public enum InputFormat: Equatable, Sendable {
         case .customMask(let mask, let maskChar):
             return applyMask(rawText: rawText, mask: mask, maskChar: maskChar)
 
-        case .number(_, _):
+        case .number:
             return formatNumber(rawText: rawText)
 
         case .currency(let symbol, _):

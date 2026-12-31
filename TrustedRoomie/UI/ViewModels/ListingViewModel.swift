@@ -12,6 +12,10 @@ import Combine
 import MapKit
 import PhotosUI
 
+/// Lo mínimo para publicar un anuncio, en el orden en que aparece en el formulario.
+public enum RequiredField: CaseIterable {
+    case title, price, rooms, zone, address, city
+}
 
 @Observable
 @MainActor
@@ -27,7 +31,8 @@ public final class ListingViewModel : ObservableObject{
     private let flagTimeout: Duration
     
     public var property = Property()
-    public var listing = Listing()
+    /// Sin lugares, para que quien publica los indique.
+    public var listing = Listing(roomsCount: 0)
     public var user = User()
     
     public var  services: [ListingSharedService] = []
@@ -62,6 +67,9 @@ public final class ListingViewModel : ObservableObject{
     @ObservationIgnored private var storedPlaces: [String]? = []
     @ObservationIgnored private var storedServices: [ListingSharedService]? = []
 
+    /// Contenido con el que empezó el formulario.
+    @ObservationIgnored private var originalForm: FormContent?
+
     public private(set) var isSaving: Bool = false
     public var errorMessage: String?
 
@@ -88,6 +96,7 @@ public final class ListingViewModel : ObservableObject{
         self.repository = supabaseRepository
         self.authRepository = authRepository
         self.location = locationrepository ?? LocationRepository.shared
+        originalForm = formContent
         self.getUser()
     }
     
@@ -321,6 +330,56 @@ public extension ListingViewModel{
     }
 }
 
+// MARK: - Campos obligatorios y cambios sin guardar
+public extension ListingViewModel{
+
+    nonisolated static let roomsRange = 1...99
+
+    var missingFields: [RequiredField] {
+        func isBlank(_ text: String?) -> Bool { text.isBlank }
+        return RequiredField.allCases.filter { field in
+            switch field {
+            case .title: isBlank(listing.title)
+            case .price: listing.price <= 0
+            case .rooms: !Self.roomsRange.contains(listing.roomsCount)
+            case .zone: isBlank(property.zone)
+            case .address: isBlank(property.exactAddress)
+            case .city: isBlank(property.city)
+            }
+        }
+    }
+
+    var hasUnsavedChanges: Bool { formContent != originalForm }
+
+    /// Solo lo que edita el usuario: sin ids, fechas ni coordenadas.
+    private struct FormContent: Equatable {
+        let texts: [String]
+        let price: Double
+        let rooms: Int
+        let status: ListingStatusEnum
+        let photos: [String]
+        let lists: [[String]]
+        let services: [ListingSharedService]
+    }
+
+    private var formContent: FormContent {
+        FormContent(
+            texts: [listing.title, listing.sizeDescription, property.zone, property.exactAddress,
+                    property.address2, property.city, property.state, property.zip],
+            price: listing.price,
+            rooms: listing.roomsCount,
+            status: listing.status,
+            photos: formPhotos,
+            lists: [
+                ListingSuggestions.normalized(amenities.map(\.name), suggestions: ListingSuggestions.amenities),
+                ListingSuggestions.normalized(rules.map(\.ruleText), suggestions: ListingSuggestions.rules),
+                ListingSuggestions.normalized(places.map(\.placeDescription), suggestions: ListingSuggestions.places)
+            ],
+            services: cleanServices
+        )
+    }
+}
+
 // MARK: - Fotos del formulario
 public extension ListingViewModel{
 
@@ -398,6 +457,7 @@ public extension ListingViewModel{
             storedRules = Self.clean(self.rules.map(\.ruleText))
             storedPlaces = Self.clean(self.places.map(\.placeDescription))
             storedAmenities = Self.clean(self.amenities.map(\.name))
+            originalForm = formContent
             isFormReady = true
         } catch {
             guard !Task.isCancelled else { return }
@@ -503,6 +563,7 @@ public extension ListingViewModel{
         try await savePlaces(listingId: listingId)
         try await saveServices(listingId: listingId)
         await removeUnusedFiles(listingId: listingId, keepUrls: formPhotos)
+        originalForm = formContent
         // Hasta el final para que un fallo aquí no impida guardar el contenido del anuncio.
         guard isTitular else { throw TitularError() }
     }

@@ -80,12 +80,13 @@ public struct PublishAddText: View {
             )
             .frame(maxWidth: .infinity)
 
-            PublishRemoveButton(action: onTap)
+            PublishRemoveButton(item: currentBinding.wrappedValue, action: onTap)
         }
     }
 }
 
 private struct PublishRemoveButton: View {
+    let item: String
     var action: (() -> Void)?
 
     var body: some View {
@@ -99,7 +100,7 @@ private struct PublishRemoveButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("common.delete"))
+        .accessibilityLabel(Text(verbatim: "\(L10n.string("common.delete")) \(item)"))
     }
 }
 
@@ -113,6 +114,7 @@ public struct PublishAddMultipleText: View {
 
     @State private var internalText: String
     @State private var internalAmount: String
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(
         service: ListingSharedService,
@@ -129,29 +131,36 @@ public struct PublishAddMultipleText: View {
     }
 
     public var body: some View {
+        // Con letra de accesibilidad el concepto y el monto no caben en una línea.
+        let isStacked = typeSize.isAccessibilitySize
+        let fields = isStacked ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+
         HStack(spacing: 8) {
-            Input(
-                placeHolder: "listing.publish.concept_placeholder",
-                text: $internalText,
-                onTextChanged: { newValue in
-                    service.name = newValue
-                    onTextChanged?(service)
-                }
-            )
-            .frame(maxWidth: .infinity)
+            fields {
+                Input(
+                    placeHolder: "listing.publish.concept_placeholder",
+                    text: $internalText,
+                    onTextChanged: { newValue in
+                        service.name = newValue
+                        onTextChanged?(service)
+                    }
+                )
+                .frame(maxWidth: .infinity)
 
-            Input(
-                placeHolder: "0.00",
-                text: $internalAmount,
-                format: .currency(),
-                onTextChanged: { newValue in
-                    service.amount = Double(newValue) ?? 0.0
-                    onTextChanged?(service)
-                }
-            )
-            .frame(maxWidth: 120)
+                Input(
+                    placeHolder: "0.00",
+                    text: $internalAmount,
+                    format: .currency(),
+                    onTextChanged: { newValue in
+                        service.amount = Double(newValue) ?? 0.0
+                        onTextChanged?(service)
+                    }
+                )
+                .frame(maxWidth: isStacked ? .infinity : 120)
+                .environment(\.inputLabel, "\(L10n.string("bottomsheet.shared_payment.amount_label")) \(internalText)")
+            }
 
-            PublishRemoveButton(action: onTap)
+            PublishRemoveButton(item: internalText, action: onTap)
                 .padding(.leading, -8)
         }
     }

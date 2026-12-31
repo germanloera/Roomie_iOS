@@ -15,31 +15,28 @@ public struct PublishPhotoItems: View {
     @State private var isPicking = false
     @State private var selection: [PhotosPickerItem] = []
 
+    private static let photoSize: CGFloat = 128
+
     private var freeSlots: Int { ListingViewModel.maxPhotos - vm.formPhotos.count }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if let cover = vm.formPhotos.first {
-                thumbnail(cover, number: 1, aspectRatio: 1.8)
-
-                if vm.formPhotos.count > 1 {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
-                        ForEach(Array(vm.formPhotos.enumerated().dropFirst()), id: \.element) { index, url in
-                            thumbnail(url, number: index + 1, aspectRatio: 1)
+        BaseListingCardSection(label: "listing.publish.photos") {
+            if vm.formPhotos.isEmpty {
+                emptyState
+            } else {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(Array(vm.formPhotos.enumerated()), id: \.element) { index, url in
+                            thumbnail(url, number: index + 1)
                         }
+                        if freeSlots > 0 { addTile }
                     }
                 }
-
-                BaseSimpleButton(text: "listing.publish.add_photos") {
-                    isPicking = true
-                }
-                .formSubmitState(isEnabled: freeSlots > 0 && !vm.isLoadingPhotos, isSubmitting: vm.isLoadingPhotos)
+                .scrollIndicators(.hidden)
 
                 Text("listing.photos.hint")
                     .roomieFont(.caption)
                     .foregroundStyle(Color.roomie.mute)
-            } else {
-                emptyState
             }
         }
         .photosPicker(isPresented: $isPicking, selection: $selection, maxSelectionCount: max(freeSlots, 1), selectionBehavior: .ordered, matching: .images)
@@ -77,12 +74,35 @@ public struct PublishPhotoItems: View {
         .formSubmitState(isEnabled: !vm.isLoadingPhotos, isSubmitting: vm.isLoadingPhotos)
     }
 
-    private func thumbnail(_ url: String, number: Int, aspectRatio: CGFloat) -> some View {
+    private var addTile: some View {
+        Button {
+            isPicking = true
+        } label: {
+            VStack(spacing: 8) {
+                Image(systemName: "plus")
+                    .font(.system(size: 20, weight: .semibold))
+                Text("listing.publish.add_photos")
+                    .roomieFont(.bodyStrong)
+            }
+            .foregroundStyle(Color.roomie.pine)
+            .padding(8)
+            .frame(minWidth: Self.photoSize, minHeight: Self.photoSize)
+            .dashedBorder(color: Color.roomie.pine.opacity(0.4), cornerRadius: 16)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .formSubmitState(isEnabled: !vm.isLoadingPhotos, isSubmitting: vm.isLoadingPhotos)
+    }
+
+    private func thumbnail(_ url: String, number: Int) -> some View {
         Button {
             vm.makeCover(url)
         } label: {
-            ListingPhotoView(url: url, placeholder: "listing_placeholder_small_blue", aspectRatio: aspectRatio)
+            ListingPhotoView(url: url, placeholder: "listing_placeholder_small_blue", aspectRatio: 1)
+                .frame(width: Self.photoSize, height: Self.photoSize)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                // Lo recortado de una foto ancha también recibe toques y taparía a la de al lado.
+                .contentShape(Rectangle())
                 .overlay(alignment: .bottomLeading) {
                     if number == 1 {
                         GreenChip(text: L10n.string("listing.photos.cover"))

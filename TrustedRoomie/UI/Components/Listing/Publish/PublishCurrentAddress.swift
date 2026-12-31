@@ -10,27 +10,28 @@ import SwiftUI
 /// Sección para ingresar la dirección del alojamiento durante el flujo de publicación, con aviso de privacidad.
 /// Equivalente en SwiftUI al composable `PublishCurrentAddress` de Jetpack Compose (`ui.components.listing.publish`).
 public struct PublishCurrentAddress: View {
-    @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    
-    
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ObservedObject public var vm : ListingViewModel
-
-
-
+    let showsErrors: Bool
 
     public var body: some View {
-        BaseListingCardSection(label: "common.address", rightItem: {
+        // Con letra de accesibilidad no caben uno al lado del otro.
+        let pair = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 10))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+
+        BaseListingCardSection(label: "listing.publish.section.location", rightItem: {
             
             PublishAdd(text: L10n.string("listing.publish.use_current_address"), systemIcon: "location") {
                 vm.getLocationAddress()
             }
         }) {
             VStack(alignment: .leading, spacing: 10) {
-                InputWithLabel(
-                    label: "common.address",
-                    placeHolder: "listing.publish.address_placeholder",
-                    text: $vm.property.exactAddress
-                )
+                RequiredInput(label: "listing.publish.zone_label", placeHolder: "listing.publish.zone_placeholder",
+                              text: $vm.property.zone, showsError: showsErrors)
+
+                RequiredInput(label: "common.address", placeHolder: "listing.publish.address_placeholder",
+                              text: $vm.property.exactAddress, showsError: showsErrors)
 
                 InputWithLabel(
                     label: "common.address_2",
@@ -38,13 +39,10 @@ public struct PublishCurrentAddress: View {
                     text: $vm.property.address2
                 )
 
-                InputWithLabel(
-                    label: "listing.publish.city",
-                    placeHolder: "listing.publish.city_placeholder",
-                    text: $vm.property.city
-                )
+                RequiredInput(label: "listing.publish.city", placeHolder: "listing.publish.city_placeholder",
+                              text: $vm.property.city, showsError: showsErrors)
 
-                HStack(spacing: 12) {
+                pair {
                     InputWithLabel(
                         label: "listing.publish.state",
                         placeHolder: "listing.publish.state_placeholder",
@@ -54,7 +52,7 @@ public struct PublishCurrentAddress: View {
 
                     InputWithLabel(
                         label: "listing.publish.zip",
-                        placeHolder: "00000",
+                        placeHolder: "06700",
                         text: $vm.property.zip
                     )
                     .frame(maxWidth: .infinity)

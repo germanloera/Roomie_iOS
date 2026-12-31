@@ -8,9 +8,15 @@
 import SwiftUI
 import UIKit
 
+extension EnvironmentValues {
+    /// Etiqueta del campo para VoiceOver; la pone `InputWithLabel`.
+    @Entry var inputLabel: String?
+}
+
 /// Componente de campo de texto personalizado con soporte para contraseñas, validación, restricciones y formateo en vivo.
 public struct Input: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(\.inputLabel) private var inputLabel: String?
     @FocusState private var isFieldFocused: Bool
 
     public var placeHolder: LocalizedText
@@ -146,6 +152,13 @@ public struct Input: View {
         return !currentRawText.isEmpty
     }
 
+    /// Etiqueta (o el ejemplo, si no hay) y el error visible.
+    private var spokenLabel: Text {
+        let label = inputLabel.map { Text(verbatim: $0) } ?? placeHolder.text
+        guard shouldShowError, let error = failedRestrictions.first else { return label }
+        return Text(verbatim: [inputLabel, error.errorMessage].compactMap { $0 }.joined(separator: ", "))
+    }
+
     // MARK: - Body
 
     public var body: some View {
@@ -159,29 +172,35 @@ public struct Input: View {
                             .roomieFont(.body)
                             .foregroundStyle(Color.roomie.mute)
                             .padding(.top, lines > 1 ? 2 : 0)
+                            // Lo lee el campo.
+                            .accessibilityHidden(true)
                     }
 
-                    if isSecure && !isPasswordRevealed {
-                        SecureField("", text: formattedTextBinding)
-                            .focused($isFieldFocused)
-                            .textFieldStyle(.plain)
-                            .roomieFont(.body)
-                            .foregroundStyle(Color.roomie.ink)
-                    } else if lines > 1 {
-                        TextEditor(text: formattedTextBinding)
-                            .focused($isFieldFocused)
-                            .roomieFont(.body)
-                            .foregroundStyle(Color.roomie.ink)
-                            .scrollContentBackground(.hidden)
-                            .frame(minHeight: CGFloat(lines * 22))
-                    } else {
-                        TextField("", text: formattedTextBinding)
-                            .keyboardType(format.keyboardType)
-                            .focused($isFieldFocused)
-                            .textFieldStyle(.plain)
-                            .roomieFont(.body)
-                            .foregroundStyle(Color.roomie.ink)
+                    Group {
+                        if isSecure && !isPasswordRevealed {
+                            SecureField("", text: formattedTextBinding)
+                                .focused($isFieldFocused)
+                                .textFieldStyle(.plain)
+                                .roomieFont(.body)
+                                .foregroundStyle(Color.roomie.ink)
+                        } else if lines > 1 {
+                            TextEditor(text: formattedTextBinding)
+                                .focused($isFieldFocused)
+                                .roomieFont(.body)
+                                .foregroundStyle(Color.roomie.ink)
+                                .scrollContentBackground(.hidden)
+                                .frame(minHeight: CGFloat(lines * 22))
+                        } else {
+                            TextField("", text: formattedTextBinding)
+                                .keyboardType(format.keyboardType)
+                                .focused($isFieldFocused)
+                                .textFieldStyle(.plain)
+                                .roomieFont(.body)
+                                .foregroundStyle(Color.roomie.ink)
+                        }
                     }
+                    .accessibilityLabel(spokenLabel)
+                    .accessibilityHint(displayFormattedText.isEmpty && inputLabel != nil ? placeHolder.text : Text(verbatim: ""))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -219,6 +238,9 @@ public struct Input: View {
         .onChange(of: isExternalBinding ? textBinding : internalText) { _, newRaw in
             handleExternalRawChange(newRaw)
         }
+        .onChange(of: displayFormattedText) {
+            displayFormattedText = format.format(rawText: currentRawText)
+        }
         .onChange(of: isFieldFocused) { _, isFocused in
             if !isFocused {
                 hasInteracted = true
@@ -236,7 +258,9 @@ public struct Input: View {
                 let sanitizedRaw = format.sanitizeToRaw(newDisplay)
                 let properlyFormatted = format.format(rawText: sanitizedRaw)
 
-                displayFormattedText = properlyFormatted
+                // Si no se aceptó nada, el estado no cambiaría y el campo seguiría mostrando lo descartado
+                // ("100" en vez de "10"): se guarda tal cual y `onChange` lo corrige.
+                displayFormattedText = sanitizedRaw == currentRawText ? newDisplay : properlyFormatted
                 updateRawText(sanitizedRaw)
                 runValidation(for: sanitizedRaw)
             }

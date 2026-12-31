@@ -29,33 +29,22 @@ public struct ListingLoaderScreen: View {
         case .loaded(let listing):
             ListingDetailScreen(id: id, listing: listing)
         case .loading:
-            ProgressView()
-                .padding(.top, 80)
+            DashboardSkeleton(loadingText: L10n.string("listing.loading"))
+                .padding(.top, 20)
                 .header()
                 .task { await load() }
         case .notFound:
-            message("listing.error.not_found")
-        case .failed:
-            message("listing.error.load") { phase = .loading }
-        }
-    }
-
-    private func message(_ key: LocalizedStringKey, onRetry: (() -> Void)? = nil) -> some View {
-        VStack(spacing: 12) {
-            Text(key)
+            Text("listing.error.not_found")
                 .roomieFont(.body)
                 .foregroundStyle(Color.roomie.mute)
                 .multilineTextAlignment(.center)
-
-            if let onRetry {
-                Button("common.retry", action: onRetry)
-                    .roomieFont(.bodyStrong)
-                    .foregroundStyle(Color.roomie.pine)
-                    .buttonStyle(.plain)
-            }
+                .padding(.top, 80)
+                .header()
+        case .failed:
+            LoadErrorNotice(text: "listing.error.load", spacing: 8) { phase = .loading }
+                .padding(.top, 20)
+                .header()
         }
-        .padding(.top, 80)
-        .header()
     }
 
     private func load() async {

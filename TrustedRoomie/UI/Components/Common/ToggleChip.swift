@@ -84,18 +84,26 @@ public struct ToggleChip: View {
                 onToggle?(currentBinding.wrappedValue)
             }
         } label: {
-            Text(text)
-                .roomieFont(.caption)
-                .foregroundStyle(textColor)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 4)
-                .frame(minHeight: 32)
-                .background(
-                    RoundedRectangle(cornerRadius: 100, style: .continuous)
-                        .fill(backgroundColor)
-                )
+            HStack(spacing: 4) {
+                if selectedValue {
+                    Image(systemName: "checkmark").font(.caption.weight(.semibold))
+                }
+                Text(text).roomieFont(.caption)
+            }
+            .foregroundStyle(textColor)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .frame(minHeight: 32)
+            .background(
+                RoundedRectangle(cornerRadius: 100, style: .continuous)
+                    .fill(backgroundColor)
+                    .stroke(selectedValue ? .clear : Color.roomie.inputBorder)
+            )
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selectedValue ? .isSelected : [])
     }
 }
 

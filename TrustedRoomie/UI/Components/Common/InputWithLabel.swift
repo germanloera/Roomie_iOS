@@ -21,6 +21,9 @@ public struct InputWithLabel: View {
     public var onTextChanged: ((String) -> Void)?
     public var onValidationChanged: ((_ isValid: Bool, _ failedRestrictions: [InputRestriction]) -> Void)?
 
+    /// Lo que lee VoiceOver si es distinto de `label`.
+    var spokenLabel: String?
+
     @Binding private var textBinding: String
     @State private var internalText: String = ""
     private let isExternalBinding: Bool
@@ -202,6 +205,8 @@ public struct InputWithLabel: View {
                 label.text
                     .roomieFont(.captionStrong)
                     .foregroundStyle(Color.roomie.mute)
+                    // Lo lee el campo.
+                    .accessibilityHidden(true)
             }
 
             if isExternalBinding {
@@ -234,6 +239,7 @@ public struct InputWithLabel: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.inputLabel, spokenLabel ?? (label.isEmpty ? nil : label.raw.map { L10n.string($0) }))
     }
 }
 

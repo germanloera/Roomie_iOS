@@ -13,6 +13,7 @@ import SwiftUI
 public struct ManageListingScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var vm = ManageListingViewModel()
 
     public init() {}
@@ -26,31 +27,34 @@ public struct ManageListingScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if vm.loadFailed {
-                    message("listing.error.load")
-                    Button("common.retry") { Task { await load() } }
-                        .tint(Color.roomie.pine)
-                } else if let listings = vm.listings {
-                    if listings.isEmpty { message("listing.manage.empty") }
+                    LoadErrorNotice(text: "listing.error.load", spacing: 8) { Task { await load() } }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if let listings = vm.listings, !listings.isEmpty {
                     ForEach(listings) { listing in
                         row(listing)
                     }
-                } else {
-                    ProgressView()
-                        .padding(.vertical, 40)
+                    Button {
+                        router?.navigate(to: HomeRoute.ProfilePublishPlace())
+                    } label: {
+                        Label("listing.manage.create_another", systemImage: "plus")
+                            .roomieFont(.bodyStrong)
+                            .foregroundStyle(Color.roomie.pine)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .dashedBorder(color: Color.roomie.pine.opacity(0.4), cornerRadius: 16)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 12)
+                } else if !vm.loadFailed {
+                    if vm.listings == nil {
+                        DashboardSkeleton(loadingText: L10n.string("listing.loading"))
+                            .padding(.top, 12)
+                    } else {
+                        NoListingsView { router?.navigate(to: HomeRoute.ProfilePublishPlace()) }
+                    }
                 }
-
-                Button {
-                    router?.navigate(to: HomeRoute.ProfilePublishPlace())
-                } label: {
-                    Label("listing.manage.create_another", systemImage: "plus")
-                        .roomieFont(.bodyStrong)
-                        .foregroundStyle(Color.roomie.pine)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .dashedBorder(color: Color.roomie.pine.opacity(0.4), cornerRadius: 16)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 12)
             }
             .padding(.top, 10)
             .padding(.bottom, 20)
@@ -58,7 +62,7 @@ public struct ManageListingScreen: View {
         .scrollIndicators(.hidden)
         .header(
             title: L10n.string("listing.manage.title"),
-            subtitle: vm.listings.map { L10n.Listing.publishedCount($0.count) }
+            subtitle: vm.publishedCount.map(L10n.Listing.publishedCount)
         )
         .task(id: sessionManager?.userId) { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .listingsChanged)) { _ in Task { await load() } }
@@ -72,7 +76,12 @@ public struct ManageListingScreen: View {
         let item = listing.cardItem
         let isHidden = listing.status == .oculto
 
-        return HStack(alignment: .top, spacing: 12) {
+        // Con letra de accesibilidad "Editar" va debajo para dejarle el ancho al texto.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+
+        return layout {
             Button {
                 router?.navigate(to: HomeRoute.ListingDetails(id: listing.id.orEmpty, listing: listing))
             } label: {
@@ -83,22 +92,15 @@ public struct ManageListingScreen: View {
                         .opacity(isHidden ? 0.45 : 1)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
-                            Circle()
-                                .fill(isHidden ? Color.roomie.mute : listing.status == .pendiente ? Color.roomie.warnFill : Color.roomie.pine)
-                                .frame(width: 8, height: 8)
-                            Text(listing.status?.label ?? "")
-                                .roomieFont(.captionStrong)
-                                .foregroundStyle(Color.roomie.mute)
-                        }
+                        statusChip(listing.status)
                         Text(item.title)
                             .roomieFont(.bodyStrong)
                             .foregroundStyle(isHidden ? Color.roomie.mute : Color.roomie.ink)
-                            .lineLimit(2)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                         Text(item.location)
                             .roomieFont(.caption)
                             .foregroundStyle(Color.roomie.mute)
-                            .lineLimit(1)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                         Text("\(Text(item.price).font(RoomieTextStyle.bodyStrong.font).foregroundStyle(Color.roomie.pine))\(Text("listing.price.per_month_suffix").foregroundStyle(Color.roomie.mute))")
                             .roomieFont(.caption)
                     }
@@ -125,12 +127,42 @@ public struct ManageListingScreen: View {
         .flatRow()
     }
 
-    private func message(_ key: LocalizedStringKey) -> some View {
-        Text(key)
-            .roomieFont(.body)
-            .foregroundStyle(Color.roomie.mute)
-            .padding(.vertical, 24)
+    @ViewBuilder
+    private func statusChip(_ status: ListingStatusEnum?) -> some View {
+        switch status {
+        case .disponible: GreenChip(text: "listing.manage.visible")
+        case .pendiente: Chip(text: "common.pending", color: Color.roomie.sand, textColor: Color.roomie.ink)
+        case .oculto: Chip(text: "listing.status.hidden", color: Color.roomie.sand, textColor: Color.roomie.ink)
+        case nil: EmptyView()
+        }
     }
+}
+
+private struct NoListingsView: View {
+    let onPublish: () -> Void
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("listing.manage.empty")
+                .roomieFont(.heading)
+                .foregroundStyle(Color.roomie.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("listing.manage.empty_help")
+                .roomieFont(.body)
+                .foregroundStyle(Color.roomie.mute)
+            GreenCTAButton(text: "listing.publish.submit", onTap: onPublish)
+                .padding(.top, 8)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 32)
+    }
+}
+
+#Preview("Sin anuncios") {
+    NoListingsView {}
+        .padding()
+        .bg()
 }
 
 #Preview {

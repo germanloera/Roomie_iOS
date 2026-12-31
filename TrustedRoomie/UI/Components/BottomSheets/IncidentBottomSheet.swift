@@ -31,7 +31,7 @@ struct IncidentBottomSheet: View {
                     .roomieFont(.captionStrong)
                     .foregroundStyle(Color.roomie.mute)
 
-                WrappingHStack {
+                WrappingHStack(verticalSpacing: 0) {
                     ForEach(IncidentCategoryEnum.allCases, id: \.self) { category in
                         ToggleChip(
                             isSelected: Binding(
