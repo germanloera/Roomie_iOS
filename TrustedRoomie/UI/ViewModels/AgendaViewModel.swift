@@ -6,7 +6,7 @@
 import Foundation
 import Observation
 
-/// Eventos y tareas de la casa donde vive el usuario.
+/// Eventos y tareas de la casa donde vive el usuario, o de la de su anuncio si aún no tiene ocupación.
 @Observable
 @MainActor
 public final class AgendaViewModel {
@@ -30,6 +30,8 @@ public final class AgendaViewModel {
     @ObservationIgnored private var userId: String?
     /// Identifica la carga vigente; las respuestas de cargas anteriores se descartan.
     @ObservationIgnored private var loadRevision = 0
+    /// Tareas que se están guardando: dos cambios cruzados podrían llegar en desorden.
+    @ObservationIgnored private var savingTaskIds: Set<String> = []
 
     public init(repository: any SupabaseRepositoryProtocol = SupabaseRepository.shared) {
         self.repository = repository
@@ -55,7 +57,11 @@ public final class AgendaViewModel {
     }
 
     private func fetchHouse(userId: String) async throws -> House {
-        guard let id = try await repository.getUserOccupancy(userId: userId)?.propertyId else { return House() }
+        var propertyId = try await repository.getUserOccupancy(userId: userId)?.propertyId
+        if propertyId == nil {
+            propertyId = try await repository.getLeaseHolderCurrentListing(userId: userId)?.propertyId
+        }
+        guard let id = propertyId else { return House() }
         async let events = repository.getUpcomingEvents(propertyId: id)
         async let completedEvents = repository.getCompletedEvents(propertyId: id)
         async let tasks = repository.getUncompletedTasks(propertyId: id)
@@ -73,6 +79,11 @@ public final class AgendaViewModel {
 }
 
 extension AgendaViewModel {
+    /// Primero las propias.
+    var pendingTasks: [HouseTask] { house.tasks.filter(isOwn) + house.tasks.filter { !isOwn($0) } }
+
+    func isOwn(_ task: HouseTask) -> Bool { task.assignedToUserId.lowercased() == userId }
+
     /// Título sin espacios sobrantes, o nil si está vacío o pasa de los 150 caracteres que admite la base.
     nonisolated static func validTitle(_ title: String) -> String? {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -96,8 +107,27 @@ extension AgendaViewModel {
         }
     }
 
+    /// Marca la tarea al momento y la regresa si no se pudo guardar.
     func setDone(_ task: HouseTask, _ done: Bool) async {
-        _ = await save { try await repository.setTaskDone(id: task.id, done: done) }
+        guard savingTaskIds.insert(task.id).inserted else { return }
+        // Una carga en curso traería la tarea como estaba.
+        loadRevision += 1
+        showDone(task.id, done)
+        do {
+            try await repository.setTaskDone(id: task.id, done: done)
+        } catch {
+            e("AgendaViewModel -> setDone", error: error)
+            showDone(task.id, !done)
+            errorMessage = L10n.string("payments.error.generic")
+        }
+        savingTaskIds.remove(task.id)
+        // Con otra tarea guardándose, recargar la mostraría como estaba.
+        if savingTaskIds.isEmpty { await load(userId: userId) }
+    }
+
+    private func showDone(_ id: String, _ done: Bool) {
+        if let index = house.tasks.firstIndex(where: { $0.id == id }) { house.tasks[index].done = done }
+        if let index = house.completedTasks.firstIndex(where: { $0.id == id }) { house.completedTasks[index].done = done }
     }
 
     func delete(_ event: Event) async {

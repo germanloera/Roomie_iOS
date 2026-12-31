@@ -18,7 +18,7 @@ public struct TaskItem: View {
     public var onTap: (() -> Void)?
     public var onChange: ((Bool) -> Void)?
 
-    /// La cambia quien la muestra: al momento en Inicio, y al guardarse en Agenda.
+    /// La cambia quien la muestra.
     public var isChecked: Bool
 
     public init(
@@ -68,8 +68,7 @@ public struct TaskItem: View {
                         Image(systemName: "trash")
                             .font(.system(size: 15, weight: .regular))
                             .foregroundStyle(Color.roomie.pine)
-                            .frame(width: 17, height: 17)
-                            .padding(1)
+                            .frame(width: 44, height: 44, alignment: .trailing)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

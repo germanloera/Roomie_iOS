@@ -41,6 +41,21 @@ public struct PlannerScreen: View {
     @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
     @State private var vm = AgendaViewModel()
     @State private var isAdding = false
+    @State private var isConfirming = false
+    @State private var deletion: Deletion?
+
+    /// Lo que se borrará si se confirma.
+    private enum Deletion {
+        case task(HouseTask)
+        case event(Event)
+
+        var title: String {
+            switch self {
+            case .task(let task): task.title
+            case .event(let event): event.title
+            }
+        }
+    }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -51,40 +66,49 @@ public struct PlannerScreen: View {
             )
 
             UnderlineTabs(tabs: PlannerDestination.allCases, selection: $selectedDestination, label: \.label) { section in
-                section == .tasks ? vm.house.tasks.count : vm.house.events.count
+                section == .tasks ? vm.house.tasks.count { !$0.done } : vm.house.events.count
+            }
+
+            // Fuera de la lista: al recargar, el aviso queda a la vista y los datos también.
+            if vm.loadFailed {
+                LoadErrorNotice(spacing: 8) { Task { await load() } }
+                    .padding(.vertical, 8)
             }
 
             // Contenedor de contenido según destino seleccionado
             ScrollView(.vertical) {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    if vm.loadFailed {
-                        LoadErrorNotice { Task { await load() } }
-                    }
-
+                Group {
                     if vm.house.propertyId != nil {
                         switch selectedDestination {
-                        case .tasks: PlannerTasks(vm: vm)
-                        case .events: PlannerEventTab(vm: vm)
+                        case .tasks: PlannerTasks(vm: vm) { confirm(.task($0)) }
+                        case .events: PlannerEventTab(house: vm.house) { confirm(.event($0)) }
                         }
                     } else if vm.hasLoaded {
                         Text("roomies.empty")
                             .roomieFont(.body)
                             .foregroundStyle(Color.roomie.mute)
-                    } else if !vm.loadFailed {
-                        ProgressView()
+                            .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 40)
+                    } else if !vm.loadFailed {
+                        DashboardSkeleton(loadingText: L10n.string("home.loading"))
                     }
                 }
                 .padding(.top, 10)
-                .padding(.bottom, 20)
             }
+            .scrollIndicators(.hidden)
             // Cada pestaña empieza arriba.
             .id(selectedDestination)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .refreshable {
                 // Tarea propia: SwiftUI puede cancelar la de `refreshable` al redibujar la lista.
                 await Task { await load() }.value
+            }
+            .alert(deletionTitle, isPresented: $isConfirming, presenting: deletion) { deletion in
+                Button("common.cancel", role: .cancel) {}
+                Button("common.delete", role: .destructive) { delete(deletion) }
+            } message: { deletion in
+                Text(L10n.Planner.deleteMessage(deletion.title))
             }
         }
         // Con la hoja abierta, el aviso lo muestra ella.
@@ -106,6 +130,24 @@ public struct PlannerScreen: View {
         case .events:
             AddEventItem(isSaving: vm.isSaving) { title, date in
                 await closing { await vm.addEvent(title: title, date: date) }
+            }
+        }
+    }
+
+    private var deletionTitle: LocalizedStringKey {
+        if case .event = deletion { "planner.events.delete" } else { "planner.tasks.delete" }
+    }
+
+    private func confirm(_ deletion: Deletion) {
+        self.deletion = deletion
+        isConfirming = true
+    }
+
+    private func delete(_ deletion: Deletion) {
+        Task {
+            switch deletion {
+            case .task(let task): await vm.delete(task)
+            case .event(let event): await vm.delete(event)
             }
         }
     }

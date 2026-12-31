@@ -6259,6 +6259,23 @@
         }
       }
     },
+    "planner.delete_message %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” will be deleted for the whole house. This can’t be undone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” se eliminará para toda la casa. No se puede deshacer."
+          }
+        }
+      }
+    },
     "planner.events.add" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6378,6 +6395,57 @@
         }
       }
     },
+    "planner.hero.next_event" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next event"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo evento"
+          }
+        }
+      }
+    },
+    "planner.hero.of_house %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %lld in the house"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de %lld en la casa"
+          }
+        }
+      }
+    },
+    "planner.hero.own_tasks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your pending tasks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus tareas pendientes"
+          }
+        }
+      }
+    },
     "planner.tab.events" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6476,23 +6544,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar tarea"
-          }
-        }
-      }
-    },
-    "planner.tasks.empty" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No registered tasks"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay tareas registradas"
           }
         }
       }

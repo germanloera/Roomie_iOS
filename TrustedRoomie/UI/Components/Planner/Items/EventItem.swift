@@ -74,8 +74,7 @@ public struct EventItem: View {
                         Image(systemName: "trash")
                             .font(.system(size: 15, weight: .regular))
                             .foregroundStyle(Color.roomie.pine)
-                            .frame(width: 17, height: 17)
-                            .padding(1)
+                            .frame(width: 44, height: 44, alignment: .trailing)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

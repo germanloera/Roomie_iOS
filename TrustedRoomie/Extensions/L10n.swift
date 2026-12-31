@@ -224,6 +224,17 @@ public enum L10n {
         }
     }
 
+    // MARK: - Agenda
+    public enum Planner {
+        public static func ofHouse(_ total: Int) -> String {
+            String(localized: "planner.hero.of_house \(total)")
+        }
+
+        public static func deleteMessage(_ title: String) -> String {
+            String(localized: "planner.delete_message \(title)")
+        }
+    }
+
     // MARK: - Listados y Propiedades
     public enum Listing {
         public static func pricePerMonth(_ price: String) -> String {
