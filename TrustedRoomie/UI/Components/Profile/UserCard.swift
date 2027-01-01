@@ -69,18 +69,6 @@ public struct UserCard: View {
     private var identity: some View {
         HStack(spacing: 16) {
             InitialsAvatar(initials: user.name.initials(), size: 74)
-                .overlay(alignment: .bottomTrailing) {
-                    if user.verified {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 20, height: 20)
-                            .background(Color.roomie.pineFill, in: Circle())
-                            .padding(2)
-                            .background(Color.roomie.paper, in: Circle())
-                            .accessibilityHidden(true)
-                    }
-                }
 
             VStack(alignment: .leading, spacing: 4) {
                 ViewThatFits(in: .horizontal) {
@@ -91,12 +79,6 @@ public struct UserCard: View {
                 Text(roleText)
                     .roomieFont(.body)
                     .foregroundStyle(Color.roomie.mute)
-
-                if user.verified {
-                    Chip(text: "settings.privacy.identity_verified", systemIcon: "checkmark.shield")
-                        .font(.caption)
-                        .padding(.top, 4)
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -155,7 +137,7 @@ public struct UserCard: View {
 
 #Preview {
     UserCard(
-        user: User(name: "Mariana Ruiz", nickname: "Mar", verified: true),
+        user: User(name: "Mariana Ruiz", nickname: "Mar"),
         role: .leaseholder,
         zone: "Roma Norte",
         averageRating: 5,

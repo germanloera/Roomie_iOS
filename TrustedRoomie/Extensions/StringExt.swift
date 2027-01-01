@@ -166,7 +166,7 @@ public struct BasicText: View {
             .foregroundStyle(Color.roomie.mute)
 
         BasicText(
-            "Verificación completada con éxito para nuevos perfiles"
+            "Configuración completada con éxito para nuevos perfiles"
                 .highlight(
                     words: ["completada", "nuevos perfiles"],
                     // color: Color(hex: 0xC8643B),

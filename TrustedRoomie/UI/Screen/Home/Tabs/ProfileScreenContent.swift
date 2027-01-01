@@ -135,7 +135,7 @@ struct ProfileContent: View {
 
 #Preview("Titular") {
     ProfileContent(
-        user: User(name: "Mariana Ruiz", nickname: "Mar", role: .leaseholder, verified: true),
+        user: User(name: "Mariana Ruiz", nickname: "Mar", role: .leaseholder),
         role: .leaseholder,
         isLoaded: true,
         averageRating: 4.5,

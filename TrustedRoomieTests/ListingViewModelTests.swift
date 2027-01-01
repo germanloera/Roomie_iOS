@@ -42,7 +42,7 @@ struct ListingViewModelTests {
             ListingReview(id: "1", targetType: .titular, stars: 5),
             ListingReview(id: "2", targetType: .lugar, stars: 2)
         ]
-        server.owner = ListingOwner(name: "Ana López", nickname: "Ana", verified: true)
+        server.owner = ListingOwner(name: "Ana López", nickname: "Ana")
     }
 
     private func load(signedIn: Bool, into vm: ListingViewModel) async {

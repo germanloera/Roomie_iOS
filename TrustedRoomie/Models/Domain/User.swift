@@ -16,7 +16,6 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
     public var nickname: String?
     public var phone: String?
     public var role: UserRole
-    public var verified: Bool
     public var contactVisible: Bool
     public var pushNotificationsEnabled: Bool
     public var emailNotificationsEnabled: Bool
@@ -37,7 +36,6 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
         case nickname
         case phone
         case role
-        case verified
         case contactVisible = "contact_visible"
         case pushNotificationsEnabled = "push_notifications_enabled"
         case emailNotificationsEnabled = "email_notifications_enabled"
@@ -53,7 +51,6 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
         nickname: String? = nil,
         phone: String? = nil,
         role: UserRole = .new,
-        verified: Bool = false,
         contactVisible: Bool = false,
         pushNotificationsEnabled: Bool = true,
         emailNotificationsEnabled: Bool = true,
@@ -67,7 +64,6 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
         self.nickname = nickname
         self.phone = phone
         self.role = role
-        self.verified = verified
         self.contactVisible = contactVisible
         self.pushNotificationsEnabled = pushNotificationsEnabled
         self.emailNotificationsEnabled = emailNotificationsEnabled
@@ -84,7 +80,6 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
         self.nickname = try container.decodeIfPresent(String.self, forKey: .nickname)
         self.phone = try container.decodeIfPresent(String.self, forKey: .phone)
         self.role = try container.decodeIfPresent(UserRole.self, forKey: .role) ?? .new
-        self.verified = try container.decodeIfPresent(Bool.self, forKey: .verified) ?? false
         self.contactVisible = try container.decodeIfPresent(Bool.self, forKey: .contactVisible) ?? false
         self.pushNotificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .pushNotificationsEnabled) ?? true
         self.emailNotificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .emailNotificationsEnabled) ?? true
@@ -100,7 +95,6 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
         nickname: String? = nil,
         phone: String? = nil,
         role: UserRole? = nil,
-        verified: Bool? = nil,
         contactVisible: Bool? = nil,
         pushNotificationsEnabled: Bool? = nil,
         emailNotificationsEnabled: Bool? = nil,
@@ -115,7 +109,6 @@ nonisolated public struct User: Codable, Identifiable, Hashable, Sendable {
             nickname: nickname ?? self.nickname,
             phone: phone ?? self.phone,
             role: role ?? self.role,
-            verified: verified ?? self.verified,
             contactVisible: contactVisible ?? self.contactVisible,
             pushNotificationsEnabled: pushNotificationsEnabled ?? self.pushNotificationsEnabled,
             emailNotificationsEnabled: emailNotificationsEnabled ?? self.emailNotificationsEnabled,

@@ -124,7 +124,7 @@ public extension SupabaseRepository {
         let client = await provider.awaitClient()
         let rows: [Row] = try await client
             .from("listings")
-            .select("users:user_profiles!titular_user_id(name, nickname, verified)")
+            .select("users:user_profiles!titular_user_id(name, nickname)")
             .eq("property_id", value: propertyId)
             .limit(1)
             .execute()

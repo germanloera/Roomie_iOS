@@ -262,13 +262,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign in to contact hosts, receive invitations, and view verified reviews."
+            "value" : "Sign in to contact hosts, receive invitations, and view reviews."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicia sesión para contactar titulares, recibir invitaciones y ver reseñas verificadas."
+            "value" : "Inicia sesión para contactar titulares, recibir invitaciones y ver reseñas."
           }
         }
       }
@@ -670,13 +670,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start searching or offering apartments with verified profiles and secure processes."
+            "value" : "Start searching or offering apartments."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comienza a buscar u ofrecer departamentos con perfiles verificados y procesos seguros."
+            "value" : "Comienza a buscar u ofrecer departamentos."
           }
         }
       }
@@ -1891,23 +1891,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Éxito"
-          }
-        }
-      }
-    },
-    "common.verified" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verified"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verificado"
           }
         }
       }
@@ -3146,13 +3129,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find verified rooms and shared apartments"
+            "value" : "Find rooms and shared apartments"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encuentra cuartos y departamentos compartidos verificados"
+            "value" : "Encuentra cuartos y departamentos compartidos"
           }
         }
       }
@@ -4486,23 +4469,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pagos mensuales compartidos"
-          }
-        }
-      }
-    },
-    "listing.detail.verified_owner" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verified owner"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Titular verificado"
           }
         }
       }
@@ -9537,40 +9503,6 @@
         }
       }
     },
-    "settings.privacy.identity_verified" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Identity verified"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Identidad verificada"
-          }
-        }
-      }
-    },
-    "settings.privacy.identity_verified.subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your identity was successfully verified"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu identidad fue validada correctamente"
-          }
-        }
-      }
-    },
     "settings.privacy.profile_visibility" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9635,23 +9567,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacidad"
-          }
-        }
-      }
-    },
-    "settings.privacy.verification" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verification"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verificación"
           }
         }
       }

@@ -246,7 +246,7 @@ public struct GlassChip: View {
             .ignoresSafeArea()
 
         VStack(spacing: 16) {
-            GreenChip(text: "Identidad verificada", systemIcon: "checkmark.shield.fill")
+            GreenChip(text: "Al corriente", systemIcon: "checkmark")
             YellowChip(text: "En revisión", systemIcon: "clock.fill")
             GlassChip(text: "Zona segura", systemIcon: "mappin.circle.fill")
 

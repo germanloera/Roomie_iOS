@@ -26,7 +26,7 @@ public struct ListingPlaceReviews: View {
         if owner != nil || !reviews.isEmpty {
             FlatSection(title: L10n.Listing.ownerAndReviews(reviews.count)) {
                 if let owner {
-                    ListingTenantReview(name: owner.displayName, isVerified: owner.verified)
+                    ListingTenantReview(name: owner.displayName)
                 }
 
                 ForEach(reviews) { review in
@@ -47,44 +47,24 @@ public struct ListingPlaceReviews: View {
     }
 }
 
-/// Tarjeta que muestra el avatar, nombre e indicador de verificación del titular.
+/// Tarjeta que muestra el avatar y nombre del titular.
 /// Equivalente en SwiftUI al composable `ListingTenantReview` de Jetpack Compose (`ui.components.listing.details`).
 public struct ListingTenantReview: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
 
     public var name: String
-    public var isVerified: Bool
 
-    public init(
-        name: String,
-        isVerified: Bool
-    ) {
+    public init(name: String) {
         self.name = name
-        self.isVerified = isVerified
     }
 
     public var body: some View {
         HStack(alignment: .center, spacing: 12) {
             InitialsAvatar(initials: name.initials(), size: 40)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name)
-                    .roomieFont(.bodyStrong)
-                    .foregroundStyle(Color.roomie.ink)
-
-                if isVerified {
-                    HStack(spacing: 4) {
-                        Image("shield_check")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 13, height: 13)
-
-                        Text("listing.detail.verified_owner")
-                            .roomieFont(.caption)
-                            .foregroundStyle(Color.roomie.mute)
-                    }
-                }
-            }
+            Text(name)
+                .roomieFont(.bodyStrong)
+                .foregroundStyle(Color.roomie.ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 8)
@@ -154,7 +134,7 @@ public struct ListingReviewCard: View {
 
         ScrollView {
             ListingPlaceReviews(
-                owner: ListingOwner(name: "Mariana Ruiz", verified: true),
+                owner: ListingOwner(name: "Mariana Ruiz"),
                 reviews: [
                     ListingReview(id: "1", stars: 4, comment: "Depa cálido.", author: OccupantUser(name: "Andrea M."))
                 ],

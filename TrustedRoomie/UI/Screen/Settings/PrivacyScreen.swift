@@ -7,25 +7,21 @@
 
 import SwiftUI
 
-/// Pantalla de privacidad, seguridad y verificación del usuario.
+/// Pantalla de privacidad y seguridad del usuario.
 /// Equivalente en SwiftUI al composable `PrivacyScreen` de Jetpack Compose (`ui.screen.settings`).
 @MainActor
 public struct PrivacyScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
-    @Environment(UserSessionManager.self) private var sessionManager: UserSessionManager?
 
     public var onBackTap: (() -> Void)?
     public var onChangePasswordTap: (() -> Void)?
-    public var onPersonalInfoTap: (() -> Void)?
 
     public init(
         onBackTap: (() -> Void)? = nil,
-        onChangePasswordTap: (() -> Void)? = nil,
-        onPersonalInfoTap: (() -> Void)? = nil
+        onChangePasswordTap: (() -> Void)? = nil
     ) {
         self.onBackTap = onBackTap
         self.onChangePasswordTap = onChangePasswordTap
-        self.onPersonalInfoTap = onPersonalInfoTap
     }
 
     public var body: some View {
@@ -47,26 +43,6 @@ public struct PrivacyScreen: View {
                             onChangePasswordTap()
                         } else {
                             router?.navigate(to: SettingsRoute.ChangePasswordScreen())
-                        }
-                    }
-
-                    if sessionManager?.currentUser?.verified == true {
-                        Text(L10n.string("settings.privacy.verification").uppercased())
-                            .roomieFont(.section)
-                            .foregroundStyle(Color.roomie.mute)
-                            .padding(.top, 8)
-
-                        SettingOptionItem(
-                            title: "settings.privacy.identity_verified",
-                            subtitle: "settings.privacy.identity_verified.subtitle",
-                            iconName: "shield_check",
-                            rightIcon: nil
-                        ) {
-                            if let onPersonalInfoTap {
-                                onPersonalInfoTap()
-                            } else {
-                                router?.navigate(to: SettingsRoute.PersonalInfoScreen())
-                            }
                         }
                     }
 

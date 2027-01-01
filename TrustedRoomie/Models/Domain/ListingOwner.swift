@@ -9,12 +9,10 @@ import Foundation
 nonisolated public struct ListingOwner: Codable, Hashable, Sendable {
     public var name: String
     public var nickname: String?
-    public var verified: Bool
 
-    public init(name: String, nickname: String? = nil, verified: Bool = false) {
+    public init(name: String, nickname: String? = nil) {
         self.name = name
         self.nickname = nickname
-        self.verified = verified
     }
 
     /// Apodo del titular, o su nombre si no tiene.
