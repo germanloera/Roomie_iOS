@@ -95,7 +95,11 @@ struct ShareStatusChip: View {
 
     var body: some View {
         switch status {
-        case _ where isExempt: GreenChip(text: "payments.status.exempt", systemIcon: "hand.thumbsup")
+        case _ where isExempt:
+            // VoiceOver leía el icono como "Me gusta".
+            GreenChip(text: "payments.status.exempt", systemIcon: "hand.thumbsup")
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("payments.status.exempt")
         case .validado: GreenChip(text: "payments.status.validated")
         case .faltaTitular: YellowChip(text: "payments.status.to_validate")
         case .pendiente, .faltaInquilino: Chip(text: "common.pending")
