@@ -11,6 +11,8 @@ import SwiftUI
 /// Lo que el usuario puede hacer con la parte de alguien en un gasto.
 public enum ShareAction: Hashable, Sendable {
     case notify, review
+    /// Cerrar lo que debe alguien que ya no vive en la casa.
+    case settle
 }
 
 /// Hoja abierta en la pestaña de pagos.
@@ -23,6 +25,10 @@ public enum PaymentSheet: Identifiable, Hashable, Sendable {
     case incident(id: String)
     /// Pide confirmar que el incidente quedó resuelto.
     case resolve(Incident)
+    case rent
+    case exempt
+    /// Pide confirmar que se cierra lo que debe alguien que ya se fue.
+    case settle(SharedPaymentShare)
 
     public var id: String {
         switch self {
@@ -31,6 +37,9 @@ public enum PaymentSheet: Identifiable, Hashable, Sendable {
         case .review(let share): "review_\(share.id)"
         case .incident(let id): "incident_\(id)"
         case .resolve(let incident): "resolve_\(incident.id)"
+        case .rent: "rent"
+        case .exempt: "exempt"
+        case .settle(let share): "settle_\(share.id)"
         }
     }
 }
@@ -91,6 +100,27 @@ public final class PaymentsViewModel {
         var members: [HouseOccupant] = []
         var pastMembers: [HouseOccupant] = []
         var incidents: [Incident] = []
+        var rent: HouseRent?
+        var rentAmounts: [HouseRentAmount] = []
+        /// Solo se lee para el titular.
+        var ownerPaysRent = false
+
+        /// Lo ya cobrado, adelantado o exento de una persona en la renta de un mes.
+        func rentShares(of userId: String, month: String) -> [SharedPaymentShare] {
+            let ids = Set(payments.filter { $0.rentMonth == month }.map(\.id))
+            return shares.filter { $0.belongs(to: userId) && ids.contains($0.sharedPaymentId) }
+        }
+
+        /// Monto propio vigente en un mes. Nil si paga parte igual.
+        func customRent(of userId: String, month: String) -> Double? {
+            rentAmounts.filter { $0.userId.lowercased() == userId.lowercased() && $0.fromMonth <= month }
+                .max { $0.fromMonth < $1.fromMonth }?.amount
+        }
+
+        /// Un mes emitido ya se cobró a toda la casa.
+        func isRentIssued(_ month: String) -> Bool {
+            payments.contains { $0.rentMonth == month && $0.rentAdjustment != true && $0.rentIssued == true }
+        }
     }
 
     // MARK: - Estado de la pestaña
@@ -116,6 +146,11 @@ public final class PaymentsViewModel {
     public var draftDueDate: Date?
     public var draftCategory: IncidentCategoryEnum?
     public var draftDescription = ""
+    public var draftDueDay = ""
+    /// Montos propios de la renta por usuario. Vacío es parte igual.
+    public var draftRentAmounts: [String: String] = [:]
+    public var draftPersonId: String?
+    public var draftMonth: String?
 
     /// JPEG elegido como comprobante.
     public private(set) var receipt: Data?
@@ -236,6 +271,10 @@ extension PaymentsViewModel {
         async let members = repository.getCurrentOccupants(propertyId: id)
         async let pastMembers = repository.getPastOccupants(propertyId: id)
         async let incidents = repository.getIncidents(propertyId: id)
+        async let rent = repository.getHouseRent(propertyId: id)
+        async let rentAmounts = repository.getRentAmounts(propertyId: id)
+        async let ownerPaysRent = occupancy.role == .leaseholder
+            ? repository.getPropertySummary(id: id).ownerLivesInProperty == true : false
         return try await House(
             occupancy: occupancy,
             // Del vencimiento más lejano al más próximo. El id evita que dos del mismo día cambien de lugar.
@@ -244,7 +283,10 @@ extension PaymentsViewModel {
             members: members,
             pastMembers: pastMembers,
             // Desempata por id: con la misma fecha, el servidor puede devolverlos en otro orden cada vez.
-            incidents: incidents.sorted { ($0.createdAt, $0.id) > ($1.createdAt, $1.id) }
+            incidents: incidents.sorted { ($0.createdAt, $0.id) > ($1.createdAt, $1.id) },
+            rent: rent,
+            rentAmounts: rentAmounts,
+            ownerPaysRent: ownerPaysRent
         )
     }
 }
@@ -255,11 +297,13 @@ extension PaymentsViewModel {
 
     public var isTitular: Bool { house.occupancy?.role == .leaseholder }
 
-    /// Las mismas reglas que `report_payment` y `review_payment`.
+    /// Las mismas reglas que `report_payment`, `review_payment` y `settle_share`.
     public func action(for share: SharedPaymentShare) -> ShareAction? {
         let isOwn = share.userId.lowercased() == userId
         switch share.status {
-        case .pendiente, .faltaInquilino: return !isTitular && isOwn ? .notify : nil
+        case .pendiente, .faltaInquilino:
+            if isTitular { return isOwn || house.members.contains { share.belongs(to: $0.userId) } ? nil : .settle }
+            return isOwn ? .notify : nil
         case .faltaTitular: return isTitular && !isOwn ? .review : nil
         case .validado: return nil
         }
@@ -277,7 +321,7 @@ extension PaymentsViewModel {
     public var sharesToAct: [SharedPaymentShare] {
         let dueDates = Dictionary(house.payments.map { ($0.id, $0.dueDate) }) { first, _ in first }
         func order(_ share: SharedPaymentShare) -> (String, String) { (dueDates[share.sharedPaymentId] ?? "", share.id) }
-        return house.shares.filter { action(for: $0) != nil }.sorted { order($0) < order($1) }
+        return house.shares.filter { [.notify, .review].contains(action(for: $0)) }.sorted { order($0) < order($1) }
     }
 
     /// Todas las partes del gasto están validadas.
@@ -289,8 +333,10 @@ extension PaymentsViewModel {
     /// Primero lo que falta, por vencimiento; luego lo liquidado, del más reciente al más antiguo.
     public func payments(_ filter: PaymentFilter) -> [SharedPayment] {
         // `house.payments` va del vencimiento más lejano al más próximo.
-        let settled = house.payments.filter(isSettled)
-        let pending = Array(house.payments.filter { !isSettled($0) }.reversed())
+        // El inquilino no ve las rentas que no le tocan, como la que adelantó otra persona.
+        let visible = house.payments.filter { isTitular || !$0.isRent || ownShare(of: $0) != nil }
+        let settled = visible.filter(isSettled)
+        let pending = Array(visible.filter { !isSettled($0) }.reversed())
         return switch filter {
         case .all: pending + settled
         case .pending: pending
@@ -336,9 +382,11 @@ extension PaymentsViewModel {
     public var hasTenants: Bool { residentCount > 1 }
 
     /// `draftTotal` es el valor sin formato de `InputFormat.currency`: dígitos y punto.
-    private var draftAmount: Decimal? {
-        guard draftTotal.allSatisfy(\.isASCII) else { return nil }
-        return Decimal(string: draftTotal, locale: Locale(identifier: "en_US_POSIX"))
+    private var draftAmount: Decimal? { Self.amount(draftTotal) }
+
+    private static func amount(_ text: String) -> Decimal? {
+        guard text.allSatisfy(\.isASCII) else { return nil }
+        return Decimal(string: text, locale: Locale(identifier: "en_US_POSIX"))
     }
 
     public var draftSplit: PaymentSplit? { PaymentSplit(total: draftAmount, people: residentCount) }
@@ -366,6 +414,172 @@ extension PaymentsViewModel {
     public func canResolve(_ incident: Incident) -> Bool {
         incident.status == .abierto && canReport
             && (isTitular || incident.reportedByUserId.lowercased() == userId)
+    }
+}
+
+// MARK: - Renta
+
+/// Renta capturada por el titular.
+nonisolated struct RentDraft: Equatable {
+    let total: Decimal
+    let dueDay: Int
+    /// Solo quienes tienen monto propio.
+    let amounts: [String: Decimal]
+    /// Lo que paga cada persona sin monto propio. Nil si todos tienen uno.
+    let each: Decimal?
+    /// Lo que nadie paga, o negativo si los montos propios pasan del total.
+    let unassigned: Decimal
+}
+
+extension PaymentsViewModel {
+
+    /// Inquilinos que viven hoy en la casa.
+    public var tenants: [HouseOccupant] {
+        house.members.filter { $0.userId.lowercased() != house.occupancy?.userId.lowercased() && $0.role != .leaseholder }
+    }
+
+    /// Meses de renta que alguien aún no tiene cobrados, hasta 12 adelante, como en `advance_rent`.
+    private func openRentMonths(of occupant: HouseOccupant) -> [String] {
+        guard let rent = house.rent else { return [] }
+        let start = max(rent.firstMonth, "\(occupant.joinedAt.prefix(7))-01")
+        return (0...12).map { Date.thisSQLMonth.addingMonths($0) }.filter {
+            $0 >= start && !house.isRentIssued($0) && house.rentShares(of: occupant.userId, month: $0).isEmpty
+        }
+    }
+
+    private func unpaidRentMonths(of userId: String) -> [String] {
+        Set(house.payments.compactMap(\.rentMonth)).sorted()
+            .filter { house.rentShares(of: userId, month: $0).contains(where: \.isUnpaid) }
+    }
+
+    /// Siguiente mes que puede adelantar el inquilino. Nil si antes debe una renta.
+    public var nextAdvanceMonth: String? {
+        guard !isTitular, let occupancy = house.occupancy, unpaidRentMonths(of: occupancy.userId).isEmpty else { return nil }
+        return openRentMonths(of: occupancy).first
+    }
+
+    /// La renta que más le importa al inquilino: la que falta, la de este mes o la última.
+    public var ownRentShare: SharedPaymentShare? {
+        guard !isTitular else { return nil }
+        let own = house.payments.filter(\.isRent).reversed().compactMap(ownShare)
+        return own.first { $0.status != .validado }
+            ?? own.first { payment(of: $0)?.rentMonth == Date.thisSQLMonth } ?? own.last
+    }
+
+    /// Quien ya se fue solo aparece si quedó debiendo.
+    public var exemptablePeople: [HouseOccupant] {
+        guard isTitular, house.rent != nil else { return [] }
+        return (tenants + house.pastMembers).filter { !exemptableMonths(of: $0.userId).isEmpty }
+    }
+
+    public func exemptableMonths(of userId: String) -> [String] {
+        unpaidRentMonths(of: userId) + (tenants.first { $0.userId == userId }.map(openRentMonths) ?? [])
+    }
+
+    public var canExempt: Bool {
+        guard let draftPersonId, let draftMonth else { return false }
+        return exemptableMonths(of: draftPersonId).contains(draftMonth)
+    }
+
+    /// Desde cuándo aplica lo capturado: el primer mes que aún no se cobra.
+    var draftRentMonth: String? {
+        let month = Date.thisSQLMonth
+        guard let rent = house.rent else {
+            guard let day = Int(draftDueDay), let today = Int(Date.now.sqlDay.suffix(2)) else { return nil }
+            return today <= day ? month : month.addingMonths(1)
+        }
+        let start = max(rent.firstMonth, month)
+        return (0...2).map { start.addingMonths($0) }.first { !house.isRentIssued($0) }
+    }
+
+    /// Nil mientras falte un dato o no sea válido. Los límites son los de `set_house_rent`.
+    var draftRent: RentDraft? {
+        guard let total = draftAmount, total > 0, total < 10_000_000_000, total == total.roundedDownToCents,
+              let day = Int(draftDueDay), (1...28).contains(day) else { return nil }
+        var amounts: [String: Decimal] = [:]
+        for tenant in tenants {
+            guard let text = draftRentAmounts[tenant.userId], !text.isEmpty else { continue }
+            guard let amount = Self.amount(text), amount >= 0, amount == amount.roundedDownToCents else { return nil }
+            amounts[tenant.userId] = amount
+        }
+        let rest = total - amounts.values.reduce(0, +)
+        let people = tenants.count - amounts.count + (house.ownerPaysRent ? 1 : 0)
+        return RentDraft(
+            total: total, dueDay: day, amounts: amounts,
+            each: people > 0 && rest >= 0 ? (rest / Decimal(people)).roundedDownToCents : nil,
+            unassigned: people > 0 ? min(rest, 0) : rest
+        )
+    }
+
+    public var canSaveRent: Bool { !isSubmitting && isTitular && draftRent.map { $0.unassigned >= 0 } == true }
+
+    public func startRent() {
+        guard isTitular else { return }
+        closeSheet()
+        draftTotal = house.rent?.total.inputText ?? ""
+        draftDueDay = house.rent.map { String($0.dueDay) } ?? "5"
+        if let month = draftRentMonth {
+            for tenant in tenants {
+                // Cero es un monto propio; vacío, parte igual.
+                draftRentAmounts[tenant.userId] = house.customRent(of: tenant.userId, month: month).map { $0 == 0 ? "0" : $0.inputText }
+            }
+        }
+        sheet = .rent
+    }
+
+    public func startExempt() {
+        guard !exemptablePeople.isEmpty else { return }
+        closeSheet()
+        sheet = .exempt
+    }
+
+    public func saveRent() async {
+        guard sheet == .rent, canSaveRent, let draft = draftRent, let month = draftRentMonth,
+              let propertyId = house.occupancy?.propertyId else { return }
+        let people = tenants.map(\.userId)
+        await submit("saveRent") { [repository] in
+            try await repository.setHouseRent(
+                propertyId: propertyId, total: draft.total, dueDay: draft.dueDay, amounts: draft.amounts
+            )
+        } wasSaved: { house in
+            func isSame(_ saved: Double?, _ sent: Decimal?) -> Bool {
+                guard let saved, let sent else { return saved == nil && sent == nil }
+                return abs(saved - NSDecimalNumber(decimal: sent).doubleValue) < 0.005
+            }
+            return isSame(house.rent?.total, draft.total) && house.rent?.dueDay == draft.dueDay
+                && people.allSatisfy { isSame(house.customRent(of: $0, month: month), draft.amounts[$0]) }
+        }
+    }
+
+    /// Crea la parte del mes y abre la hoja de siempre para avisarla.
+    public func advanceRent() async {
+        guard sheet == nil, let month = nextAdvanceMonth, let occupancy = house.occupancy else { return }
+        await submit("advanceRent") { [repository] in
+            try await repository.advanceRent(propertyId: occupancy.propertyId, month: month)
+        } wasSaved: { house in
+            !house.rentShares(of: occupancy.userId, month: month).isEmpty
+        }
+        guard sheet == nil, let share = house.rentShares(of: occupancy.userId, month: month).first(where: \.isUnpaid) else { return }
+        open(share)
+    }
+
+    public func exemptRent() async {
+        guard sheet == .exempt, canExempt, let person = draftPersonId, let month = draftMonth,
+              let propertyId = house.occupancy?.propertyId else { return }
+        await submit("exemptRent") { [repository] in
+            try await repository.exemptRent(propertyId: propertyId, userId: person, month: month)
+        } wasSaved: { house in
+            house.rentShares(of: person, month: month).contains(where: \.isExempt)
+        }
+    }
+
+    public func settleShare() async {
+        guard case .settle(let share) = sheet else { return }
+        await submit("settleShare") { [repository] in
+            try await repository.settleShare(id: share.id)
+        } wasSaved: { house in
+            house.shares.contains { $0.id == share.id && $0.status == .validado }
+        }
     }
 }
 
@@ -400,6 +614,8 @@ extension PaymentsViewModel {
         case .review:
             sheet = .review(share)
             Task { await loadReviewedReceipt() }
+        case .settle:
+            sheet = .settle(share)
         }
     }
 
@@ -411,6 +627,10 @@ extension PaymentsViewModel {
         draftDueDate = nil
         draftCategory = nil
         draftDescription = ""
+        draftDueDay = ""
+        draftRentAmounts = [:]
+        draftPersonId = nil
+        draftMonth = nil
         reviewedReceipt = .none
         removeReceipt()
     }
@@ -613,14 +833,18 @@ extension PaymentsViewModel {
         vm.house.payments = [
             SharedPayment(id: "agua", name: "Agua", totalAmount: 320, dueDate: Date.now.addingTimeInterval(day * 9).sqlDay),
             SharedPayment(id: "internet", name: "Internet", totalAmount: 600, dueDate: Date.now.sqlDay),
-            SharedPayment(id: "renta", name: "Renta", totalAmount: 6200, dueDate: Date.now.addingTimeInterval(-day * 9).sqlDay),
+            SharedPayment(id: "renta", name: "Renta", totalAmount: 6200, dueDate: Date.now.addingTimeInterval(-day * 9).sqlDay, rentMonth: Date.thisSQLMonth, rentIssued: true),
             SharedPayment(id: "gas", name: "Gas", totalAmount: 300, dueDate: Date.now.addingTimeInterval(-day * 20).sqlDay)
         ]
         vm.house.shares = [
             share("internet", "l", 200, .validado), share("internet", "t", 200, .pendiente), share("internet", "x", 200, .faltaTitular),
-            share("renta", "l", 3100, .validado), share("renta", "t", 3100, .faltaInquilino),
+            share("renta", "l", 3100, .validado), share("renta", "t", 3100, .faltaInquilino), share("renta", "x", 0, .validado), share("renta", "ex", 900, .pendiente),
             share("gas", "l", 150, .validado), share("gas", "t", 150, .validado)
         ]
+        vm.house.shares[5].exemptedAt = Date.now.ISO8601Format()
+        vm.house.pastMembers = [occupant("ex", "Lucía")]
+        vm.house.rent = HouseRent(propertyId: "p", total: 6200, dueDay: 5, firstMonth: Date.thisSQLMonth)
+        vm.house.ownerPaysRent = true
         vm.house.incidents = [
             Incident(id: "1", reportedByUserId: "t", title: "Fuga en la cocina", category: .mantenimiento, description: "Gotea la llave del fregadero.", createdAt: Date.now.ISO8601Format()),
             Incident(id: "2", reportedByUserId: "x", title: "Multa por ruido", category: .multa, description: "Llegó una multa del edificio.", status: .resuelto, paymentMode: .unico, amount: 850, dueDate: Date.now.sqlDay, createdAt: Date.now.ISO8601Format())

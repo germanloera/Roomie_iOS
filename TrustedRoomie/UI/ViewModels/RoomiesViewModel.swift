@@ -24,6 +24,7 @@ public final class RoomiesViewModel {
     public private(set) var history: [HouseOccupant] = []
     /// Salidas sin finalizar: el titular ve las de su casa; el inquilino, la suya.
     public private(set) var exitRequests: [ExitRequest] = []
+    public private(set) var paymentShares: [SharedPaymentShare] = []
     /// Primero las pendientes. Solo las lee el titular; nil mientras no se hayan podido leer.
     public private(set) var invitations: [Invitation]?
     public private(set) var writtenReviews: [Review] = []
@@ -121,6 +122,7 @@ public final class RoomiesViewModel {
         members = []
         history = []
         exitRequests = []
+        paymentShares = []
         invitations = nil
     }
 }
@@ -165,9 +167,12 @@ extension RoomiesViewModel {
             async let exits = load("getOpenExitRequests", revision) {
                 try await repository.getOpenExitRequests(propertyId: propertyId)
             } apply: { self.exitRequests = $0 }
+            async let shares = load("getPaymentShares", revision) {
+                try await repository.getPaymentShares(propertyId: propertyId)
+            } apply: { self.paymentShares = $0 }
             async let invitations = loadInvitations(propertyId, revision)
             async let residences = refreshResidences()
-            loaded = await [property, members, history, exits, invitations, residences]
+            loaded = await [property, members, history, exits, shares, invitations, residences]
         } else {
             await refreshRoleIfMovedOut()
             loaded = [await refreshResidences()]
@@ -274,6 +279,11 @@ extension RoomiesViewModel {
         case .cancelada:
             return []
         }
+    }
+
+    /// Lo que no ha avisado quien sale. No impide la salida, pero después ya no puede avisarlo.
+    public func debt(for request: ExitRequest) -> Double {
+        paymentShares.filter { $0.belongs(to: request.tenantUserId) && $0.isUnpaid }.cents / 100
     }
 
     public func reviewTarget(for occupant: HouseOccupant) -> ReviewTarget {
@@ -438,6 +448,7 @@ extension RoomiesViewModel {
         vm.invitations = role == .leaseholder ? invitations : nil
         if role == .leaseholder {
             vm.exitRequests = [ExitRequest(id: "e", tenantUserId: "x", reason: "Trabajo")]
+            vm.paymentShares = [SharedPaymentShare(id: "s", userId: "x", amount: 3100)]
         }
         return vm
     }

@@ -32,6 +32,10 @@ struct NotifyPaymentBottomSheet: View {
                 IconCircle(systemName: "creditcard")
             }
 
+            if vm.payment(of: share)?.isRent == true {
+                PaymentSheetNote(text: L10n.string("rent.informative"), systemIcon: "info.circle")
+            }
+
             if let receipt = vm.receipt.flatMap(UIImage.init(data:)) {
                 Image(uiImage: receipt)
                     .resizable()

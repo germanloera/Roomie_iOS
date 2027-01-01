@@ -67,6 +67,20 @@ struct RoomiesTests {
         #expect(vm.occupancy?.userId == "v" && vm.invitations == nil)
     }
 
+    @Test("Antes de salir se suma lo que la persona no ha avisado")
+    func exitDebt() async {
+        func share(_ user: String, _ status: PaymentShareStatusEnum, _ amount: Double) -> SharedPaymentShare {
+            SharedPaymentShare(userId: user, amount: amount, status: status)
+        }
+        server.shares = [
+            share("t", .pendiente, 100.1), share("t", .faltaInquilino, 50), share("t", .faltaTitular, 7),
+            share("t", .validado, 9), share("x", .pendiente, 30)
+        ]
+        let vm = await makeRoomies()
+        #expect(vm.debt(for: ExitRequest(id: "e", propertyId: "p", tenantUserId: "T")) == 150.1)
+        #expect(vm.debt(for: ExitRequest(id: "e", propertyId: "p", tenantUserId: "z")) == 0)
+    }
+
     // MARK: - Errores
 
     @Test("Si no se pueden leer, hay error de carga sin alerta, y reintentar lo quita")

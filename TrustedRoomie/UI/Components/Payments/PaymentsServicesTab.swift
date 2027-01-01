@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Gastos compartidos de la casa: el saldo, lo que espera al usuario y cada gasto con sus partes.
+/// Gastos compartidos de la casa: el saldo, lo que espera al usuario, la renta y cada gasto con sus partes.
 /// Equivalente en SwiftUI al composable `PaymentsServicesTab` de Jetpack Compose (`ui.components.payments`).
 struct PaymentsServicesTab: View {
     let vm: PaymentsViewModel
@@ -15,13 +15,17 @@ struct PaymentsServicesTab: View {
 
     var body: some View {
         PaymentsSection(vm: vm, errorText: "payments.load_error") {
-            if vm.house.payments.isEmpty {
-                PaymentsEmptyText(text: vm.isTitular ? "payments.empty_titular" : "payments.empty")
+            if vm.payments(.all).isEmpty {
+                DashboardGrid {
+                    rentSection
+                    PaymentsEmptyText(text: vm.isTitular ? "payments.empty_titular" : "payments.empty")
+                } blocks: {}
             } else {
                 let payments = vm.payments(filter)
                 DashboardGrid {
                     hero
                     actionsSection
+                    rentSection
                     DashboardSection(title: L10n.string("payments.section.expenses")) {
                         FilterChips(filters: PaymentFilter.allCases, selection: $filter, label: \.label)
                     }
@@ -99,15 +103,75 @@ struct PaymentsServicesTab: View {
         ShareActionButton(action: action, about: about(share)) { vm.open(share) }
     }
 
+    // MARK: - Renta
+
+    @ViewBuilder
+    private var rentSection: some View {
+        if let rent = vm.house.rent {
+            DashboardSection(
+                title: L10n.string("rent.title"),
+                actionText: vm.isTitular ? L10n.string("common.edit") : nil,
+                action: vm.startRent
+            ) {
+                FlatRow(
+                    title: L10n.string("rent.house"),
+                    subtitle: L10n.Payments.rentDueDay(rent.dueDay),
+                    leading: { IconCircle(systemName: "house") },
+                    detail: {
+                        Text(money(rent.total))
+                            .roomieFont(.bodyStrong)
+                            .foregroundStyle(Color.roomie.ink)
+                    }
+                )
+                if let share = vm.ownRentShare {
+                    FlatRow(
+                        title: paymentName(share),
+                        subtitle: "\(money(share.amount)) · \(L10n.Home.paymentDue(vm.payment(of: share)?.dueDate.shortSQLDate ?? ""))",
+                        leading: { IconCircle(systemName: "creditcard") },
+                        detail: { ShareStatusChip(status: share.status, isExempt: share.isExempt) }
+                    )
+                }
+                if let month = vm.nextAdvanceMonth {
+                    FlatRow(
+                        title: L10n.Payments.advance(month.rentMonthName),
+                        subtitle: L10n.string("rent.advance_hint"),
+                        action: { Task { await vm.advanceRent() } },
+                        leading: { IconCircle(systemName: "calendar.badge.plus") }
+                    )
+                    .disabled(vm.isSubmitting)
+                }
+                if !vm.exemptablePeople.isEmpty {
+                    FlatRow(
+                        title: L10n.string("rent.exempt"),
+                        subtitle: L10n.string("rent.exempt_hint"),
+                        action: vm.startExempt,
+                        leading: { IconCircle(systemName: "person.badge.minus") }
+                    )
+                }
+                PaymentSheetNote(text: L10n.string("rent.informative"), systemIcon: "info.circle")
+                    .padding(.top, 8)
+            }
+        } else if vm.isTitular {
+            DashboardSection(title: L10n.string("rent.title")) {
+                FlatRow(
+                    title: L10n.string("rent.set_up"),
+                    subtitle: L10n.string("rent.set_up_hint"),
+                    action: vm.startRent,
+                    leading: { IconCircle(systemName: "house") }
+                )
+            }
+        }
+    }
+
     // MARK: - Gastos
 
     private func expense(_ payment: SharedPayment) -> some View {
         let shares = vm.shares(of: payment)
-        let total = money(payment.totalAmount)
+        let total = money(payment.total(with: shares))
         let due = L10n.Home.paymentDue(payment.dueDate.shortSQLDate)
         let own = vm.ownAmount(of: payment)
         return PaymentPaymentsItem(
-            title: payment.name,
+            title: payment.displayName,
             dueText: own == nil ? due : "\(due) · \(L10n.Payments.ofTotal(total))",
             amount: own.map(money) ?? total,
             isSettled: vm.isSettled(payment),
@@ -118,6 +182,7 @@ struct PaymentsServicesTab: View {
                     name: vm.name(of: share),
                     amount: money(share.amount),
                     status: share.status,
+                    isExempt: share.isExempt,
                     action: vm.action(for: share),
                     about: about(share),
                     isLast: share.id == shares.last?.id
@@ -128,7 +193,7 @@ struct PaymentsServicesTab: View {
 
     // MARK: - Ayudas
 
-    private func paymentName(_ share: SharedPaymentShare) -> String { vm.payment(of: share)?.name ?? "" }
+    private func paymentName(_ share: SharedPaymentShare) -> String { vm.payment(of: share)?.displayName ?? "" }
 
     /// El titular revisa a varias personas; el inquilino solo avisa lo suyo.
     private func about(_ share: SharedPaymentShare) -> String {

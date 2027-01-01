@@ -12,7 +12,6 @@ public enum BottomSheetRoute: Identifiable {
     case logout(userEmail: String, onLogout: (() -> Void)? = nil, onCancel: (() -> Void)? = nil)
     case deleteListing(listingTitle: String = L10n.string("sample.listing_title"), onDelete: (() -> Void)? = nil, onCancel: (() -> Void)? = nil)
     case notifyLeave(reason: String = LeaveReason.cambioDeCiudad.label, onConfirm: (() -> Void)? = nil, onCancel: (() -> Void)? = nil)
-    case updateRent(onNotify: ((String, String) -> Void)? = nil)
     case custom(id: String = UUID().uuidString, showDragHandle: Bool = true, canDismiss: () -> Bool = { true }, content: AnyView)
 
     public var id: String {
@@ -23,8 +22,6 @@ public enum BottomSheetRoute: Identifiable {
             return "deleteListing_\(title)"
         case .notifyLeave(let reason, _, _):
             return "notifyLeave_\(reason)"
-        case .updateRent:
-            return "updateRent"
         case .custom(let id, _, _, _):
             return "custom_\(id)"
         }
@@ -124,28 +121,6 @@ public struct BottomSheetGraphModifier: ViewModifier {
                                     onConfirm: {
                                         router.dismissBottomSheet()
                                         onConfirm?()
-                                    }
-                                )
-                            }
-
-                        case .updateRent(let onNotify):
-                            BaseBottomSheet(
-                                isPresented: Binding(
-                                    get: { router.activeBottomSheet != nil },
-                                    set: { if !$0 { router.dismissBottomSheet() } }
-                                ),
-                                showDragHandle: false,
-                                onDismissRequest: {
-                                    router.dismissBottomSheet()
-                                }
-                            ) {
-                                UpdateRentBottomSheetContent(
-                                    onClose: {
-                                        router.dismissBottomSheet()
-                                    },
-                                    onNotify: { newAmount, comment in
-                                        router.dismissBottomSheet()
-                                        onNotify?(newAmount, comment)
                                     }
                                 )
                             }

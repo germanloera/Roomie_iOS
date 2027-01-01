@@ -110,6 +110,7 @@ struct HomeDashboard: View {
             DashboardGrid {
                 hero
             } blocks: {
+                lateRentAlert
                 overdueAlert
                 incidentsAlert
                 if state.isTitular {
@@ -138,7 +139,7 @@ private func previewState(_ role: OccupantRoleEnum) -> HomeUiState {
             HouseTask(id: "2", title: "Regar las plantas", assignedToUserId: "l", done: true, users: User(name: "Mariana"))
         ],
         upcomingPayments: [
-            SharedPayment(id: "1", name: "Renta", totalAmount: 6200, dueDate: "2026-01-05"),
+            SharedPayment(id: "1", name: "Renta", totalAmount: 6200, dueDate: "2026-01-05", rentMonth: "2026-01-01", rentIssued: true),
             SharedPayment(id: "2", name: "Internet", totalAmount: 599, dueDate: today)
         ],
         incidents: [Incident(id: "1", title: "Cristal roto")],

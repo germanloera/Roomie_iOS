@@ -27,6 +27,11 @@ extension String {
     /// Solo el mes corto: "jul".
     var sqlShortMonth: String { sqlDate(.dateTime.month(.abbreviated)) }
 
+    /// Mes de una renta: "julio", o "julio 2027" si no es de este año.
+    var rentMonthName: String {
+        hasPrefix(Date.now.sqlDay.prefix(4)) ? sqlDate(.dateTime.month(.wide)) : sqlDate(.dateTime.month(.wide).year())
+    }
+
     private func sqlDate(_ format: Date.FormatStyle) -> String {
         // Se interpreta y se muestra en la misma zona para que un `date` no cambie de día.
         let strategy = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
@@ -48,7 +53,20 @@ nonisolated extension String {
     }
 }
 
+nonisolated extension String {
+    /// Suma meses a un `yyyy-MM-01`.
+    func addingMonths(_ count: Int) -> String {
+        let parts = split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return self }
+        let months = parts[0] * 12 + parts[1] - 1 + count
+        return String(format: "%04d-%02d-01", months / 12, months % 12 + 1)
+    }
+}
+
 nonisolated extension Date {
+    /// `yyyy-MM-01` del mes en curso.
+    static var thisSQLMonth: String { "\(Date.now.sqlDay.prefix(7))-01" }
+
     /// `HH:mm` de la hora local, en 24 horas.
     var sqlTime: String {
         String(formatted(Date.ISO8601FormatStyle(timeZone: .current).time(includingFractionalSeconds: false)).prefix(5))

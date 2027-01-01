@@ -17,6 +17,12 @@ nonisolated public struct SharedPayment: Codable, Identifiable, Hashable, Sendab
     public var dueDate: String
     public var createdAt: String
     public var updatedAt: String
+    /// Mes de la renta, `yyyy-MM-01`. Nil en los demás gastos.
+    public var rentMonth: String?
+    /// Diferencia que se cobra a quien ya había pagado cuando cambió el reparto.
+    public var rentAdjustment: Bool?
+    /// Falso mientras solo lo tiene quien adelantó el mes.
+    public var rentIssued: Bool?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -27,6 +33,9 @@ nonisolated public struct SharedPayment: Codable, Identifiable, Hashable, Sendab
         case dueDate = "due_date"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case rentMonth = "rent_month"
+        case rentAdjustment = "rent_adjustment"
+        case rentIssued = "rent_issued"
     }
 
     public init(
@@ -37,7 +46,10 @@ nonisolated public struct SharedPayment: Codable, Identifiable, Hashable, Sendab
         totalAmount: Double = 0,
         dueDate: String = "",
         createdAt: String = "",
-        updatedAt: String = ""
+        updatedAt: String = "",
+        rentMonth: String? = nil,
+        rentAdjustment: Bool? = nil,
+        rentIssued: Bool? = nil
     ) {
         self.id = id
         self.propertyId = propertyId
@@ -47,6 +59,9 @@ nonisolated public struct SharedPayment: Codable, Identifiable, Hashable, Sendab
         self.dueDate = dueDate
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.rentMonth = rentMonth
+        self.rentAdjustment = rentAdjustment
+        self.rentIssued = rentIssued
     }
 
     public func copy(
@@ -57,7 +72,10 @@ nonisolated public struct SharedPayment: Codable, Identifiable, Hashable, Sendab
         totalAmount: Double? = nil,
         dueDate: String? = nil,
         createdAt: String? = nil,
-        updatedAt: String? = nil
+        updatedAt: String? = nil,
+        rentMonth: String? = nil,
+        rentAdjustment: Bool? = nil,
+        rentIssued: Bool? = nil
     ) -> SharedPayment {
         SharedPayment(
             id: id ?? self.id,
@@ -67,7 +85,10 @@ nonisolated public struct SharedPayment: Codable, Identifiable, Hashable, Sendab
             totalAmount: totalAmount ?? self.totalAmount,
             dueDate: dueDate ?? self.dueDate,
             createdAt: createdAt ?? self.createdAt,
-            updatedAt: updatedAt ?? self.updatedAt
+            updatedAt: updatedAt ?? self.updatedAt,
+            rentMonth: rentMonth ?? self.rentMonth,
+            rentAdjustment: rentAdjustment ?? self.rentAdjustment,
+            rentIssued: rentIssued ?? self.rentIssued
         )
     }
 }

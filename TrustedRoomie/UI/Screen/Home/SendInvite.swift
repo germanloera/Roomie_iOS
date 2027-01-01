@@ -22,7 +22,7 @@ public struct SendInvite: View {
     public init(chat: ChatSummary, listing: ListingWithProperty) {
         name = chat.otherName
         self.listing = listing
-        _vm = State(initialValue: SendInviteViewModel(chatId: chat.chatId, listingPrice: listing.price))
+        _vm = State(initialValue: SendInviteViewModel(chatId: chat.chatId, listingPrice: listing.price, propertyId: listing.propertyId))
     }
 
     public var body: some View {
@@ -53,21 +53,37 @@ public struct SendInvite: View {
                         router?.navigate(to: HomeRoute.ListingDetails(id: listing.id.orEmpty, listing: listing))
                     }
 
+                    if vm.loadFailed {
+                        LoadErrorNotice(spacing: 8) { await vm.loadHouseRent() }
+                    }
+
                     // Acuerdos
                     FutureDatePicker(label: "roomies.invite.entry_date", date: $vm.moveInDate)
 
                     InputWithLabel(label: "invitation.monthly_price", text: $vm.monthlyPrice, format: .currency())
+                    if vm.houseRent != nil {
+                        PaymentSheetNote(text: L10n.string("invitation.rent_hint"))
+                    }
                     InputWithLabel(label: "invitation.deposit", text: $vm.deposit, format: .currency())
                     InputWithLabel(
                         label: "invitation.minimum_stay",
                         text: $vm.minimumStayMonths,
                         format: .number(allowDecimals: false)
                     )
-                    InputWithLabel(
-                        label: "invitation.payment_day_range",
-                        text: $vm.paymentDueDay,
-                        format: .number(allowDecimals: false)
-                    )
+                    if let rent = vm.houseRent {
+                        // El día es el mismo para toda la casa.
+                        FlatRow(
+                            title: L10n.string("rent.title"),
+                            subtitle: L10n.Payments.rentDueDay(rent.dueDay),
+                            leading: { IconCircle(systemName: "calendar") }
+                        )
+                    } else {
+                        InputWithLabel(
+                            label: "invitation.payment_day_range",
+                            text: $vm.paymentDueDay,
+                            format: .number(allowDecimals: false)
+                        )
+                    }
 
                     // Campo mensaje de bienvenida
                     InputWithLabel(
@@ -111,6 +127,7 @@ public struct SendInvite: View {
                 .formSubmitState(isEnabled: vm.canSend, isSubmitting: vm.isSending)
         }
         .errorAlert($vm.errorMessage)
+        .task { await vm.loadHouseRent() }
         .onAppear { isVisible = true }
         .onDisappear { isVisible = false }
     }

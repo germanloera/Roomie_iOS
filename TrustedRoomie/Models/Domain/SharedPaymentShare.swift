@@ -22,6 +22,8 @@ nonisolated public struct SharedPaymentShare: Codable, Identifiable, Hashable, S
     public var titularConfirmedAt: String?
     public var createdAt: String
     public var updatedAt: String
+    /// El titular perdonó esta parte: cuenta como pagada, pero no como cobrada.
+    public var exemptedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -37,6 +39,7 @@ nonisolated public struct SharedPaymentShare: Codable, Identifiable, Hashable, S
         case titularConfirmedAt = "titular_confirmed_at"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case exemptedAt = "exempted_at"
     }
 
     public init(
@@ -52,7 +55,8 @@ nonisolated public struct SharedPaymentShare: Codable, Identifiable, Hashable, S
         tenantReportedAt: String? = nil,
         titularConfirmedAt: String? = nil,
         createdAt: String = "",
-        updatedAt: String = ""
+        updatedAt: String = "",
+        exemptedAt: String? = nil
     ) {
         self.id = id
         self.sharedPaymentId = sharedPaymentId
@@ -67,6 +71,7 @@ nonisolated public struct SharedPaymentShare: Codable, Identifiable, Hashable, S
         self.titularConfirmedAt = titularConfirmedAt
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.exemptedAt = exemptedAt
     }
 
     public func copy(
@@ -82,7 +87,8 @@ nonisolated public struct SharedPaymentShare: Codable, Identifiable, Hashable, S
         tenantReportedAt: String? = nil,
         titularConfirmedAt: String? = nil,
         createdAt: String? = nil,
-        updatedAt: String? = nil
+        updatedAt: String? = nil,
+        exemptedAt: String? = nil
     ) -> SharedPaymentShare {
         SharedPaymentShare(
             id: id ?? self.id,
@@ -97,7 +103,8 @@ nonisolated public struct SharedPaymentShare: Codable, Identifiable, Hashable, S
             tenantReportedAt: tenantReportedAt ?? self.tenantReportedAt,
             titularConfirmedAt: titularConfirmedAt ?? self.titularConfirmedAt,
             createdAt: createdAt ?? self.createdAt,
-            updatedAt: updatedAt ?? self.updatedAt
+            updatedAt: updatedAt ?? self.updatedAt,
+            exemptedAt: exemptedAt ?? self.exemptedAt
         )
     }
 }

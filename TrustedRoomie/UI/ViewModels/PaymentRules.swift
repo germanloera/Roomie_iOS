@@ -31,11 +31,27 @@ struct PaymentProgress {
 extension SharedPayment {
     /// Lo que vence hoy aún no está vencido.
     var isPastDue: Bool { dueDate < Date.now.sqlDay }
+
+    var isRent: Bool { rentMonth != nil }
+
+    /// El servidor guarda el nombre de la renta en español; aquí se arma en el idioma del usuario.
+    var displayName: String {
+        guard let month = rentMonth?.rentMonthName else { return name }
+        return rentAdjustment == true ? L10n.Payments.rentAdjustment(month) : L10n.Payments.rent(month)
+    }
+
+    /// Un mes adelantado solo lleva las partes de quienes lo adelantaron, no el total de la casa.
+    func total(with shares: [SharedPaymentShare]) -> Double {
+        guard isRent, rentIssued != true else { return totalAmount }
+        return shares.filter { $0.sharedPaymentId == id }.cents / 100
+    }
 }
 
 extension SharedPaymentShare {
     /// Falta que la pague o la reporte quien la debe.
     var isUnpaid: Bool { status == .pendiente || status == .faltaInquilino }
+
+    var isExempt: Bool { exemptedAt != nil }
 
     /// La base guarda los ids en minúsculas y Auth los entrega en mayúsculas.
     func belongs(to userId: String?) -> Bool { self.userId.lowercased() == userId?.lowercased() }
@@ -50,7 +66,8 @@ extension [SharedPaymentShare] {
     var progress: PaymentProgress {
         PaymentProgress(
             paidCents: filter { share in
-                guard share.status == .validado, let date = share.titularConfirmedAt?.serverDate else { return false }
+                // Lo exento está liquidado, pero nadie lo pagó.
+                guard share.status == .validado, !share.isExempt, let date = share.titularConfirmedAt?.serverDate else { return false }
                 return Calendar.current.isDate(date, equalTo: .now, toGranularity: .month)
             }.cents,
             pendingCents: filter { $0.status != .validado }.cents

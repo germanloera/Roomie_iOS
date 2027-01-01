@@ -60,7 +60,7 @@ struct PaymentSheetSummary<Leading: View>: View {
 
     var body: some View {
         FlatRow(
-            title: payment?.name ?? "",
+            title: payment?.displayName ?? "",
             subtitle: payment.map { L10n.Home.paymentDue($0.dueDate.shortSQLDate) } ?? "",
             leading: { leading },
             detail: {

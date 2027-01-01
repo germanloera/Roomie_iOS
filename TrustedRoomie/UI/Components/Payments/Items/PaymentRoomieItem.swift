@@ -13,6 +13,7 @@ public struct PaymentRoomieItem: View {
     public var name: String
     public var amount: String
     public var status: PaymentShareStatusEnum
+    public var isExempt: Bool
     public var action: ShareAction?
     /// De qué es la acción, para VoiceOver.
     public var about: String
@@ -25,6 +26,7 @@ public struct PaymentRoomieItem: View {
         name: String,
         amount: String,
         status: PaymentShareStatusEnum,
+        isExempt: Bool = false,
         action: ShareAction? = nil,
         about: String = "",
         isLast: Bool = false,
@@ -33,6 +35,7 @@ public struct PaymentRoomieItem: View {
         self.name = name
         self.amount = amount
         self.status = status
+        self.isExempt = isExempt
         self.action = action
         self.about = about
         self.isLast = isLast
@@ -67,7 +70,7 @@ public struct PaymentRoomieItem: View {
                     if let action {
                         ShareActionButton(action: action, about: about) { onAction?() }
                     } else {
-                        statusChip
+                        ShareStatusChip(status: status, isExempt: isExempt)
                     }
                 }
             }
@@ -83,10 +86,16 @@ public struct PaymentRoomieItem: View {
         }
         .frame(maxWidth: .infinity)
     }
+}
 
-    @ViewBuilder
-    private var statusChip: some View {
+/// Estado de una parte.
+struct ShareStatusChip: View {
+    let status: PaymentShareStatusEnum
+    var isExempt = false
+
+    var body: some View {
         switch status {
+        case _ where isExempt: GreenChip(text: "payments.status.exempt", systemIcon: "hand.thumbsup")
         case .validado: GreenChip(text: "payments.status.validated")
         case .faltaTitular: YellowChip(text: "payments.status.to_validate")
         case .pendiente, .faltaInquilino: Chip(text: "common.pending")
@@ -94,14 +103,13 @@ public struct PaymentRoomieItem: View {
     }
 }
 
-/// Botón para avisar o revisar una parte. VoiceOver dice de qué es: todos se llaman igual.
+/// Botón para avisar, revisar o saldar una parte. VoiceOver dice de qué es: todos se llaman igual.
 struct ShareActionButton: View {
     let action: ShareAction
     let about: String
     let onTap: () -> Void
 
     var body: some View {
-        let text = L10n.string(action == .notify ? "payments.notify_payment" : "payments.review")
         Button(action: onTap) {
             Text(text)
                 .roomieFont(.captionStrong)
@@ -115,6 +123,14 @@ struct ShareActionButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: "\(text), \(about)"))
+    }
+
+    private var text: String {
+        switch action {
+        case .notify: L10n.string("payments.notify_payment")
+        case .review: L10n.string("payments.review")
+        case .settle: L10n.string("payments.settle")
+        }
     }
 }
 

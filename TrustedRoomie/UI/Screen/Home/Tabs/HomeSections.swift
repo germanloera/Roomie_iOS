@@ -26,9 +26,9 @@ extension HomeDashboard {
     private var tenantMessage: String {
         if let next = state.nextPayment {
             let date = next.dueDate.shortSQLDate
-            return state.overduePayments.contains(next)
-                ? L10n.Home.paymentWasDue(next.name, date)
-                : L10n.Home.nextPayment(next.name, date)
+            return next.isPastDue
+                ? L10n.Home.paymentWasDue(next.displayName, date)
+                : L10n.Home.nextPayment(next.displayName, date)
         }
         return L10n.string(state.pending > 0 ? "home.hero.awaiting_host" : "home.hero.caught_up")
     }
@@ -51,12 +51,32 @@ extension HomeDashboard {
     // MARK: - Avisos
 
     @ViewBuilder
+    var lateRentAlert: some View {
+        let late = state.lateRents
+        if !late.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                AttentionCard(
+                    title: L10n.Home.lateRent(late.count),
+                    detail: late.map { payment, share in
+                        let who = state.isTitular ? state.occupantName(share.userId) : money(share.amount)
+                        return [who, payment.displayName].compactMap { $0 }.joined(separator: " · ")
+                    }.joined(separator: ", "),
+                    systemIcon: "house",
+                    tone: .urgent,
+                    action: onShowPayments
+                )
+                PaymentSheetNote(text: L10n.string("rent.informative"))
+            }
+        }
+    }
+
+    @ViewBuilder
     var overdueAlert: some View {
         let overdue = state.overduePayments
         if !overdue.isEmpty {
             AttentionCard(
                 title: L10n.Home.overduePayments(overdue.count),
-                detail: overdue.map(\.name).joined(separator: ", "),
+                detail: overdue.map(\.displayName).joined(separator: ", "),
                 systemIcon: "creditcard",
                 tone: .urgent,
                 action: onShowPayments
@@ -125,7 +145,7 @@ extension HomeDashboard {
         ) {
             ForEach(payments) { payment in
                 FlatRow(
-                    title: payment.name,
+                    title: payment.displayName,
                     subtitle: L10n.Home.paymentDue(payment.dueDate.shortSQLDate),
                     action: onShowPayments,
                     detail: {

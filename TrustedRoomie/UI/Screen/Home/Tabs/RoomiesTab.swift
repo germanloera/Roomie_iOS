@@ -115,6 +115,7 @@ private struct RoomiesContent: View {
             name: vm.isTitular ? vm.members.first { $0.userId == request.tenantUserId }?.displayName : nil,
             actions: vm.exitActions(for: request),
             isTitular: vm.isTitular,
+            debt: vm.debt(for: request),
             isSubmitting: vm.isSubmitting
         ) { action, date in
             Task { await vm.perform(action, on: request, date: date) }

@@ -37,6 +37,7 @@ struct PaymentsTests {
         server.pastMembers = [HouseOccupant(id: "o-ex", propertyId: "p", userId: "ex", user: OccupantUser(name: "Eva"))]
         server.payments = [SharedPayment(id: "g", propertyId: "p", name: "Gas", totalAmount: 100, dueDate: "2027-01-10")]
         server.shares = [share("l", .validado), share("t"), share("x")]
+        server.propertySummary = PropertySummary(id: "p", name: "Casa", zone: nil, city: "CDMX", ownerLivesInProperty: true)
     }
 
     /// "l" es el titular; "t" y "x", inquilinos.
@@ -363,6 +364,168 @@ struct PaymentsTests {
         await vm.createPayment()
         #expect(vm.sheetErrorMessage == error.errorDescription)
         #expect(vm.sheetErrorMessage?.contains("payments.error") == false)
+    }
+
+    // MARK: - Renta
+
+    private let month = Date.thisSQLMonth
+
+    private func rentPayment(_ id: String, _ offset: Int = 0, issued: Bool = true, due: Int = 3) -> SharedPayment {
+        SharedPayment(
+            id: id, propertyId: "p", name: "Renta", totalAmount: 9000, dueDate: day(due + offset * 30),
+            rentMonth: month.addingMonths(offset), rentIssued: issued
+        )
+    }
+
+    private func setRent(_ payments: [SharedPayment] = [], _ shares: [SharedPaymentShare] = []) {
+        server.rent = HouseRent(propertyId: "p", total: 9000, dueDay: 5, firstMonth: month)
+        server.payments = payments
+        server.shares = shares
+    }
+
+    @Test("Sumar meses cruza el año")
+    func months() {
+        #expect("2026-12-01".addingMonths(1) == "2027-01-01")
+        #expect("2026-07-01".addingMonths(12) == "2027-07-01")
+    }
+
+    @Test("El reparto toma primero los montos propios y avisa lo que falta o sobra")
+    func rentSplit() async throws {
+        let vm = await makePayments("l")
+        vm.startRent()
+        #expect(vm.sheet == .rent && !vm.canSaveRent)
+        vm.draftTotal = "100"
+        #expect(vm.draftRent?.each == Decimal(string: "33.33"))
+        vm.draftRentAmounts["t"] = "40"
+        #expect(vm.draftRent?.each == 30 && vm.draftRent?.amounts == ["t": 40] && vm.canSaveRent)
+        // Cero es un monto propio.
+        vm.draftRentAmounts["x"] = "0"
+        #expect(vm.draftRent?.each == 60)
+        vm.draftRentAmounts["x"] = "60.01"
+        #expect(try #require(vm.draftRent).unassigned < 0 && !vm.canSaveRent)
+        vm.draftRentAmounts["x"] = "abc"
+        #expect(vm.draftRent == nil)
+        vm.draftRentAmounts["x"] = ""
+        for day in ["", "0", "29"] {
+            vm.draftDueDay = day
+            #expect(!vm.canSaveRent, "\(day)")
+        }
+
+        server.propertySummary?.ownerLivesInProperty = false
+        await vm.refresh()
+        vm.draftDueDay = "5"
+        vm.draftRentAmounts["x"] = "10"
+        #expect(vm.draftRent?.each == nil && vm.draftRent?.unassigned == 50 && vm.canSaveRent)
+    }
+
+    @Test("Guardar la renta envía todo junto; el formulario trae lo vigente desde el mes sin cobrar")
+    func savesRent() async {
+        setRent([rentPayment("r")], [part("r", "t")])
+        server.rentAmounts = [
+            HouseRentAmount(userId: "t", fromMonth: month, amount: 2000),
+            HouseRentAmount(userId: "t", fromMonth: month.addingMonths(1), amount: 2500.5),
+            HouseRentAmount(userId: "x", fromMonth: month, amount: 0)
+        ]
+        let vm = await makePayments("l")
+        vm.startRent()
+        #expect(vm.draftRentMonth == month.addingMonths(1))
+        #expect(vm.draftTotal == "9000" && vm.draftDueDay == "5" && vm.draftRentAmounts == ["t": "2500.5", "x": "0"])
+        vm.draftRentAmounts["x"] = ""
+        await vm.saveRent()
+        #expect(server.writes == ["rent p 9000 5 [\"t=2500.5\"]"])
+        #expect(vm.sheet == nil && vm.draftRentAmounts.isEmpty)
+
+        let tenant = await makePayments("t")
+        tenant.startRent()
+        tenant.startExempt()
+        #expect(tenant.sheet == nil)
+    }
+
+    @Test("Si falla, la renta conserva la hoja y lo capturado")
+    func rentFails() async {
+        let vm = await makePayments("l")
+        vm.startRent()
+        vm.draftTotal = "9000"
+        server.paymentError = PaymentError.rentBelowCustom
+        await vm.saveRent()
+        #expect(vm.sheet == .rent && vm.draftTotal == "9000")
+        #expect(vm.sheetErrorMessage == PaymentError.rentBelowCustom.errorDescription)
+    }
+
+    @Test("Adelantar crea la parte del siguiente mes y abre la hoja de siempre")
+    func advances() async {
+        setRent([rentPayment("r")], [part("r", "t")])
+        let vm = await makePayments("t")
+        // Primero la que ya debe.
+        #expect(vm.nextAdvanceMonth == nil)
+        await vm.advanceRent()
+        #expect(server.writes.isEmpty)
+
+        server.shares = [part("r", "t", .faltaTitular)]
+        await vm.refresh()
+        let next = month.addingMonths(1)
+        #expect(vm.nextAdvanceMonth == next)
+        server.onPaymentSaved = { [server] in
+            server.payments.append(self.rentPayment("n", 1, issued: false))
+            server.shares.append(self.part("n", "t"))
+        }
+        await vm.advanceRent()
+        #expect(server.writes == ["advance p \(next)"])
+        #expect(vm.sheet == .notify(part("n", "t")))
+    }
+
+    @Test("Si adelantar falla, el error va a la pestaña")
+    func advanceFails() async {
+        setRent()
+        let vm = await makePayments("t")
+        server.paymentError = PaymentError.nothingToPay
+        await vm.advanceRent()
+        #expect(vm.sheet == nil && vm.errorMessage == PaymentError.nothingToPay.errorDescription)
+    }
+
+    @Test("Un mes adelantado solo lo ve quien lo adelantó, y su total no es el de la casa")
+    func advancedMonth() async {
+        setRent([rentPayment("n", 1, issued: false)], [part("n", "x", .validado, amount: 3000)])
+        let other = await makePayments("t"), own = await makePayments("x"), titular = await makePayments("l")
+        #expect(other.payments(.all).isEmpty)
+        #expect(own.payments(.all).count == 1 && titular.payments(.all).count == 1)
+        #expect(titular.house.payments[0].total(with: titular.house.shares) == 3000)
+        #expect(rentPayment("r").total(with: []) == 9000)
+    }
+
+    @Test("Se exenta lo que nadie ha avisado, también a quien se fue debiendo; lo exento no cuenta como cobrado")
+    func exempts() async {
+        var paid = part("r", "x", .validado, amount: 3000)
+        paid.titularConfirmedAt = Date.now.ISO8601Format()
+        setRent([rentPayment("r")], [part("r", "t"), paid, part("r", "ex")])
+        let vm = await makePayments("l")
+        #expect(vm.progress.paid == 3000)
+        #expect(vm.exemptablePeople.map(\.userId) == ["t", "x", "ex"])
+        #expect(vm.exemptableMonths(of: "t").first == month && vm.exemptableMonths(of: "t").count == 13)
+        #expect(vm.exemptableMonths(of: "x").first == month.addingMonths(1))
+        #expect(vm.exemptableMonths(of: "ex") == [month])
+
+        vm.startExempt()
+        #expect(!vm.canExempt)
+        vm.draftPersonId = "t"
+        vm.draftMonth = month
+        await vm.exemptRent()
+        #expect(server.writes == ["exempt p t \(month)"] && vm.sheet == nil)
+
+        server.shares[1].exemptedAt = paid.titularConfirmedAt
+        await vm.refresh()
+        #expect(vm.progress.paid == 0)
+    }
+
+    @Test("El titular salda lo que debe quien ya se fue, sin contarlo entre los avisos por revisar")
+    func settles() async {
+        server.shares.append(share("ex"))
+        let vm = await makePayments("l")
+        #expect(vm.action(for: share("ex")) == .settle && vm.sharesToAct.isEmpty)
+        #expect(vm.action(for: share("ex", .validado)) == nil)
+        vm.open(share("ex"))
+        await vm.settleShare()
+        #expect(server.writes == ["settle s-ex"] && vm.sheet == nil)
     }
 
     // MARK: - Incidentes

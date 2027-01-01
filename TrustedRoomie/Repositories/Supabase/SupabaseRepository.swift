@@ -83,6 +83,13 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func createSharedPayment(id: String, propertyId: String, name: String, total: Decimal, dueDate: String) async throws
     func reportPayment(shareId: String, evidencePath: String?) async throws
     func reviewPayment(shareId: String, accept: Bool) async throws
+    func getHouseRent(propertyId: String) async throws -> HouseRent?
+    func getRentAmounts(propertyId: String) async throws -> [HouseRentAmount]
+    func setHouseRent(propertyId: String, total: Decimal, dueDay: Int, amounts: [String: Decimal]) async throws
+    func getRentEqualShare(propertyId: String) async throws -> Double?
+    func advanceRent(propertyId: String, month: String) async throws
+    func exemptRent(propertyId: String, userId: String, month: String) async throws
+    func settleShare(id: String) async throws
     func getIncidents(propertyId: String) async throws -> [Incident]
     func createIncident(id: String, propertyId: String, title: String, category: IncidentCategoryEnum, description: String) async throws
     func resolveIncident(id: String) async throws

@@ -74,7 +74,7 @@ extension HomeUiState {
 
     /// El inquilino ve lo que le toca; el titular, el total del gasto.
     func amountToShow(_ payment: SharedPayment) -> Double {
-        isTitular ? payment.totalAmount : ownShare(of: payment)?.amount ?? payment.totalAmount
+        isTitular ? payment.total(with: shares) : ownShare(of: payment)?.amount ?? payment.totalAmount
     }
 
     /// Lo próximo que le toca pagar al inquilino.
@@ -82,11 +82,23 @@ extension HomeUiState {
         pendingPayments.first { ownShare(of: $0)?.isUnpaid == true }
     }
 
-    /// Gastos vencidos sin pagar: el inquilino, los suyos; el titular, los que deben los demás.
+    /// Gastos vencidos sin pagar: el inquilino, los suyos; el titular, los que deben los demás. La renta lleva su propio aviso.
     var overduePayments: [SharedPayment] {
         pendingPayments.filter { payment in
-            payment.isPastDue && relevantShares.contains { $0.sharedPaymentId == payment.id && $0.isUnpaid }
+            payment.isPastDue && !payment.isRent && relevantShares.contains { $0.sharedPaymentId == payment.id && $0.isUnpaid }
         }
+    }
+
+    /// Rentas vencidas que nadie ha avisado, primero la más antigua: las propias, o las de los demás para el titular.
+    var lateRents: [(payment: SharedPayment, share: SharedPaymentShare)] {
+        pendingPayments.filter { $0.isRent && $0.isPastDue }.flatMap { payment in
+            relevantShares.filter { $0.sharedPaymentId == payment.id && $0.isUnpaid }.map { (payment, $0) }
+        }
+    }
+
+    /// Nil si ya no vive en la casa.
+    func occupantName(_ userId: String) -> String? {
+        occupants.first { $0.userId.lowercased() == userId.lowercased() }?.displayName
     }
 
     /// Lo que debe cada roomie del titular, primero quien necesita atención.

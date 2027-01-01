@@ -371,6 +371,28 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         try await pay("report \(shareId) \(evidencePath ?? "null")")
     }
     func reviewPayment(shareId: String, accept: Bool) async throws { try await pay("review \(shareId) \(accept)") }
+
+    var rent: HouseRent?
+    var rentAmounts: [HouseRentAmount] = []
+    var equalShare: Double?
+    /// Con false, falla la lectura de la renta.
+    var canReadRent = true
+
+    func getHouseRent(propertyId: String) async throws -> HouseRent? {
+        if !canReadRent { throw Failure() }
+        return rent
+    }
+    func getRentAmounts(propertyId: String) async throws -> [HouseRentAmount] { rentAmounts }
+    func getRentEqualShare(propertyId: String) async throws -> Double? { equalShare }
+    func setHouseRent(propertyId: String, total: Decimal, dueDay: Int, amounts: [String: Decimal]) async throws {
+        try await pay("rent \(propertyId) \(total) \(dueDay) \(amounts.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" })")
+    }
+    func advanceRent(propertyId: String, month: String) async throws { try await pay("advance \(propertyId) \(month)") }
+    func exemptRent(propertyId: String, userId: String, month: String) async throws {
+        try await pay("exempt \(propertyId) \(userId) \(month)")
+    }
+    func settleShare(id: String) async throws { try await pay("settle \(id)") }
+
     func createIncident(id: String, propertyId: String, title: String, category: IncidentCategoryEnum, description: String) async throws {
         try await pay("incident \(id) \(propertyId) \(title) \(category.rawValue) \(description)")
     }

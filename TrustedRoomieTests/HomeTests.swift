@@ -272,6 +272,22 @@ struct HomeTests {
         #expect(titular(.faltaTitular, by: "t").isEmpty)
     }
 
+    @Test("La renta vencida lleva su propio aviso y no se repite en el general")
+    func lateRent() {
+        var rent = payment("renta", -1)
+        rent.rentMonth = "2026-01-01"
+        let payments = [rent, payment("gas", -1)]
+        func late(_ role: OccupantRoleEnum, _ status: PaymentShareStatusEnum) -> HomeUiState {
+            state(role, payments: payments, shares: payments.flatMap { [share(10, status, of: $0.id), share(10, status, of: $0.id, by: "l")] })
+        }
+        for role in [OccupantRoleEnum.leaseholder, .tenant] {
+            let unpaid = late(role, .pendiente)
+            #expect(unpaid.lateRents.map(\.share.userId) == ["t"])
+            #expect(unpaid.overduePayments.map(\.id) == ["gas"])
+            #expect(late(role, .faltaTitular).lateRents.isEmpty)
+        }
+    }
+
     // MARK: - Saldos
 
     @Test("Los saldos suman lo que falta validar y ponen primero lo urgente, sin el titular")

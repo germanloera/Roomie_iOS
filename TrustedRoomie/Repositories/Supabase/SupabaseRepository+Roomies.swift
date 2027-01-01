@@ -76,7 +76,7 @@ public extension SupabaseRepository {
         let client = await provider.awaitClient()
         return try await client
             .from("properties")
-            .select("id, name, zone, city")
+            .select("id, name, zone, city, owner_lives_in_property")
             .eq("id", value: id)
             .single()
             .execute()

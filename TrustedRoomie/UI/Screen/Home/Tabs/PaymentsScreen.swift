@@ -72,6 +72,9 @@ public struct PaymentsScreen: View {
             case .review(let share): ReviewPaymentBottomSheet(vm: vm, share: share)
             case .incident: IncidentBottomSheet(vm: vm)
             case .resolve(let incident): ResolveIncidentBottomSheet(vm: vm, incident: incident)
+            case .rent: RentBottomSheet(vm: vm)
+            case .exempt: ExemptRentBottomSheet(vm: vm)
+            case .settle(let share): SettleShareBottomSheet(vm: vm, share: share)
             }
         }
     }
@@ -87,7 +90,7 @@ public struct PaymentsScreen: View {
     /// Las hojas altas abren completas para no esconder los botones.
     private func detents(for sheet: PaymentSheet?) -> Set<PresentationDetent> {
         switch sheet {
-        case .review, .incident: [.large]
+        case .review, .incident, .rent: [.large]
         default: [.medium, .large]
         }
     }

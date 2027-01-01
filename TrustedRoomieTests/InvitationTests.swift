@@ -53,6 +53,31 @@ struct InvitationTests {
         }
     }
 
+    @Test("Con renta de la casa propone la parte igual y su día, y no envía hasta saberlo")
+    func houseRent() async {
+        let form = SendInviteViewModel(chatId: "c", listingPrice: 6500, propertyId: "p", supabaseRepository: server)
+        form.deposit = "0"
+        form.moveInDate = .now
+        server.canReadRent = false
+        await form.loadHouseRent()
+        #expect(form.loadFailed && !form.canSend)
+
+        server.canReadRent = true
+        server.rent = HouseRent(propertyId: "p", total: 9000, dueDay: 12, firstMonth: "2026-01-01")
+        server.equalShare = 2250.5
+        await form.loadHouseRent()
+        #expect(!form.loadFailed && form.canSend)
+        #expect(form.monthlyPrice == "2250.5" && form.paymentDueDay == "12")
+    }
+
+    @Test("Sin renta de la casa, la invitación queda como estaba")
+    func noHouseRent() async {
+        let form = SendInviteViewModel(chatId: "c", listingPrice: 6500, propertyId: "p", supabaseRepository: server)
+        await form.loadHouseRent()
+        #expect(form.houseRent == nil && !form.needsHouseRent)
+        #expect(form.monthlyPrice == "6500" && form.paymentDueDay == "5")
+    }
+
     @Test("Cada motivo de rechazo tiene su texto", arguments: InvitationError.allCases)
     func rejection(error: InvitationError) async {
         server.invitationError = error

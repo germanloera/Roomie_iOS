@@ -15,6 +15,8 @@ struct LeavingRequestNotification: View {
     var name: String?
     let actions: [ExitAction]
     let isTitular: Bool
+    /// Lo que aún no avisa quien sale.
+    var debt = 0.0
     var isSubmitting = false
     /// La fecha solo cuenta cuando acepta el titular.
     let onAction: (ExitAction, Date?) -> Void
@@ -52,6 +54,12 @@ struct LeavingRequestNotification: View {
                 }
                 .roomieFont(.caption)
                 .foregroundStyle(Color.roomie.mute)
+
+                if debt > 0 {
+                    Text(debtText)
+                        .roomieFont(.captionStrong)
+                        .foregroundStyle(Color.roomie.ink)
+                }
             }
             .accessibilityElement(children: .combine)
 
@@ -77,7 +85,8 @@ struct LeavingRequestNotification: View {
             Button("common.cancel", role: .cancel) {}
             Button("roomies.exit.complete", role: .destructive) { onAction(.complete, date) }
         } message: {
-            Text(isTitular ? "roomies.exit.complete_message_titular" : "roomies.exit.complete_message")
+            let message = L10n.string(isTitular ? "roomies.exit.complete_message_titular" : "roomies.exit.complete_message")
+            Text(debt > 0 ? "\(debtText) \(message)" : message)
         }
     }
 
@@ -95,6 +104,11 @@ struct LeavingRequestNotification: View {
         case .complete:
             BaseSimpleButton(text: "roomies.exit.complete", borderColor: Color.roomie.line) { isConfirming = true }
         }
+    }
+
+    private var debtText: String {
+        let amount = debt.currencyText(nil)
+        return isTitular ? L10n.Roomies.exitDebtTitular(amount) : L10n.Roomies.exitDebt(amount)
     }
 
     private var title: LocalizedStringKey {

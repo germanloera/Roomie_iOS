@@ -135,6 +135,10 @@ public enum L10n {
             String(localized: "home.alert.overdue_payments \(count)")
         }
 
+        public static func lateRent(_ count: Int) -> String {
+            String(localized: "home.alert.late_rent \(count)")
+        }
+
         public static func openIncidents(_ count: Int) -> String {
             String(localized: "home.alert.open_incidents \(count)")
         }
@@ -170,6 +174,38 @@ public enum L10n {
             String(localized: "bottomsheet.shared_payment.split_info \(people) \(each)")
         }
 
+        public static func rent(_ month: String) -> String {
+            String(localized: "rent.month \(month)")
+        }
+
+        public static func rentAdjustment(_ month: String) -> String {
+            String(localized: "rent.adjustment \(month)")
+        }
+
+        public static func rentDueDay(_ day: Int) -> String {
+            String(localized: "rent.due_day \(day)")
+        }
+
+        public static func advance(_ month: String) -> String {
+            String(localized: "rent.advance \(month)")
+        }
+
+        public static func rentStarts(_ month: String) -> String {
+            String(localized: "rent.starts \(month)")
+        }
+
+        public static func rentEach(_ amount: String) -> String {
+            String(localized: "rent.each \(amount)")
+        }
+
+        public static func rentUnassigned(_ amount: String) -> String {
+            String(localized: "rent.unassigned \(amount)")
+        }
+
+        public static func settleMessage(_ name: String, _ amount: String) -> String {
+            String(localized: "payments.settle_message \(name) \(amount)")
+        }
+
         public static func titularPart(_ amount: String) -> String {
             String(localized: "bottomsheet.shared_payment.titular_part \(amount)")
         }
@@ -201,6 +237,14 @@ public enum L10n {
     public enum Roomies {
         public static func membersCount(_ count: Int) -> String {
             String(localized: "roomies.header.members_count \(count)")
+        }
+
+        public static func exitDebt(_ amount: String) -> String {
+            String(localized: "roomies.exit.debt \(amount)")
+        }
+
+        public static func exitDebtTitular(_ amount: String) -> String {
+            String(localized: "roomies.exit.debt_titular \(amount)")
         }
 
         public static func invitedBy(_ name: String) -> String {
