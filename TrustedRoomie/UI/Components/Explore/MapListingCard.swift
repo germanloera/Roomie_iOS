@@ -11,6 +11,7 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `MapListingCard` de Jetpack Compose (`ui.components.explore`).
 public struct MapListingCard: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public var item: ListingCardItem
     public var pillText: String
@@ -34,15 +35,21 @@ public struct MapListingCard: View {
                 ListingPhotoView(url: item.photoUrl, placeholder: "listing_placeholder_large")
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .overlay(alignment: .top) {
-                        HStack {
+                        let layout = typeSize.isAccessibilitySize
+                            ? AnyLayout(VStackLayout(alignment: .leading))
+                            : AnyLayout(HStackLayout())
+                        layout {
                             GreenChip(text: pillText)
-                            Spacer()
-                            Chip(
-                                text: item.roommateCount,
-                                color: Color.roomie.pineContainer,
-                                textColor: Color.roomie.chipGreenText
-                            )
+                            if !typeSize.isAccessibilitySize { Spacer() }
+                            if !item.roommateCount.isEmpty {
+                                Chip(
+                                    text: item.roommateCount,
+                                    color: Color.roomie.pineContainer,
+                                    textColor: Color.roomie.chipGreenText
+                                )
+                            }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
                     }
 

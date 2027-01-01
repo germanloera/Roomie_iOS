@@ -231,7 +231,7 @@ public struct SwitchItem: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Toggle("", isOn: currentBinding)
+            Toggle(isOn: currentBinding) { title.text }
                 .labelsHidden()
                 .tint(Color.roomie.pine)
                 // `ScrollView` recorta el borde del interruptor.

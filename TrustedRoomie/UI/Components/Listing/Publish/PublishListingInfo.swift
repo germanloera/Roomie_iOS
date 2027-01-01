@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Sección del formulario con lo básico del anuncio: título, precio, lugares disponibles y descripción.
+/// Sección del formulario con lo básico del anuncio: título, precio, lugares para inquilinos y descripción.
 /// Equivalente en SwiftUI al composable `PublishListingInfo` de Jetpack Compose (`ui.components.listing.publish`).
 struct PublishListingInfo: View {
     @Binding private var listing: Listing

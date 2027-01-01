@@ -138,6 +138,16 @@ struct InvitationTests {
         #expect(auth.refreshes == 1)
     }
 
+    @Test("Sin lugares se explica el motivo y la invitación sigue pendiente")
+    func noSpots() async {
+        let vm = await makeDetail()
+        server.invitationError = .noSpots
+        #expect(await !vm.respond(accept: true))
+        #expect(vm.errorMessage == InvitationError.noSpots.errorDescription)
+        #expect(vm.invitation?.status == .pendiente && vm.canRespond)
+        #expect(auth.refreshes == 0)
+    }
+
     // MARK: - Chat e inicio
 
     @Test("Solo el titular ve el botón de invitar, y no si ya hay una pendiente", arguments: [

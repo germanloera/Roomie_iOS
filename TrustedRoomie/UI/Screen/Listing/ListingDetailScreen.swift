@@ -39,11 +39,11 @@ public struct ListingDetailScreen: View {
             ScrollView {
                 LazyVStack(spacing: 8) {
                     ListingPhotoSection(photoUrls: photoUrls)
-                    ListingInfoSection(status: listing.status?.label.uppercased() ?? "-",
+                    ListingInfoSection(status: (listing.isFull ? L10n.string("listing.status.full") : listing.status?.label)?.uppercased() ?? "-",
                                        rating: vm.averageStars.map { Float($0) },
                                        title :self.listing.name.orEmpty,
                                        price: listing.price.map { $0.currencyText(listing.currency) } ?? "",
-                                       roomsInfo: listing.roomsCount.map(L10n.Listing.bedroomsCount) ?? "",
+                                       roomsInfo: listing.availableSpots.map(L10n.Listing.availableSpots) ?? "",
                                        locationDetails : locationDetails,
                                        vm: vm)
                     if !listing.description.isBlank {

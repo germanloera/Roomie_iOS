@@ -281,8 +281,8 @@ public enum L10n {
             String(localized: "listing.price_per_month \(price)")
         }
 
-        public static func bedroomsCount(_ count: Int) -> String {
-            String(localized: "listing.bedrooms_count \(count)")
+        public static func availableSpots(_ count: Int) -> String {
+            String(localized: "listing.available_spots \(count)")
         }
 
         public static func bathroomsCount(_ count: Int) -> String {

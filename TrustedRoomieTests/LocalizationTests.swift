@@ -46,6 +46,16 @@ struct LocalizationTests {
         #expect(ListingStatusEnum.oculto.rawValue == "oculto")
     }
 
+    @Test(arguments: [
+        ("es", 1, "1 lugar disponible"), ("es", 2, "2 lugares disponibles"),
+        ("en", 1, "1 spot available"), ("en", 2, "2 spots available")
+    ])
+    func availableSpotsPlural(language: String, count: Int, text: String) throws {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        #expect(String(localized: "listing.available_spots \(count)", bundle: bundle, locale: Locale(identifier: language)) == text)
+    }
+
     /// Si falta una clave, se mostraría la clave misma (con puntos) en lugar del texto.
     @Test func labelsResolveToText() {
         let labels = IncidentCategoryEnum.allCases.map(\.label)

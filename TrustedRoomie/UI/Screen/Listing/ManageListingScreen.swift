@@ -74,6 +74,7 @@ public struct ManageListingScreen: View {
 
     private func row(_ listing: ListingWithProperty) -> some View {
         let item = listing.cardItem
+        // Un anuncio lleno también llega como oculto.
         let isHidden = listing.status == .oculto
 
         // Con letra de accesibilidad "Editar" va debajo para dejarle el ancho al texto.
@@ -92,7 +93,7 @@ public struct ManageListingScreen: View {
                         .opacity(isHidden ? 0.45 : 1)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        statusChip(listing.status)
+                        statusChip(listing)
                         Text(item.title)
                             .roomieFont(.bodyStrong)
                             .foregroundStyle(isHidden ? Color.roomie.mute : Color.roomie.ink)
@@ -128,12 +129,16 @@ public struct ManageListingScreen: View {
     }
 
     @ViewBuilder
-    private func statusChip(_ status: ListingStatusEnum?) -> some View {
-        switch status {
-        case .disponible: GreenChip(text: "listing.manage.visible")
-        case .pendiente: Chip(text: "common.pending", color: Color.roomie.sand, textColor: Color.roomie.ink)
-        case .oculto: Chip(text: "listing.status.hidden", color: Color.roomie.sand, textColor: Color.roomie.ink)
-        case nil: EmptyView()
+    private func statusChip(_ listing: ListingWithProperty) -> some View {
+        if listing.isFull {
+            Chip(text: "listing.status.full", color: Color.roomie.sand, textColor: Color.roomie.ink)
+        } else {
+            switch listing.status {
+            case .disponible: GreenChip(text: "listing.manage.visible")
+            case .pendiente: Chip(text: "common.pending", color: Color.roomie.sand, textColor: Color.roomie.ink)
+            case .oculto: Chip(text: "listing.status.hidden", color: Color.roomie.sand, textColor: Color.roomie.ink)
+            case nil: EmptyView()
+            }
         }
     }
 }

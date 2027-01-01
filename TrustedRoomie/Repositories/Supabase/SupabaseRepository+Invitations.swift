@@ -13,6 +13,7 @@ nonisolated public enum InvitationError: String, LocalizedError, CaseIterable {
     case alreadyHoused = "already_housed"
     case alreadyInvited = "invitation_pending"
     case notPending = "invitation_not_pending"
+    case noSpots = "no_spots"
 
     public var errorDescription: String? {
         L10n.string("invitation.error.\(rawValue)")

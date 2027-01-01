@@ -92,6 +92,8 @@ public struct ExploreListingCard: View {
                         if !hideAvailability {
                             HStack(alignment: .center) {
                                 GreenChip(text: pillText)
+                                    // Con texto grande se parte el conteo, no la palabra del chip.
+                                    .layoutPriority(1)
 
                                 Spacer(minLength: 4)
 

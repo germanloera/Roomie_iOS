@@ -11,6 +11,7 @@ import SwiftUI
 /// Equivalente en SwiftUI al composable `ListingInfoSection` de Jetpack Compose (`ui.components.listing.details`).
 public struct ListingInfoSection: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ObservedObject public var vm : ListingViewModel
 
     public var status: String
@@ -60,14 +61,19 @@ public struct ListingInfoSection: View {
             .padding(.top, 8)
 
             if !price.isEmpty {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(price)
-                        .roomieFont(.display)
-                        .foregroundStyle(Color.roomie.ink)
-                    Text("listing.price.per_month_suffix")
-                        .roomieFont(.body)
-                        .foregroundStyle(Color.roomie.mute)
-                    Spacer()
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+                layout {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(price)
+                            .roomieFont(.display)
+                            .foregroundStyle(Color.roomie.ink)
+                        Text("listing.price.per_month_suffix")
+                            .roomieFont(.body)
+                            .foregroundStyle(Color.roomie.mute)
+                    }
+                    if !typeSize.isAccessibilitySize { Spacer() }
                     Text(roomsInfo)
                         .roomieFont(.caption)
                         .foregroundStyle(Color.roomie.mute)

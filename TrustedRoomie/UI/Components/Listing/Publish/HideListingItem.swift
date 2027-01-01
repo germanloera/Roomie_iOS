@@ -12,13 +12,15 @@ import SwiftUI
 public struct HideListingItem: View {
     /// Se guarda con el resto del formulario.
     @Binding var status: ListingStatusEnum
+    /// Sin lugares libres no aparece en Explorar, aunque el titular lo deje visible.
+    var isFull = false
 
     private var isHidden: Bool { status == .oculto }
 
     public var body: some View {
         SwitchItem(
             title: isHidden ? "listing.visibility.hidden_title" : "listing.visibility.title",
-            subtitle: isHidden ? "listing.visibility.hidden_subtitle" : "listing.visibility.subtitle",
+            subtitle: isHidden ? "listing.visibility.hidden_subtitle" : isFull ? "listing.visibility.full_subtitle" : "listing.visibility.subtitle",
             isOn: Binding(get: { !isHidden }, set: { status = $0 ? .disponible : .oculto })
         )
     }

@@ -130,7 +130,7 @@ public struct ListingCreateEditScreen: View {
                     PublishNearbyPlaces(vm: vm)
 
                     if mode == .edit {
-                        HideListingItem(status: $vm.listing.status)
+                        HideListingItem(status: $vm.listing.status, isFull: vm.isFull)
                         
                         Button {
                             router?.presentBottomSheet(.deleteListing(

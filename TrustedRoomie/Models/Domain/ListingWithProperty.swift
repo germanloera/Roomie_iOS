@@ -29,6 +29,10 @@ nonisolated public struct ListingWithProperty: Codable, Identifiable, Hashable, 
     public var longitude: Double? = nil
     public var userId: String? = nil
     public var nickname: String? = nil
+    /// Lugares libres. Sin ninguno, `status` llega como oculto aunque el titular no lo haya ocultado.
+    public var availableSpots: Int? = nil
+
+    public var isFull: Bool { availableSpots == 0 }
 
     /// Auth entrega el UUID en mayúsculas y la base en minúsculas. Sin sesión, `userId` llega nil.
     public func isOwned(by userId: String?) -> Bool {
@@ -55,6 +59,7 @@ nonisolated public struct ListingWithProperty: Codable, Identifiable, Hashable, 
         case longitude
         case userId = "userid"
         case nickname
+        case availableSpots = "available_spots"
     }
 
     public init(
@@ -75,7 +80,8 @@ nonisolated public struct ListingWithProperty: Codable, Identifiable, Hashable, 
         latitude: Double? = nil,
         longitude: Double? = nil,
         userId: String? = nil,
-        nickname: String? = nil
+        nickname: String? = nil,
+        availableSpots: Int? = nil
     ) {
         self.id = id
         self.propertyId = propertyId
@@ -95,6 +101,7 @@ nonisolated public struct ListingWithProperty: Codable, Identifiable, Hashable, 
         self.longitude = longitude
         self.userId = userId
         self.nickname = nickname
+        self.availableSpots = availableSpots
     }
     
       
@@ -111,7 +118,7 @@ extension ListingWithProperty{
                 .filter { !$0.isEmpty }
                 .joined(separator: ", "),
             price: price.orZero.currencyText(currency),
-            roommateCount: roomsCount.map(L10n.Listing.bedroomsCount) ?? "",
+            roommateCount: availableSpots.map(L10n.Listing.availableSpots) ?? "",
             description: description.orEmpty,
             photoUrl: coverPhotoUrl
         )

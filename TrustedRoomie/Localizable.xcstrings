@@ -3878,6 +3878,23 @@
         }
       }
     },
+    "invitation.error.no_spots" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no spots left in this property."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no quedan lugares en esta propiedad."
+          }
+        }
+      }
+    },
     "invitation.error.not_allowed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4082,6 +4099,47 @@
         }
       }
     },
+    "listing.available_spots %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld spot available"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld spots available"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lugar disponible"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lugares disponibles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "listing.bathrooms_count %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4095,23 +4153,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld baños"
-          }
-        }
-      }
-    },
-    "listing.bedrooms_count %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld beds"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld hab."
           }
         }
       }
@@ -4962,13 +5003,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Available spots"
+            "value" : "Spots for tenants"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lugares disponibles"
+            "value" : "Lugares para inquilinos"
           }
         }
       }
@@ -5194,6 +5235,23 @@
         }
       }
     },
+    "listing.status.full" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lleno"
+          }
+        }
+      }
+    },
     "listing.status.hidden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5207,6 +5265,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oculto"
+          }
+        }
+      }
+    },
+    "listing.visibility.full_subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All spots are taken: it doesn't appear in Explore until one opens up or you add more."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los lugares están ocupados: no aparece en Explorar hasta que se libere uno o agregues más."
           }
         }
       }

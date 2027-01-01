@@ -56,6 +56,8 @@ public final class ListingViewModel : ObservableObject{
     public private(set) var isLoadingPhotos = false
     /// `true` cuando el anuncio por modificar terminó de cargar.
     public private(set) var isFormReady = false
+    /// Solo para el texto de visibilidad: el estado que se guarda es el de `listing`.
+    public private(set) var isFull = false
     public private(set) var loadFailed = false
 
     // Último estado guardado en la base. El anuncio y la propiedad son nil mientras no se insertan.
@@ -440,10 +442,12 @@ public extension ListingViewModel{
             async let rules = repository.getRules(id: id)
             async let places = repository.getNearbyPlaces(id: id)
             async let amenities = repository.getAmenities(id: id)
+            async let current = currentListing(id: id)
             let listing = try await repository.getListingRow(id: id)
             let property = try await repository.getPropertyRow(id: listing.propertyId)
             let lists = try await (photos, services, rules, places, amenities)
 
+            isFull = await current?.isFull ?? false
             self.listing = listing
             self.property = property
             self.services = lists.1

@@ -4,6 +4,7 @@
 //
 
 import CoreLocation
+import Foundation
 import Testing
 @testable import TrustedRoomie
 
@@ -168,6 +169,38 @@ struct ListingFormTests {
         await vm.saveChanges(router: nil)
         #expect(vm.errorMessage == nil)
         #expect(server.writes == ["update property", "update listing"])
+    }
+
+    // MARK: - Anuncio lleno
+
+    @Test("Solo está lleno con 0 lugares libres, y la tarjeta muestra los libres y no el total", arguments: [
+        (#""available_spots":0,"#, true, L10n.Listing.availableSpots(0)),
+        (#""available_spots":2,"#, false, L10n.Listing.availableSpots(2)),
+        ("", false, "")
+    ])
+    func availableSpots(field: String, isFull: Bool, text: String) throws {
+        let json = #"{"id":"l",\#(field)"rooms_count":5,"status":"oculto"}"#
+        let listing = try JSONDecoder().decode(ListingWithProperty.self, from: Data(json.utf8))
+        #expect(listing.isFull == isFull)
+        #expect(listing.cardItem.roommateCount == text)
+    }
+
+    @Test("Guardar un anuncio lleno conserva lo que eligió el titular", arguments: [ListingStatusEnum.disponible, .oculto])
+    func fullListing(chosen: ListingStatusEnum) async {
+        server.listing = ListingWithProperty(id: "l", status: .oculto, availableSpots: 0)
+        let vm = await makeEditing()
+        #expect(vm.isFull && vm.listing.status == .disponible && !vm.hasUnsavedChanges)
+        vm.listing.title = "Otro"
+        vm.listing.status = chosen
+        await vm.saveChanges(router: nil)
+        #expect(server.savedListing?.status == chosen)
+    }
+
+    @Test("Si no se sabe cuántos lugares quedan, el formulario abre igual")
+    func unknownSpots() async {
+        server.listing = nil
+        let vm = await makeEditing()
+        #expect(vm.isFormReady && !vm.isFull)
     }
 
     // MARK: - Mis anuncios
