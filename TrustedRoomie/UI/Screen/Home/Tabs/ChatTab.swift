@@ -23,7 +23,7 @@ public struct ChatTab: View {
             chatRooms: vm.chatRooms,
             hasLoaded: vm.hasLoaded,
             loadFailed: vm.loadFailed,
-            onRetry: { Task { await vm.load() } }
+            onRetry: { await vm.load() }
         )
         .task(id: userId) {
             await vm.run(userId: userId)
@@ -46,14 +46,14 @@ public struct ChatTabContent: View {
     public var chatRooms: [ChatSummary]
     public var hasLoaded: Bool
     public var loadFailed: Bool
-    public var onRetry: (() -> Void)?
+    public var onRetry: (() async -> Void)?
     @State private var query = ""
 
     public init(
         chatRooms: [ChatSummary],
         hasLoaded: Bool = true,
         loadFailed: Bool = false,
-        onRetry: (() -> Void)? = nil
+        onRetry: (() async -> Void)? = nil
     ) {
         self.chatRooms = chatRooms
         self.hasLoaded = hasLoaded
@@ -119,7 +119,8 @@ public struct ChatTabContent: View {
 
 /// Aviso de que no se pudo cargar, con reintento. Lo usan la lista y la conversación.
 struct ChatLoadError: View {
-    var onRetry: (() -> Void)?
+    var onRetry: (() async -> Void)?
+    @State private var isRetrying = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -129,13 +130,18 @@ struct ChatLoadError: View {
                 .multilineTextAlignment(.center)
 
             Button {
-                onRetry?()
+                isRetrying = true
+                Task {
+                    await onRetry?()
+                    isRetrying = false
+                }
             } label: {
                 Text("common.retry")
                     .roomieFont(.bodyStrong)
                     .foregroundStyle(Color.roomie.pine)
             }
             .buttonStyle(.plain)
+            .formSubmitState(isEnabled: !isRetrying, isSubmitting: isRetrying)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 40)

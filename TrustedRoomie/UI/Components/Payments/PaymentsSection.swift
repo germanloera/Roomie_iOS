@@ -15,7 +15,7 @@ struct PaymentsSection<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             // Fuera de la lista: ella conserva su posición y el aviso quedaría oculto arriba.
             if vm.loadFailed {
-                LoadErrorNotice(text: errorText, spacing: 8, onRetry: reload)
+                LoadErrorNotice(text: errorText, spacing: 8) { await vm.refresh() }
                     .disabled(vm.isLoading)
                     // Con letra grande, la lista le quitaría alto y cortaría el texto.
                     .fixedSize(horizontal: false, vertical: true)

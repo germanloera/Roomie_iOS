@@ -25,6 +25,7 @@ public struct PublishCurrentAddress: View {
             PublishAdd(text: L10n.string("listing.publish.use_current_address"), systemIcon: "location") {
                 vm.getLocationAddress()
             }
+            .formSubmitState(isEnabled: !vm.isLocating, isSubmitting: vm.isLocating)
         }) {
             VStack(alignment: .leading, spacing: 10) {
                 RequiredInput(label: "listing.publish.zone_label", placeHolder: "listing.publish.zone_placeholder",

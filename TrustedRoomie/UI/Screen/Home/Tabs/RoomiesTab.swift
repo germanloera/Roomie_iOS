@@ -42,7 +42,7 @@ private struct RoomiesContent: View {
 
             // Fuera de la lista: ella conserva su posición y el aviso quedaría oculto arriba.
             if vm.loadFailed {
-                LoadErrorNotice(spacing: 8) { Task { await vm.refresh() } }
+                LoadErrorNotice(spacing: 8) { await vm.refresh() }
                     .disabled(vm.isLoading)
                     .padding(.bottom, 8)
             }

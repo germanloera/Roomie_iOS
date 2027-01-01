@@ -80,6 +80,7 @@ public struct SettingsScreen: View {
                             onLogout: { onboarding.logOut(router: router) }
                         ))
                     }
+                    .formSubmitState(isEnabled: !onboarding.isLoading, isSubmitting: onboarding.isLoading)
                 }
                 .padding(.vertical, 10)
                 .padding(.bottom, 20)

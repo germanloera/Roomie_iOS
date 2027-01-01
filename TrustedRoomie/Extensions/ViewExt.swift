@@ -63,7 +63,10 @@ extension View {
             .opacity(isEnabled ? 1 : 0.6)
             .overlay {
                 if isSubmitting {
+                    // Fondo propio: con el tinte de la app, sobre un botón azul no se vería.
                     ProgressView()
+                        .padding(8)
+                        .background(Color.roomie.card, in: .circle)
                 }
             }
     }

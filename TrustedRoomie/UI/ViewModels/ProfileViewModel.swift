@@ -31,6 +31,7 @@ public final class ProfileViewModel {
         reviews.isEmpty ? nil : Double(reviews.reduce(0) { $0 + $1.stars }) / Double(reviews.count)
     }
 
+    public private(set) var isSaving = false
     public private(set) var isSavingHome = false
     public var homeErrorMessage: String?
 
@@ -125,7 +126,9 @@ extension ProfileViewModel{
 
     /// Devuelve si se guardó.
     func saveChanges() async -> Bool {
-        guard canEdit else { return false }
+        guard canEdit, !isSaving else { return false }
+        isSaving = true
+        defer { isSaving = false }
         do {
             try await supabaseRepository.updateUserData(user)
             try await supabaseRepository.updateEmergencyContact([contact1, contact2])

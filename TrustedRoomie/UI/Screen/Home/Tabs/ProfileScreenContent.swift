@@ -70,7 +70,7 @@ struct ProfileContent: View {
         VStack(alignment: .leading, spacing: 0) {
             // Fuera de la lista: ella conserva su posición y el aviso quedaría oculto arriba.
             if loadFailed {
-                LoadErrorNotice(spacing: 8) { Task { await onReload() } }
+                LoadErrorNotice(spacing: 8) { await onReload() }
                     .disabled(isLoading)
                     .padding(.bottom, 8)
             }
@@ -99,6 +99,10 @@ struct ProfileContent: View {
 
     @ViewBuilder
     private var blocks: some View {
+        if !isLoaded && !loadFailed {
+            ProgressView().frame(maxWidth: .infinity).padding(.vertical, 24)
+        }
+
         if let home {
             ProfileCurrentAddress(home: home, listing: homeListing)
         }

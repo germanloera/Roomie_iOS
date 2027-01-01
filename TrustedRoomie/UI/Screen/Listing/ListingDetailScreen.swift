@@ -20,6 +20,7 @@ public struct ListingDetailScreen: View {
     public var onContactTap: (() -> Void)?
     public var selectedId = ""
     @State private var listing: ListingWithProperty
+    @State private var hasLoadedInfo = false
 
     public init(
         id: String,
@@ -62,6 +63,9 @@ public struct ListingDetailScreen: View {
                             )
                         })
                     }
+                    if !hasLoadedInfo {
+                        ProgressView().padding(.vertical, 24)
+                    }
                     ListingAmenitiesCard(vm: vm)
                     ListingRulesCard(vm: vm)
                     ListingLocationSection(vm: vm, listing: listing)
@@ -92,6 +96,7 @@ public struct ListingDetailScreen: View {
             // Leído como invitado, el anuncio llega sin su titular.
             if isSignedIn && listing.userId == nil { await reloadListing() }
             await vm.loadListingInfo(id: selectedId, propertyId: listing.propertyId, includeReviews: isSignedIn)
+            hasLoadedInfo = true
         }
         .onReceive(NotificationCenter.default.publisher(for: .listingsChanged)) { _ in
             Task {

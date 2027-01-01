@@ -48,7 +48,7 @@ public struct HomeTab: View {
 
             // Fuera de la lista: al recargar, el aviso queda a la vista y los datos también.
             if vm.loadFailed {
-                LoadErrorNotice(spacing: 8) { Task { await vm.refresh() } }
+                LoadErrorNotice(spacing: 8) { await vm.refresh() }
                     .disabled(vm.isLoading)
                     .padding(.bottom, 8)
             }

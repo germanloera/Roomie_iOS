@@ -39,7 +39,23 @@ struct ProfileTests {
         vm.user = User(id: "ana", name: "Ana")
         server.failingWrite = write
         #expect(await !vm.saveChanges())
+        #expect(!vm.isSaving)
         #expect(vm.errorMessage == L10n.string("payments.error.generic"))
+    }
+
+    @Test("Tocar Guardar dos veces guarda una sola vez")
+    func doesNotSaveTwiceAtOnce() async {
+        serveProfile()
+        let vm = makeModel()
+        vm.user = User(id: "ana", name: "Ana")
+        var second: Bool?
+        server.whileLoadingHistory = {
+            #expect(vm.isSaving)
+            second = await vm.saveChanges()
+        }
+        #expect(await vm.saveChanges())
+        #expect(second == false && !vm.isSaving)
+        #expect(server.writes == ["update user Ana", "contacts"])
     }
 
     private func makeOwner() -> ProfileViewModel {

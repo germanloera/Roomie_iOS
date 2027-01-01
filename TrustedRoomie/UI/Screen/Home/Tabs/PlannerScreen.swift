@@ -71,7 +71,7 @@ public struct PlannerScreen: View {
 
             // Fuera de la lista: al recargar, el aviso queda a la vista y los datos también.
             if vm.loadFailed {
-                LoadErrorNotice(spacing: 8) { Task { await load() } }
+                LoadErrorNotice(spacing: 8) { await load() }
                     .padding(.vertical, 8)
             }
 
@@ -104,6 +104,8 @@ public struct PlannerScreen: View {
                 // Tarea propia: SwiftUI puede cancelar la de `refreshable` al redibujar la lista.
                 await Task { await load() }.value
             }
+            // Al borrar; al agregar, lo muestra el botón de la hoja.
+            .formSubmitState(isEnabled: !isDeleting, isSubmitting: isDeleting)
             .alert(deletionTitle, isPresented: $isConfirming, presenting: deletion) { deletion in
                 Button("common.cancel", role: .cancel) {}
                 Button("common.delete", role: .destructive) { delete(deletion) }
@@ -133,6 +135,8 @@ public struct PlannerScreen: View {
             }
         }
     }
+
+    private var isDeleting: Bool { vm.isSaving && !isAdding }
 
     private var deletionTitle: LocalizedStringKey {
         if case .event = deletion { "planner.events.delete" } else { "planner.tasks.delete" }

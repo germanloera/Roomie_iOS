@@ -71,7 +71,7 @@ public struct MessageScreen: View {
             LazyVStack(spacing: 10) {
                 if vm.messages.isEmpty {
                     if vm.loadFailed {
-                        ChatLoadError { Task { await vm.reload() } }
+                        ChatLoadError { await vm.reload() }
                     } else if !vm.hasLoaded {
                         ProgressView().padding(.top, 40)
                     }

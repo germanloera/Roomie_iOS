@@ -50,7 +50,7 @@ public struct ListingCreateEditScreen: View {
             if mode != .edit || vm.isFormReady {
                 form
             } else if vm.loadFailed {
-                LoadErrorNotice(text: "listing.error.load", spacing: 8) { Task { await load() } }
+                LoadErrorNotice(text: "listing.error.load", spacing: 8) { await load() }
                     .padding(.top, 20)
             } else {
                 DashboardSkeleton(loadingText: L10n.string("listing.loading"))

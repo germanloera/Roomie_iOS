@@ -27,7 +27,7 @@ public struct ManageListingScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if vm.loadFailed {
-                    LoadErrorNotice(text: "listing.error.load", spacing: 8) { Task { await load() } }
+                    LoadErrorNotice(text: "listing.error.load", spacing: 8) { await load() }
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
 

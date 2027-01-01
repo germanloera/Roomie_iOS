@@ -95,7 +95,9 @@ public struct ExploreList: View {
 
     @ViewBuilder
     private var message: some View {
-        if vm.showsError {
+        if vm.isSearching && vm.filteredProperties.isEmpty {
+            ProgressView().padding(.vertical, 40)
+        } else if vm.showsError {
             messageView("explore.search_failed", icon: "exclamationmark.triangle") {
                 PublishAdd(text: L10n.string("common.retry"), systemIcon: "arrow.clockwise") { vm.retry() }
             }

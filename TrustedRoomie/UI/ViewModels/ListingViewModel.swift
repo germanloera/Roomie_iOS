@@ -75,6 +75,7 @@ public final class ListingViewModel : ObservableObject{
 
     /// Sigue en `true` hasta que el detalle desaparece, para que otro toque durante la transición no abra dos chats.
     public private(set) var isContacting = false
+    public private(set) var isLocating = false
     public var contactError: String?
     @ObservationIgnored private let contactTaskHolder = TaskHolder()
     
@@ -115,7 +116,10 @@ public final class ListingViewModel : ObservableObject{
     
     /// Llena la dirección con la ubicación actual. Si falla, avisa y conserva lo escrito.
     public func getLocationAddress(){
+        guard !isLocating else { return }
+        isLocating = true
         Task{
+            defer { isLocating = false }
             do{
                 let current = try await location.updateLocation()
                 let place = try await reverseGeocode(CLLocation(latitude: current.latitude, longitude: current.longitude))
