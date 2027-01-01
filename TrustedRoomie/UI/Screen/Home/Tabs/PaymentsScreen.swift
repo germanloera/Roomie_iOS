@@ -90,7 +90,7 @@ public struct PaymentsScreen: View {
     /// Las hojas altas abren completas para no esconder los botones.
     private func detents(for sheet: PaymentSheet?) -> Set<PresentationDetent> {
         switch sheet {
-        case .review, .incident, .rent: [.large]
+        case .review, .incident, .rent, .exempt: [.large]
         default: [.medium, .large]
         }
     }

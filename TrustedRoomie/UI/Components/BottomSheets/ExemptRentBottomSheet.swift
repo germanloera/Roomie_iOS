@@ -20,27 +20,46 @@ struct ExemptRentBottomSheet: View {
         ) {
             Task { await vm.exemptRent() }
         } content: {
-            DropdownInputWithLabel(
-                label: L10n.string("bottomsheet.exempt.person"),
-                options: vm.exemptablePeople.map { DropdownOption(id: $0.userId, value: $0.userId, label: $0.displayName) },
-                selectedValue: $vm.draftPersonId
+            choice(
+                "bottomsheet.exempt.person",
+                vm.exemptablePeople.map { (id: $0.userId, text: $0.displayName) },
+                selection: $vm.draftPersonId
             )
 
             if let person = vm.draftPersonId {
-                DropdownInputWithLabel(
-                    label: L10n.string("bottomsheet.exempt.month"),
-                    options: vm.exemptableMonths(of: person).map {
-                        DropdownOption(id: $0, value: $0, label: $0.rentMonthName)
-                    },
-                    selectedValue: $vm.draftMonth
+                choice(
+                    "bottomsheet.exempt.month",
+                    vm.exemptableMonths(of: person).map { (id: $0, text: $0.rentMonthName) },
+                    selection: $vm.draftMonth
                 )
-                // Cada persona tiene sus propios meses.
-                .id(person)
             }
 
             PaymentSheetNote(text: L10n.string("bottomsheet.exempt.note"), systemIcon: "info.circle")
         }
+        // Cada persona tiene sus propios meses.
         .onChange(of: vm.draftPersonId) { vm.draftMonth = nil }
+    }
+
+    private func choice(
+        _ label: LocalizedStringKey, _ options: [(id: String, text: String)], selection: Binding<String?>
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(label)
+                .roomieFont(.captionStrong)
+                .foregroundStyle(Color.roomie.mute)
+
+            WrappingHStack(verticalSpacing: 0) {
+                ForEach(options, id: \.id) { option in
+                    ToggleChip(
+                        isSelected: Binding(
+                            get: { selection.wrappedValue == option.id },
+                            set: { if $0 { selection.wrappedValue = option.id } }
+                        ),
+                        text: option.text
+                    )
+                }
+            }
+        }
     }
 }
 
