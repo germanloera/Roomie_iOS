@@ -7,7 +7,7 @@ import Foundation
 import Supabase
 
 /// Motivos por los que el servidor rechaza un cambio en un pago. El `rawValue` es el texto que envían
-/// `create_shared_payment`, `report_payment`, `review_payment` y las funciones de la renta.
+/// `create_shared_payment`, `report_payment`, `review_payment`, `delete_shared_payment` y las funciones de la renta.
 nonisolated public enum PaymentError: String, LocalizedError, CaseIterable {
     case notAuthenticated = "not_authenticated"
     case notAllowed = "not_allowed"
@@ -19,6 +19,7 @@ nonisolated public enum PaymentError: String, LocalizedError, CaseIterable {
     case notReported = "not_reported"
     case nothingToPay = "nothing_to_pay"
     case rentBelowCustom = "rent_below_custom"
+    case paymentInUse = "payment_in_use"
     /// Cualquier otro fallo, como la red. No lo envía el servidor.
     case generic
 
@@ -83,6 +84,11 @@ public extension SupabaseRepository {
     /// Valida el pago o lo devuelve a pendiente.
     func reviewPayment(shareId: String, accept: Bool) async throws {
         try await callPayment("review_payment", ["p_share_id": .string(shareId), "p_accept": .bool(accept)])
+    }
+
+    /// Elimina el gasto con sus partes. La renta no se puede eliminar.
+    func deleteSharedPayment(id: String) async throws {
+        try await callPayment("delete_shared_payment", ["p_id": .string(id)])
     }
 
     // MARK: - Renta

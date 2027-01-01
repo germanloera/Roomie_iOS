@@ -5,11 +5,12 @@
 
 import SwiftUI
 
-/// Acuerdos de una invitación, con los botones para aceptarla o rechazarla si el usuario la recibió.
+/// Acuerdos de una invitación. Quien la recibió puede aceptarla o rechazarla; quien la envió, cancelarla.
 @MainActor
 public struct InvitationScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
     @State private var vm: InvitationViewModel
+    @State private var isConfirming = false
 
     public init(id: String) {
         _vm = State(initialValue: InvitationViewModel(id: id))
@@ -25,6 +26,7 @@ public struct InvitationScreen: View {
                 .scrollIndicators(.hidden)
 
                 if vm.canRespond { answerButtons }
+                if vm.canCancel { cancelButton }
             } else if vm.loadFailed {
                 message("invitation.error.load")
                 Button("common.retry") { Task { await vm.load() } }
@@ -127,6 +129,20 @@ public struct InvitationScreen: View {
                 .padding(.horizontal, 20)
         }
         .formSubmitState(isEnabled: !vm.isResponding, isSubmitting: vm.isResponding)
+    }
+
+    private var cancelButton: some View {
+        BaseSimpleButton(text: "invitation.cancel", textColor: Color.roomie.error) { isConfirming = true }
+            .formSubmitState(isEnabled: !vm.isResponding, isSubmitting: vm.isResponding)
+            .padding(.horizontal, 20)
+            .alert("invitation.cancel_title", isPresented: $isConfirming) {
+                Button("common.back", role: .cancel) {}
+                Button("invitation.cancel", role: .destructive) {
+                    Task { if await vm.cancel() { router?.back() } }
+                }
+            } message: {
+                Text("invitation.cancel_message")
+            }
     }
 
     private func respond(accept: Bool) {

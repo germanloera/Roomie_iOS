@@ -86,6 +86,14 @@ public extension SupabaseRepository {
         }
     }
 
+    /// El servidor borra la invitación: no hay un estado "cancelada".
+    func cancelInvitation(id: String) async throws {
+        let client = await provider.awaitClient()
+        try await Self.translatingErrors(to: InvitationError.self) {
+            try await client.rpc("cancel_invitation", params: ["p_invitation_id": id.lowercased()]).execute()
+        }
+    }
+
     /// Convierte el texto que envía una función del servidor en su error de la app.
     internal static func translatingErrors<E: Error & RawRepresentable<String>, T>(
         to type: E.Type,

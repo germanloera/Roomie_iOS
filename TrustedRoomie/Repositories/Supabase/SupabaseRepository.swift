@@ -90,6 +90,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func advanceRent(propertyId: String, month: String) async throws
     func exemptRent(propertyId: String, userId: String, month: String) async throws
     func settleShare(id: String) async throws
+    func deleteSharedPayment(id: String) async throws
     func getIncidents(propertyId: String) async throws -> [Incident]
     func createIncident(id: String, propertyId: String, title: String, category: IncidentCategoryEnum, description: String) async throws
     func resolveIncident(id: String) async throws
@@ -99,6 +100,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getPendingInvitation(listingId: String, recipientIds: [String]) async throws -> Invitation?
     func sendInvitation(_ invitation: NewInvitation) async throws
     func respondInvitation(id: String, accept: Bool) async throws
+    func cancelInvitation(id: String) async throws
     func getLeaseHolderCurrentListing(userId: String) async throws -> Listing?
 
     func getUserOccupancy(userId: String) async throws -> HouseOccupant?

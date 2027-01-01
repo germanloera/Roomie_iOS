@@ -6,7 +6,7 @@
 import Foundation
 import Observation
 
-/// Detalle de una invitación. Quien la recibió puede responderla; el titular solo la consulta.
+/// Detalle de una invitación. Quien la recibió puede responderla; el titular puede cancelarla.
 @Observable
 @MainActor
 public final class InvitationViewModel {
@@ -41,6 +41,12 @@ public final class InvitationViewModel {
 
     public var canRespond: Bool { isRecipient && invitation?.status == .pendiente }
 
+    /// No es lo contrario de `isRecipient`, que también es falso sin sesión.
+    public var canCancel: Bool {
+        guard let invitation, let userId = sessionManager.userId else { return false }
+        return invitation.titularUserId.lowercased() == userId.lowercased() && invitation.status == .pendiente
+    }
+
     public func load() async {
         loadFailed = false
         do {
@@ -74,6 +80,24 @@ public final class InvitationViewModel {
             await load()
         }
         return accept && invitation?.status == .aceptada
+    }
+
+    /// Devuelve `true` si la invitación quedó cancelada.
+    public func cancel() async -> Bool {
+        guard canCancel, !isResponding else { return false }
+        isResponding = true
+        defer { isResponding = false }
+        do {
+            try await repository.cancelInvitation(id: id)
+            return true
+        } catch {
+            e("InvitationViewModel -> cancel", error: error)
+            // Pudo cancelarse aunque se perdiera la conexión: entonces ya no existe.
+            await load()
+            if invitation == nil, !loadFailed { return true }
+            errorMessage = (error as? InvitationError)?.errorDescription ?? L10n.string("invitation.error.cancel")
+            return false
+        }
     }
 
     /// El servidor ya cambió el rol; aquí se vuelve a leer para que aparezcan las pestañas de la casa.

@@ -90,14 +90,14 @@ struct InvitationTests {
     // MARK: - Responder
 
     private func makeDetail(
-        user: String = "USER-1",
+        user: String? = "USER-1",
         role: UserRole = .registered,
         status: InvitationStatusEnum = .pendiente
     ) async -> InvitationViewModel {
         server.invitation = Invitation(id: "i", listingId: "l", titularUserId: "owner", recipientUserId: "user-1", status: status)
         server.listing = ListingWithProperty(id: "l")
         let session = UserSessionManager(authRepository: auth, supabaseRepository: server)
-        session.updateLocalUser(User(id: user, role: role, createdAt: "2026-12-01T00:00:00+00:00"))
+        if let user { session.updateLocalUser(User(id: user, role: role, createdAt: "2026-12-01T00:00:00+00:00")) }
         let vm = InvitationViewModel(id: "i", supabaseRepository: server, authRepository: auth, sessionManager: session)
         await vm.load()
         return vm
@@ -146,6 +146,48 @@ struct InvitationTests {
         #expect(vm.errorMessage == InvitationError.noSpots.errorDescription)
         #expect(vm.invitation?.status == .pendiente && vm.canRespond)
         #expect(auth.refreshes == 0)
+    }
+
+    // MARK: - Cancelar
+
+    @Test("Solo la cancela quien la envió, mientras siga pendiente", arguments: [
+        ("OWNER", .pendiente, true), ("OWNER", .aceptada, false), ("OWNER", .rechazada, false),
+        ("USER-1", .pendiente, false), (nil, .pendiente, false)
+    ] as [(String?, InvitationStatusEnum, Bool)])
+    func canCancel(user: String?, status: InvitationStatusEnum, expected: Bool) async {
+        let vm = await makeDetail(user: user, role: .leaseholder, status: status)
+        #expect(vm.canCancel == expected)
+        #expect(await vm.cancel() == expected)
+        #expect(server.writes == (expected ? ["cancel i"] : []))
+        #expect(vm.errorMessage == nil && !vm.isResponding)
+    }
+
+    @Test("Si falla, la invitación sigue y se muestra el error")
+    func cancelFails() async {
+        let vm = await makeDetail(user: "owner", role: .leaseholder)
+        server.failingWrite = "cancel"
+        #expect(await !vm.cancel())
+        #expect(vm.errorMessage == L10n.string("invitation.error.cancel"))
+        #expect(vm.canCancel && !vm.isResponding)
+    }
+
+    @Test("Si la aceptaron antes, se explica y se ve su nuevo estado")
+    func cancelTooLate() async {
+        let vm = await makeDetail(user: "owner", role: .leaseholder)
+        server.invitation?.status = .aceptada
+        server.invitationError = .notPending
+        #expect(await !vm.cancel())
+        #expect(vm.errorMessage == InvitationError.notPending.errorDescription)
+        #expect(vm.invitation?.status == .aceptada && !vm.canCancel)
+    }
+
+    @Test("Si se canceló pero se perdió la respuesta, cuenta como cancelada")
+    func cancelLostAnswer() async {
+        let vm = await makeDetail(user: "owner", role: .leaseholder)
+        server.invitation = nil
+        server.failingWrite = "cancel"
+        #expect(await vm.cancel())
+        #expect(vm.errorMessage == nil)
     }
 
     // MARK: - Chat e inicio

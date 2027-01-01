@@ -3776,6 +3776,57 @@
         }
       }
     },
+    "invitation.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel invitation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar invitación"
+          }
+        }
+      }
+    },
+    "invitation.cancel_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They won't be able to accept it. You can send them another one later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La persona ya no podrá aceptarla. Después puedes enviarle otra."
+          }
+        }
+      }
+    },
+    "invitation.cancel_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the invitation?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cancelar la invitación?"
+          }
+        }
+      }
+    },
     "invitation.deposit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3840,6 +3891,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta persona ya tiene una invitación pendiente."
+          }
+        }
+      }
+    },
+    "invitation.error.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The invitation couldn't be canceled. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cancelar la invitación. Vuelve a intentarlo."
           }
         }
       }
@@ -9799,6 +9867,23 @@
         }
       }
     },
+    "payments.delete_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the expense?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar el gasto?"
+          }
+        }
+      }
+    },
     "payments.empty" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11927,6 +12012,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay renta que cobrar en ese mes."
+          }
+        }
+      }
+    },
+    "payments.error.payment_in_use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This expense can't be deleted: someone already reported their payment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede eliminar: alguien ya avisó su pago."
           }
         }
       }

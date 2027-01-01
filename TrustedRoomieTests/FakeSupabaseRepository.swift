@@ -308,6 +308,10 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         try write("respond \(id) \(accept)")
         if let invitationError { throw invitationError }
     }
+    func cancelInvitation(id: String) async throws {
+        try write("cancel \(id)")
+        if let invitationError { throw invitationError }
+    }
 
     // MARK: - Salidas
 
@@ -392,6 +396,7 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         try await pay("exempt \(propertyId) \(userId) \(month)")
     }
     func settleShare(id: String) async throws { try await pay("settle \(id)") }
+    func deleteSharedPayment(id: String) async throws { try await pay("delete \(id)") }
 
     func createIncident(id: String, propertyId: String, title: String, category: IncidentCategoryEnum, description: String) async throws {
         try await pay("incident \(id) \(propertyId) \(title) \(category.rawValue) \(description)")

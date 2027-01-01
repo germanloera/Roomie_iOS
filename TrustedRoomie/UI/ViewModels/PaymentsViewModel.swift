@@ -309,6 +309,13 @@ extension PaymentsViewModel {
         }
     }
 
+    /// Las mismas reglas que `delete_shared_payment`. La parte del titular nace confirmada, así que no cuenta.
+    public func canDelete(_ payment: SharedPayment) -> Bool {
+        isTitular && payment.rentMonth == nil && !shares(of: payment).contains {
+            $0.userId.lowercased() != userId && ($0.tenantConfirmed || $0.titularConfirmed)
+        }
+    }
+
     public func shares(of payment: SharedPayment) -> [SharedPaymentShare] {
         house.shares.filter { $0.sharedPaymentId == payment.id }
     }
@@ -727,6 +734,15 @@ extension PaymentsViewModel {
             try await repository.reviewPayment(shareId: share.id, accept: accept)
         } wasSaved: { house in
             house.shares.contains { $0.id == share.id && (accept ? $0.titularConfirmed : !$0.tenantConfirmed) }
+        }
+    }
+
+    public func deletePayment(_ payment: SharedPayment) async {
+        guard canDelete(payment) else { return }
+        await submit("deletePayment") { [repository] in
+            try await repository.deleteSharedPayment(id: payment.id)
+        } wasSaved: { house in
+            !house.payments.contains { $0.id == payment.id }
         }
     }
 

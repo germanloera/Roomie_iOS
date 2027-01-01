@@ -322,6 +322,50 @@ struct PaymentsTests {
         #expect(try await PaymentReceiptRepositoryImpl().viewUrl(path: url).absoluteString == url)
     }
 
+    // MARK: - Eliminar
+
+    @Test("Solo el titular elimina un gasto, mientras nadie más haya avisado; la renta nunca")
+    func canDelete() async {
+        let titular = await makePayments("l")
+        let gas = server.payments[0]
+        // La parte del titular ya está confirmada y no cuenta.
+        #expect(titular.canDelete(gas))
+        var rent = gas
+        rent.rentMonth = "2027-01-01"
+        #expect(!titular.canDelete(rent))
+
+        let tenant = await makePayments("t")
+        #expect(!tenant.canDelete(gas))
+        await tenant.deletePayment(gas)
+        #expect(server.writes.isEmpty)
+    }
+
+    @Test("Con un pago ajeno avisado o confirmado no se elimina", arguments: [PaymentShareStatusEnum.faltaTitular, .validado])
+    func cannotDeletePaid(status: PaymentShareStatusEnum) async {
+        server.shares = [share("l", .validado), share("t", status), share("x")]
+        let vm = await makePayments("l")
+        #expect(!vm.canDelete(server.payments[0]))
+    }
+
+    @Test("Eliminar quita el gasto, también si se perdió la respuesta", arguments: [false, true])
+    func deletes(lostAnswer: Bool) async {
+        let vm = await makePayments("l")
+        server.paymentError = lostAnswer ? URLError(.timedOut) : nil
+        server.onPaymentSaved = { [server] in server.payments = [] }
+        await vm.deletePayment(server.payments[0])
+        #expect(server.writes == ["delete g"])
+        #expect(vm.house.payments.isEmpty && vm.errorMessage == nil && !vm.isSubmitting)
+    }
+
+    @Test("Si no se pudo eliminar, el gasto sigue y se explica el motivo")
+    func deleteFails() async {
+        let vm = await makePayments("l")
+        server.paymentError = PaymentError.paymentInUse
+        await vm.deletePayment(server.payments[0])
+        #expect(vm.house.payments.map(\.id) == ["g"])
+        #expect(vm.errorMessage == PaymentError.paymentInUse.errorDescription)
+    }
+
     // MARK: - Resultados tardíos
 
     @Test("El resultado no cierra otra hoja; su error se muestra en la pestaña", arguments: [false, true])

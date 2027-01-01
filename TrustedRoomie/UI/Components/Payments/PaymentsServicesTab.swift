@@ -12,6 +12,9 @@ import SwiftUI
 struct PaymentsServicesTab: View {
     let vm: PaymentsViewModel
     @State private var filter = PaymentFilter.all
+    @State private var isConfirming = false
+    /// El gasto que se eliminará si se confirma.
+    @State private var deletion: SharedPayment?
 
     var body: some View {
         PaymentsSection(vm: vm, errorText: "payments.load_error") {
@@ -34,6 +37,12 @@ struct PaymentsServicesTab: View {
                     ForEach(payments) { expense($0) }
                 }
             }
+        }
+        .alert("payments.delete_title", isPresented: $isConfirming, presenting: deletion) { payment in
+            Button("common.cancel", role: .cancel) {}
+            Button("common.delete", role: .destructive) { Task { await vm.deletePayment(payment) } }
+        } message: { payment in
+            Text(L10n.Planner.deleteMessage(payment.displayName))
         }
     }
 
@@ -188,7 +197,25 @@ struct PaymentsServicesTab: View {
                     isLast: share.id == shares.last?.id
                 ) { vm.open(share) }
             }
+            if vm.canDelete(payment) { deleteButton(payment) }
         }
+    }
+
+    private func deleteButton(_ payment: SharedPayment) -> some View {
+        Button {
+            deletion = payment
+            isConfirming = true
+        } label: {
+            Image(systemName: "trash")
+                .font(.system(size: 15, weight: .regular))
+                .foregroundStyle(Color.roomie.pine)
+                .frame(width: 44, height: 44, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: "\(L10n.string("common.delete")), \(payment.displayName)"))
+        .formSubmitState(isEnabled: !vm.isSubmitting, isSubmitting: vm.isSubmitting)
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     // MARK: - Ayudas
