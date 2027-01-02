@@ -32,6 +32,7 @@ public struct RoomiesTab: View {
 
 private struct RoomiesContent: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @Environment(\.openURL) private var openURL
     @Bindable var vm: RoomiesViewModel
     var id = HomeTabsTenantLeaseholder.roomies.id
     @State private var scroll = ScrollPosition()
@@ -63,6 +64,7 @@ private struct RoomiesContent: View {
                     } blocks: {
                         ForEach(vm.exitRequests) { exitCard($0) }
                         membersSection
+                        contactsSection
                         invitationsSection
                         historySection
                     }
@@ -170,6 +172,59 @@ private struct RoomiesContent: View {
     private func memberChip(_ member: HouseOccupant) -> String {
         if member.status == .salidaPropuesta { return L10n.string("roomies.chip.exit_proposed") }
         return L10n.string(member.role == .leaseholder ? "roomies.chip.titular" : "roomies.chip.tenant")
+    }
+
+    // MARK: - Números compartidos
+
+    @ViewBuilder
+    private var contactsSection: some View {
+        if vm.contacts != nil && vm.members.count > 1 {
+            let shared = vm.sharedContacts
+            DashboardSection(
+                title: L10n.string("settings.personal_info.contact_title"),
+                actionText: vm.sharesOwnContacts ? nil : L10n.string("roomies.contacts.share"),
+                action: { router?.navigate(to: SettingsRoute.PrivacyScreen()) },
+                emptyText: shared.isEmpty ? L10n.string("roomies.contacts.empty") : nil
+            ) {
+                ForEach(shared, id: \.member.id) { member, contact in
+                    contactRow(member, phone: contact.phone)
+
+                    if !contact.emergencyContacts.isEmpty {
+                        EmergencyContactsCard(contacts: contact.emergencyContacts, onCall: call)
+                            .padding(.vertical, 8)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func contactRow(_ member: HouseOccupant, phone: String?) -> some View {
+        let avatar = InitialsAvatar(initials: member.displayName.initials())
+            // Alinea el nombre con el de los integrantes, que va más cerca del avatar.
+            .padding(.trailing, -4)
+        if let phone {
+            FlatRow(
+                title: member.displayName,
+                showsChevron: false,
+                action: { call(phone) },
+                leading: { avatar },
+                detail: {
+                    FormattedText(text: phone, format: .phone())
+                        .roomieFont(.bodyStrong)
+                        .foregroundStyle(Color.roomie.pine)
+                }
+            )
+            .accessibilityHint("roomies.contacts.call")
+        } else {
+            FlatRow(title: member.displayName, leading: { avatar })
+        }
+    }
+
+    /// iOS pide confirmación antes de llamar.
+    private func call(_ phone: String) {
+        guard let url = URL(string: "tel:\(InputFormat.phone().sanitizeToRaw(phone))") else { return }
+        openURL(url)
     }
 
     // MARK: - Invitaciones

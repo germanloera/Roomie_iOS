@@ -106,4 +106,18 @@ public extension SupabaseRepository {
         try? await persistence.save(user, forKey: PersistenceKeys.currentUser)
         return user
     }
+
+    /// Guarda solo si sus roomies ven su teléfono y contactos de emergencia, y devuelve el usuario actualizado.
+    func updateContactVisible(userId: String, visible: Bool) async throws -> User {
+        let user: User = try await clientWithSession()
+            .from("users")
+            .update(["contact_visible": visible])
+            .eq("id", value: userId.lowercased())
+            .select()
+            .single()
+            .execute()
+            .value
+        try? await persistence.save(user, forKey: PersistenceKeys.currentUser)
+        return user
+    }
 }

@@ -27,7 +27,7 @@ public struct ProfileContactSection: View {
             action: { router?.navigate(to: SettingsRoute.PersonalInfoScreen()) }
         ) {
             phoneRow
-            emergency
+            EmergencyContactsCard(contacts: emergencyContacts)
                 .padding(.top, 8)
         }
     }
@@ -48,65 +48,6 @@ public struct ProfileContactSection: View {
                 }
             }
         )
-        .accessibilityElement(children: .combine)
-    }
-
-    private var emergency: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("settings.personal_info.emergency_contacts", systemImage: "cross.case")
-                .roomieFont(.section)
-                .foregroundStyle(Color.roomie.pine)
-
-            if emergencyContacts.isEmpty {
-                Text("profile.contact.no_emergency")
-                    .roomieFont(.caption)
-                    .foregroundStyle(Color.roomie.mute)
-            }
-
-            // Por posición: los contactos sin guardar comparten id vacío.
-            ForEach(Array(emergencyContacts.enumerated()), id: \.offset) { _, contact in
-                line {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(contact.name)
-                            .roomieFont(.bodyStrong)
-                            .foregroundStyle(Color.roomie.ink)
-
-                        Text(contact.relation)
-                            .roomieFont(.caption)
-                            .foregroundStyle(Color.roomie.mute)
-                    }
-                } value: {
-                    FormattedText(text: contact.phone, format: .phone())
-                        .roomieFont(.body)
-                        .foregroundStyle(Color.roomie.ink)
-                }
-            }
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.roomie.leavingRequestBackground, in: RoomieShapes.medium)
-        .overlay {
-            RoomieShapes.medium.stroke(Color.roomie.leavingRequestBorder, lineWidth: 1)
-        }
-    }
-
-    /// Etiqueta y valor en una fila, o apilados si no caben.
-    private func line<Leading: View, Value: View>(
-        @ViewBuilder label: () -> Leading,
-        @ViewBuilder value: () -> Value
-    ) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                label()
-                Spacer(minLength: 0)
-                value()
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                label()
-                value()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
         .accessibilityElement(children: .combine)
     }
 }

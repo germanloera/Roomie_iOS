@@ -61,6 +61,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func registerDeviceToken(_ token: String) async throws
     func unregisterDeviceToken(_ token: String) async throws
     func updateNotificationPreferences(userId: String, push: Bool, email: Bool) async throws -> User
+    func updateContactVisible(userId: String, visible: Bool) async throws -> User
     
     func getMyChats() async throws -> [ChatSummary]
     func startListingChat(listingId: String) async throws -> String
@@ -108,6 +109,7 @@ public protocol SupabaseRepositoryProtocol: Sendable {
     func getPropertySummary(id: String) async throws -> PropertySummary
     func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant]
     func getPastOccupants(propertyId: String) async throws -> [HouseOccupant]
+    func getHouseContacts(propertyId: String) async throws -> [HouseContact]
     func getOpenExitRequests(propertyId: String) async throws -> [ExitRequest]
     func requestExit(occupantId: String, reason: String, exitDate: String?) async throws
     func respondExit(id: String, accept: Bool, exitDate: String?) async throws

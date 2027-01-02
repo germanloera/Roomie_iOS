@@ -67,6 +67,66 @@ struct RoomiesTests {
         #expect(vm.occupancy?.userId == "v" && vm.invitations == nil)
     }
 
+    // MARK: - Números compartidos
+
+    private func member(_ user: String) -> HouseOccupant {
+        HouseOccupant(id: "o-\(user)", propertyId: "p", userId: user, role: .tenant)
+    }
+
+    @Test("Lee la respuesta del servidor: sin teléfono y con contactos sin id")
+    func decodesContacts() throws {
+        let json = """
+        [{"user_id": "a", "phone": "2005550004", "emergency_contacts": []},
+         {"user_id": "b", "phone": null,
+          "emergency_contacts": [{"name": "Eva", "relation": "Madre", "phone": "2005550005"}]}]
+        """
+        let contacts = try JSONDecoder().decode([HouseContact].self, from: Data(json.utf8))
+        #expect(contacts == [
+            HouseContact(userId: "a", phone: "2005550004"),
+            HouseContact(userId: "b", emergencyContacts: [
+                EmergencyContact(name: "Eva", relation: "Madre", phone: "2005550005")
+            ])
+        ])
+    }
+
+    @Test("Solo los demás integrantes actuales que comparten algo, en el orden de la casa",
+          arguments: [OccupantRoleEnum.leaseholder, .tenant])
+    func sharedContacts(role: OccupantRoleEnum) async {
+        server.members = ["u", "a", "b", "nada"].map(member)
+        server.houseContacts = [
+            HouseContact(userId: "ya-no-vive", phone: "1"),
+            HouseContact(userId: "nada"),
+            HouseContact(userId: "B", phone: "2"),
+            HouseContact(userId: "a", emergencyContacts: [EmergencyContact(name: "Eva", phone: "3")]),
+            HouseContact(userId: "U", phone: "4")
+        ]
+        let vm = await makeRoomies(role)
+        #expect(vm.sharedContacts.map(\.member.userId) == ["a", "b"])
+        #expect(vm.sharedContacts.map(\.contact.userId) == ["a", "B"])
+        #expect(vm.sharesOwnContacts)
+
+        server.houseContacts?.removeLast()
+        await vm.refresh()
+        #expect(!vm.sharesOwnContacts && vm.contacts != nil)
+    }
+
+    @Test("Si no se pueden leer los números, hay error de carga")
+    func contactsFail() async {
+        server.houseContacts = nil
+        let vm = await makeRoomies(.tenant)
+        #expect(vm.contacts == nil && vm.loadFailed && !vm.sharesOwnContacts)
+    }
+
+    @Test("Al cambiar de usuario no quedan los números del anterior")
+    func userChangeClearsContacts() async {
+        let vm = await makeRoomies()
+        #expect(vm.contacts != nil)
+        server.houseContacts = nil
+        signIn("v", .leaseholder)
+        #expect(await eventually { vm.loadFailed && !vm.isLoading })
+        #expect(vm.occupancy?.userId == "v" && vm.contacts == nil)
+    }
+
     @Test("Antes de salir se suma lo que la persona no ha avisado")
     func exitDebt() async {
         func share(_ user: String, _ status: PaymentShareStatusEnum, _ amount: Double) -> SharedPaymentShare {

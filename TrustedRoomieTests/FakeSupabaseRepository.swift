@@ -59,6 +59,12 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
         )
     }
 
+    func updateContactVisible(userId: String, visible: Bool) async throws -> User {
+        await whileSaving?()
+        try write("visible \(userId) \(visible)")
+        return User(id: userId, contactVisible: visible, createdAt: "2026-12-01T00:00:00+00:00")
+    }
+
     // MARK: - Chat
 
     var chats: [ChatSummary] = []
@@ -342,6 +348,11 @@ final class FakeSupabaseRepository: SupabaseRepositoryProtocol {
     var pastMembers: [HouseOccupant] = []
     func getCurrentOccupants(propertyId: String) async throws -> [HouseOccupant] { members }
     func getPastOccupants(propertyId: String) async throws -> [HouseOccupant] { pastMembers }
+    /// Con nil, la consulta falla.
+    var houseContacts: [HouseContact]? = []
+    func getHouseContacts(propertyId: String) async throws -> [HouseContact] {
+        try answer("houseContacts \(propertyId)", houseContacts)
+    }
     var residences: [Residence] = []
     var writtenReviews: [Review] = []
     private(set) var createdReviews: [NewReview] = []

@@ -216,6 +216,7 @@ public struct SwitchItem: View {
                     .frame(width: 40, height: 40)
                     .background(iconBackground)
                     .clipShape(Circle())
+                    .accessibilityHidden(true)
             }
 
             VStack(alignment: .leading, spacing: 0) {

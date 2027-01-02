@@ -22,6 +22,8 @@ public final class RoomiesViewModel {
     public private(set) var property: PropertySummary?
     public private(set) var members: [HouseOccupant] = []
     public private(set) var history: [HouseOccupant] = []
+    /// Números compartidos en la casa, incluidos los del propio usuario; nil mientras no se hayan podido leer.
+    public private(set) var contacts: [HouseContact]?
     /// Salidas sin finalizar: el titular ve las de su casa; el inquilino, la suya.
     public private(set) var exitRequests: [ExitRequest] = []
     public private(set) var paymentShares: [SharedPaymentShare] = []
@@ -121,6 +123,7 @@ public final class RoomiesViewModel {
         property = nil
         members = []
         history = []
+        contacts = nil
         exitRequests = []
         paymentShares = []
         invitations = nil
@@ -164,6 +167,9 @@ extension RoomiesViewModel {
             async let history = load("getPastOccupants", revision) {
                 try await repository.getPastOccupants(propertyId: propertyId)
             } apply: { self.history = $0 }
+            async let contacts = load("getHouseContacts", revision) {
+                try await repository.getHouseContacts(propertyId: propertyId)
+            } apply: { self.contacts = $0 }
             async let exits = load("getOpenExitRequests", revision) {
                 try await repository.getOpenExitRequests(propertyId: propertyId)
             } apply: { self.exitRequests = $0 }
@@ -172,7 +178,7 @@ extension RoomiesViewModel {
             } apply: { self.paymentShares = $0 }
             async let invitations = loadInvitations(propertyId, revision)
             async let residences = refreshResidences()
-            loaded = await [property, members, history, exits, shares, invitations, residences]
+            loaded = await [property, members, history, contacts, exits, shares, invitations, residences]
         } else {
             await refreshRoleIfMovedOut()
             loaded = [await refreshResidences()]
@@ -244,6 +250,17 @@ extension RoomiesViewModel {
     public var isTitular: Bool { occupancy?.role == .leaseholder }
 
     public var pendingInvitationsCount: Int { invitations?.count { $0.status == .pendiente } ?? 0 }
+
+    /// Los demás integrantes que comparten algún número.
+    public var sharedContacts: [(member: HouseOccupant, contact: HouseContact)] {
+        members.filter { !isCurrentUser($0) }.compactMap { member in
+            contacts?
+                .first { $0.userId.lowercased() == member.userId.lowercased() }
+                .flatMap { $0.phone == nil && $0.emergencyContacts.isEmpty ? nil : (member, $0) }
+        }
+    }
+
+    public var sharesOwnContacts: Bool { contacts?.contains { $0.userId.lowercased() == userId } ?? false }
 
     private func isCurrentUser(_ occupant: HouseOccupant) -> Bool {
         occupant.userId.lowercased() == userId
@@ -445,6 +462,12 @@ extension RoomiesViewModel {
         vm.hasLoadedOccupancy = true
         vm.property = PropertySummary(id: "p", name: "Habitación amueblada en Plutarco Elías Calles", zone: "Centro", city: "")
         vm.history = [occupant("h", "Lucía")]
+        vm.contacts = [
+            HouseContact(userId: "l", phone: "5512345678"),
+            HouseContact(userId: "x", emergencyContacts: [
+                EmergencyContact(name: "Luis Ruiz", relation: "Hermano", phone: "5587654321")
+            ])
+        ]
         vm.invitations = role == .leaseholder ? invitations : nil
         if role == .leaseholder {
             vm.exitRequests = [ExitRequest(id: "e", tenantUserId: "x", reason: "Trabajo")]

@@ -107,6 +107,15 @@ public extension SupabaseRepository {
             .value
     }
 
+    /// Números de quienes viven en la casa y decidieron compartirlos, incluido el propio usuario.
+    func getHouseContacts(propertyId: String) async throws -> [HouseContact] {
+        let client = await provider.awaitClient()
+        return try await client
+            .rpc("get_house_contacts", params: ["p_property_id": propertyId])
+            .execute()
+            .value
+    }
+
     /// Salidas sin finalizar: pendientes, o acordadas que aún no se confirman.
     /// El servidor limita las filas: el titular ve las de su casa y el inquilino solo la suya.
     func getOpenExitRequests(propertyId: String) async throws -> [ExitRequest] {

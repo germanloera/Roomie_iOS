@@ -12,6 +12,7 @@ import SwiftUI
 @MainActor
 public struct PrivacyScreen: View {
     @Environment(NavigationRouter.self) private var router: NavigationRouter?
+    @State private var visibility = ContactVisibilityViewModel()
 
     public var onBackTap: (() -> Void)?
     public var onChangePasswordTap: (() -> Void)?
@@ -46,6 +47,19 @@ public struct PrivacyScreen: View {
                         }
                     }
 
+                    Text(L10n.string("settings.privacy.contact_visibility").uppercased())
+                        .roomieFont(.section)
+                        .foregroundStyle(Color.roomie.mute)
+                        .padding(.top, 8)
+
+                    SwitchItem(
+                        title: "settings.privacy.show_contact_numbers",
+                        subtitle: "settings.privacy.show_contact_numbers.subtitle",
+                        iconName: "ic_person_large",
+                        isOn: Binding(get: { visibility.isVisible }, set: { visibility.setVisible($0) })
+                    )
+                    .disabled(!visibility.canEdit)
+
                     Text(L10n.string("settings.privacy.danger_zone").uppercased())
                         .roomieFont(.section)
                         .foregroundStyle(Color.roomie.destructive)
@@ -73,6 +87,8 @@ public struct PrivacyScreen: View {
             }
             .scrollIndicators(.hidden)
         }
+        .errorAlert($visibility.errorMessage)
+        .task { await visibility.load() }
     }
 }
 

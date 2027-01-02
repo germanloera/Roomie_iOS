@@ -8,23 +8,19 @@
 import Foundation
 import Supabase
 
-private struct UserUpdatePayload: Encodable {
+/// Sin `contact_visible` ni las preferencias de avisos: cada una se guarda desde su pantalla, y una copia
+/// antigua del usuario volvería a activarlas.
+struct UserUpdatePayload: Encodable {
     let email: String
     let name: String
     let nickname: String?
     let phone: String?
-    let contactVisible: Bool
-    let pushNotificationsEnabled: Bool
-    let emailNotificationsEnabled: Bool
 
-    enum CodingKeys: String, CodingKey {
-        case email
-        case name
-        case nickname
-        case phone
-        case contactVisible = "contact_visible"
-        case pushNotificationsEnabled = "push_notifications_enabled"
-        case emailNotificationsEnabled = "email_notifications_enabled"
+    init(_ user: User) {
+        email = user.email
+        name = user.name
+        nickname = user.nickname
+        phone = user.phone
     }
 }
 
@@ -93,6 +89,8 @@ public extension SupabaseRepository {
                 .from("emergency_contacts")
                 .select()
                 .eq("user_id", value: userId)
+                .order("created_at", ascending: true)
+                .order("id", ascending: true) // Orden fijo entre contactos creados a la vez
                 .execute()
                 .value
 
@@ -106,7 +104,7 @@ public extension SupabaseRepository {
         }
     }
 
-    /// Actualiza los datos personales y preferencias del usuario en la tabla `users`,
+    /// Actualiza los datos personales del usuario en la tabla `users`,
     /// retorna el registro actualizado desde base de datos y opcionalmente lo guarda en persistencia local.
     @discardableResult
     func updateUserData(_ newData: User, saveLocally: Bool) async throws -> User {
@@ -121,18 +119,9 @@ public extension SupabaseRepository {
             targetUserId = session.user.id.uuidString.lowercased()
         }
 
-        let payload = UserUpdatePayload(
-            email: newData.email,
-            name: newData.name,
-            nickname: newData.nickname,
-            phone: newData.phone,
-            contactVisible: newData.contactVisible,
-            pushNotificationsEnabled: newData.pushNotificationsEnabled,
-            emailNotificationsEnabled: newData.emailNotificationsEnabled
-        )
         let updatedUser: User = try await client
             .from("users")
-            .update(payload)
+            .update(UserUpdatePayload(newData))
             .eq("id", value: targetUserId)
             .select()
             .single()

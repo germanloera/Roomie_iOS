@@ -9295,13 +9295,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optional. These phone numbers and relationships will be visible to the host and tenants of the apartment."
+            "value" : "Optional. The host and your roomies only see your phone and these contacts if you turn on \"Show contact numbers\" in Privacy."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcional. Estos números y parentescos serán visibles para el titular y los inquilinos del departamento."
+            "value" : "Opcional. El titular y tus roomies solo verán tu teléfono y estos contactos si activas «Mostrar números de contacto» en Privacidad."
           }
         }
       }
@@ -12138,6 +12138,108 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "roomies.contacts.call" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llamar"
+          }
+        }
+      }
+    },
+    "roomies.contacts.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of your roomies share their numbers yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno de tus roomies comparte sus números todavía."
+          }
+        }
+      }
+    },
+    "roomies.contacts.share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share mine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir los míos"
+          }
+        }
+      }
+    },
+    "settings.privacy.contact_visibility" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact visibility"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visibilidad de contactos"
+          }
+        }
+      }
+    },
+    "settings.privacy.show_contact_numbers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show contact numbers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar números de contacto"
+          }
+        }
+      }
+    },
+    "settings.privacy.show_contact_numbers.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone and emergency contacts for the host and roomies"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teléfono y emergencias para titular y roomies"
           }
         }
       }
